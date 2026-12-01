@@ -1,6 +1,6 @@
 'use strict';
 // My Finance™ — Kassa, Nisyə Dəftəri və Borclar
-const APP_VERSION = '3.1.3 Rev 06';
+const APP_VERSION = '3.1.3 Rev 07';
 const APP_NAME = 'My Finance™';
 const hasNative = typeof window.Android !== 'undefined';
 const C = window.MF;
@@ -27,6 +27,7 @@ const fmtShort = d => { if (!d) return ''; const [, m, dd] = d.split('-'); retur
 const fmtDay = d => { const x = new Date(d + 'T12:00:00'); return WDAYS()[x.getDay()] + ', ' + x.getDate() + ' ' + MONTHS()[x.getMonth()]; };
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const initials = n => String(n || '').trim().split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase() || '?';
+const pv = id => C.fmtPhone(val(id)); // telefon xanası: yalnız +994 yazılıbsa boş sayılır
 const fold = s => C.norm(s).replace(/ə/g, 'e').replace(/ş/g, 's').replace(/ç/g, 'c').replace(/ğ/g, 'g').replace(/ö/g, 'o').replace(/ü/g, 'u').replace(/ı/g, 'i');
 const moneyFmt = q => money(q);
 function money(q) {
@@ -1212,7 +1213,7 @@ function renderSheet(s) {
     case 'in': {
       const m = (o && o.method) || 'cash';
       return `<h2>${esc(o ? L('Düzəliş: gəlir') : L('Gəlir'))}</h2>
-      ${o ? (o.cid ? `<div class="whofix">👤 <b>${esc(opCust(o))}</b></div>` : '') : `${fWho(L('Müştəri (istəyə bağlı)'))}<label>${esc(L('Telefon (istəyə bağlı)'))}</label><input class="field" id="f_phone" type="tel" inputmode="tel" autocomplete="off">`}
+      ${o ? (o.cid ? `<div class="whofix">👤 <b>${esc(opCust(o))}</b></div>` : '') : `${fWho(L('Müştəri (istəyə bağlı)'))}<label>${esc(L('Telefon (istəyə bağlı)'))}</label><input class="field" id="f_phone" type="tel" inputmode="tel" value="+994 " autocomplete="off">`}
       ${fSuggest('f_src', L('Gəlir mənbəyi'), o ? o.src || '' : '', L('məs. satış, təmir'))}
       ${fAmount(o ? amountInput(o.amount) : '')}${fMethod(m, !o)}
       ${o ? '' : `<label>${esc(L('Əlavə xərc (varsa)'))}</label><input class="field num" id="f_extra" inputmode="decimal" placeholder="0" autocomplete="off"><input class="field" id="f_extra_why" placeholder="${esc(L('Xərcin səbəbi (məs. ekran yapışqanı)'))}" autocomplete="off" style="margin-top:6px">`}
@@ -1229,7 +1230,7 @@ function renderSheet(s) {
       const due = o ? o.due || '' : s.due || C.addDays(today(), 7);
       return `<h2>${esc(o ? L('Düzəliş: nisyə') : L('Nisyə yaz'))}</h2>
       ${s.cid || o ? `<div class="whofix">👤 <b>${esc(o ? opCust(o) : cname(s.cid))}</b></div>` : fWho()}
-      ${s.cid || o ? '' : `<label>${esc(L('Telefon (istəyə bağlı)'))}</label><input class="field" id="f_phone" type="tel" inputmode="tel" autocomplete="off">`}
+      ${s.cid || o ? '' : `<label>${esc(L('Telefon (istəyə bağlı)'))}</label><input class="field" id="f_phone" type="tel" inputmode="tel" value="+994 " autocomplete="off">`}
       ${o && o.src ? fSuggest('f_src', L('Gəlir mənbəyi'), o.src, '') : ''}
       ${fAmount(o ? amountInput(o.amount) : '')}
       ${o ? '' : `<label>${esc(L('Əlavə xərc (varsa)'))}</label><input class="field num" id="f_extra" inputmode="decimal" placeholder="0" autocomplete="off"><input class="field" id="f_extra_why" placeholder="${esc(L('Xərcin səbəbi (məs. ekran yapışqanı)'))}" autocomplete="off" style="margin-top:6px">`}
@@ -1254,7 +1255,7 @@ function renderSheet(s) {
       return `<h2>${esc(c ? L('Müştərini düzəlt') : L('Yeni müştəri'))}</h2>
       <label>${esc(L('Ad'))}</label><div style="display:flex;gap:8px"><input class="field" id="f_name" value="${esc(c ? c.name : '')}" autocomplete="off"><button class="iconbtn" data-a="contact">📇</button></div>
       ${c ? '' : '<div class="whosug" id="whosug"></div>'}
-      <label>${esc(L('Telefon'))}</label><input class="field" id="f_phone" type="tel" inputmode="tel" value="${esc(c ? c.phone || '' : '')}" autocomplete="off">
+      <label>${esc(L('Telefon'))}</label><input class="field" id="f_phone" type="tel" inputmode="tel" value="${esc(C.fmtPhone(c ? c.phone || '' : '') || '+994 ')}" autocomplete="off">
       <label>${esc(L('Qruplar'))}</label><div class="chips" style="margin:0" data-group="tags">${db.cfg.tags.map(t => `<button class="chip ${tags.includes(t) ? 'on' : ''}" data-a="tagToggle" data-v="${esc(t)}">${esc(tagName(t))}</button>`).join('')}</div>
       ${c ? '' : `<div class="card" style="margin-top:14px"><b>🛠 ${esc(L('Görülən iş (istəyə bağlı)'))}</b>
         <label>${esc(L('Görülən işin dəyəri'))}</label><input class="field num" id="f_work" inputmode="decimal" placeholder="0" autocomplete="off">
@@ -1282,7 +1283,7 @@ function renderSheet(s) {
       return `<h2>${esc(d ? L('Borcu düzəlt') : lend ? L('Borc verdim') : L('Borc aldım'))}</h2>
       <label>${esc(lend ? L('Kimə?') : L('Kimdən?'))}</label><div style="display:flex;gap:8px"><input class="field" id="f_name" list="dl_names" value="${esc(d ? d.name : g ? g.name : '')}" autocomplete="off"><button class="iconbtn" data-a="contact">📇</button></div>
       <datalist id="dl_names">${names.map(n => `<option value="${esc(n)}">`).join('')}</datalist>
-      <label>${esc(L('Telefon (istəyə bağlı)'))}</label><input class="field" id="f_phone" type="tel" inputmode="tel" value="${esc(d ? d.phone || '' : g ? g.phone : '')}" autocomplete="off">
+      <label>${esc(L('Telefon (istəyə bağlı)'))}</label><input class="field" id="f_phone" type="tel" inputmode="tel" value="${esc(C.fmtPhone(d ? d.phone || '' : g ? g.phone : '') || '+994 ')}" autocomplete="off">
       ${fAmount(d ? amountInput(d.amount) : '')}
       ${d && d.total ? `<div class="note" style="margin-top:6px">${esc(L('Faizlə qaytarılacaq cəmi: {0}', money(d.total)))}</div>` : ''}
       ${fDate(d)}
@@ -1332,7 +1333,7 @@ function renderSheet(s) {
         <div style="flex:1"><button class="btn ghost" style="margin:0" data-a="logoPick">${esc(sh.logo ? L('Loqonu dəyiş') : L('Loqo seç'))}</button>${sh.logo ? `<button class="btn danger" style="margin-top:6px;padding:9px" data-a="logoDel">${esc(L('Loqonu sil'))}</button>` : ''}</div></div>
       <label>${esc(L('Dükanın adı'))}</label><input class="field" id="f_sname" value="${esc(sh.name)}" autocomplete="off">
       <label>${esc(L('Ünvan'))}</label><input class="field" id="f_saddr" value="${esc(sh.address)}" autocomplete="off">
-      <label>${esc(L('Əlaqə nömrəsi'))}</label><input class="field" id="f_sphone" type="tel" value="${esc(sh.phone)}" autocomplete="off">
+      <label>${esc(L('Əlaqə nömrəsi'))}</label><input class="field" id="f_sphone" type="tel" value="${esc(C.fmtPhone(sh.phone) || '+994 ')}" autocomplete="off">
       ${saveBtn('saveShop')}`;
     }
     case 'req': return `<h2>${esc(L('Ödəniş rekvizitləri'))}</h2><div class="note">${esc(L('WhatsApp xatırlatmalarının və çıxarışların altına avtomatik əlavə olunur ki, müştəri elə oradan köçürmə etsin.'))}</div>
@@ -1627,8 +1628,8 @@ window.onContactPicked = function (name, phone) {
   const n = document.getElementById('f_name'), ph = document.getElementById('f_phone');
   phone = String(phone || '').trim(); name = String(name || '').trim();
   if (n && name) n.value = name;
-  if (ph) ph.value = phone;
-  else if (n && phone) n.dataset.phone = phone;
+  if (ph) ph.value = C.fmtPhone(phone) || '+994 ';
+  else if (n && phone) n.dataset.phone = C.fmtPhone(phone);
   whoSuggest();
 };
 window.onPhotoPicked = function (url) {
@@ -1685,7 +1686,7 @@ function payInfo() {
 }
 function keepShopDraft() {
   const d = state.sheet.draft;
-  if (document.getElementById('f_sname')) { d.name = val('f_sname'); d.address = val('f_saddr'); d.phone = val('f_sphone'); }
+  if (document.getElementById('f_sname')) { d.name = val('f_sname'); d.address = val('f_saddr'); d.phone = pv('f_sphone'); }
 }
 // ad yazılıbsa müştərini tap və ya yarat
 function ensureCustomer(name, phone) {
@@ -1963,14 +1964,14 @@ const actions = {
       if (!name) return toast(L('Müştərinin adını yazın'));
       const due = val('f_due');
       if (due && due < date) return toast(L('Ödəmə günü nisyə günündən əvvəl ola bilməz'));
-      const c = ensureCustomer(name, val('f_phone') || (n && n.dataset.phone));
+      const c = ensureCustomer(name, pv('f_phone') || (n && n.dataset.phone));
       const n0 = newOp({ kind: 'nisye', cid: c.id, amount, src, note: val('f_note').trim(), date, time, due });
       addJobCost(extra, c.id, c.name, date, time, n0);
       save(); closeSheet(); return toast(L('Nisyə yazıldı (kassaya düşmür)'));
     }
     const data = { kind: 'in', amount, method, src, note: val('f_note').trim(), date, time };
     // müştəri seçilibsə (nağd / kart): gəlir onun tarixçəsinə də yazılır
-    const c = name ? ensureCustomer(name, val('f_phone') || (n && n.dataset.phone)) : null;
+    const c = name ? ensureCustomer(name, pv('f_phone') || (n && n.dataset.phone)) : null;
     if (c) data.cid = c.id;
     if (o) Object.assign(touch(o), data); else addJobCost(extra, c ? c.id : '', c ? c.name : src || val('f_note').trim(), date, time, newOp(data));
     save(); closeSheet(); toast(L('Gəlir yazıldı'));
@@ -1988,7 +1989,7 @@ const actions = {
     if (!cid) {
       const name = val('f_name').trim(); if (!name) return toast(L('Müştərinin adını yazın'));
       const n = document.getElementById('f_name');
-      cid = ensureCustomer(name, val('f_phone') || (n && n.dataset.phone)).id;
+      cid = ensureCustomer(name, pv('f_phone') || (n && n.dataset.phone)).id;
     }
     const amount = readAmount(); if (!amount) return;
     const extra = o ? 0 : readExtra(); if (isNaN(extra)) return toast(L('Məbləği düzgün yazın'));
@@ -2020,7 +2021,7 @@ const actions = {
     const same = findCustByName(name);
     if (same && same.id !== s.id) return toast(L('Bu adda müştəri artıq var'));
     const tags = [...app.querySelectorAll('[data-group="tags"] .on')].map(b => b.dataset.v);
-    if (s.id) { const c = cust(s.id); Object.assign(touch(c), { name, phone: val('f_phone').trim(), tags }); save(); closeSheet(); }
+    if (s.id) { const c = cust(s.id); Object.assign(touch(c), { name, phone: pv('f_phone'), tags }); save(); closeSheet(); }
     else {
       // yeni müştəri: görülən iş nisyə kimi, ödədiyi pul həmin günün gəliri kimi yazılır, əlavə xərc həmin günün gəlirindən çıxılır; borclu qalan = iş − ödədi
       const amt = id => { const t = val(id).trim(); if (!t) return 0; const v = C.evalExpr(t); return v == null || isNaN(v) || v < 0 ? NaN : v; };
@@ -2032,7 +2033,7 @@ const actions = {
       if (nis && paid > work) return toast(L('İlkin ödəniş işin dəyərindən çox ola bilməz'));
       const date = readDate(), time = val('f_time') || nowHm(), due = nis ? val('f_due') : '';
       if (nis && due && due < date) return toast(L('Ödəmə günü nisyə günündən əvvəl ola bilməz'));
-      const c = touch({ id: uid(), name, phone: val('f_phone').trim(), tags, c: Date.now() }); db.customers.push(c);
+      const c = touch({ id: uid(), name, phone: pv('f_phone'), tags, c: Date.now() }); db.customers.push(c);
       let w0 = null;
       if (work && !nis) w0 = newOp({ kind: 'in', cid: c.id, amount: work, method: how, src: name, note: L('Görülən iş'), date, time });
       if (work && nis) w0 = newOp({ kind: 'nisye', cid: c.id, amount: work, note: L('Görülən iş'), date, time, due: work > paid ? due : '' });
@@ -2096,7 +2097,7 @@ const actions = {
     const date = readDate(), due = val('f_due');
     if (due && due < date) return toast(L('Qaytarma günü borc günündən əvvəl ola bilməz'));
     const n = document.getElementById('f_name');
-    const data = { side, name, phone: val('f_phone').trim() || (n && n.dataset.phone) || '', amount, date, time: val('f_time') || nowHm(), due, note: val('f_note').trim() };
+    const data = { side, name, phone: pv('f_phone') || (n && n.dataset.phone) || '', amount, date, time: val('f_time') || nowHm(), due, note: val('f_note').trim() };
     // telefon yazılmayıbsa və bu adda yalnız bir nəfər varsa, onun telefonu götürülür (eyni adam ayrı düşməsin)
     if (!data.phone) { const same = C.parties(db, side, today()).filter(g => C.norm(g.name) === C.norm(name) && g.phone); if (same.length === 1) data.phone = same[0].phone; }
     if (d) {
@@ -2319,8 +2320,21 @@ app.addEventListener('click', e => {
   if (a === 'cfmNo' && e.target !== el && el.classList.contains('cfm-shade')) return;
   if (actions[a]) { e.preventDefault(); actions[a](el.dataset.v, e, el); }
 });
+// telefon xanası: yazdıqca +994 xx xxx xx xx formatına düzülür (kursor rəqəmlə birlikdə qalır)
+function maskPhone(el) {
+  const pos = el.selectionStart == null ? el.value.length : el.selectionStart;
+  const cnt = C.fmtPhone(el.value.slice(0, pos)).replace(/\D/g, '').length;
+  const v = C.fmtPhone(el.value) || '+994 ';
+  if (v === el.value) return;
+  el.value = v;
+  let i = 0, n = 0;
+  while (i < v.length && n < cnt) { if (/\d/.test(v[i])) n++; i++; }
+  if (cnt < 4) i = v.length;
+  try { el.setSelectionRange(i, i); } catch (e) {}
+}
 app.addEventListener('input', e => {
   const id = e.target.id;
+  if (id === 'f_phone' || id === 'f_sphone') return maskPhone(e.target);
   if (id === 'f_amount') return calcPreview();
   if (id === 'f_work' || id === 'f_paid') { if (!document.getElementById('f_left')) return; const w = C.evalExpr(val('f_work')) || 0, p = C.evalExpr(val('f_paid')) || 0, b = document.getElementById('f_left'); if (b) b.innerHTML = isNaN(w) || isNaN(p) ? '' : w - p > 0 ? `${esc(L('Borclu qaldı:'))} <b class="debt num">${money(w - p)}</b>` : w && w === p ? `<b class="pay">${esc(L('Tam ödədi ✓'))}</b>` : p > w ? esc(L('Artıq ödəniş avans kimi qalır: {0}', '+' + money(p - w))) : ''; return; }
   if (id === 'f_name') { delete e.target.dataset.phone; return whoSuggest(); }
