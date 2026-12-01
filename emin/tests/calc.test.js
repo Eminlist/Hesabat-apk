@@ -342,4 +342,22 @@ test('Əlavə xərc öz gəlirinə bağlanır (yeni: of, köhnə: eyni müştər
   assert.strictEqual(C.flow(db, '2026-12-01', '2026-12-01').income, 2800);
 });
 
+test('Telefon formatı: +994 xx xxx xx xx', () => {
+  const F = C.fmtPhone;
+  assert.strictEqual(F(''), '');
+  assert.strictEqual(F('+994 '), '');
+  assert.strictEqual(F('+994 5'), '+994 5');
+  assert.strictEqual(F('+994 55 12'), '+994 55 12');
+  assert.strictEqual(F('0551234567'), '+994 55 123 45 67');
+  assert.strictEqual(F('+994551234567'), '+994 55 123 45 67');
+  assert.strictEqual(F('+994 055 123 45 67'), '+994 55 123 45 67'); // yapışdırılmış 0
+  assert.strictEqual(F('551234567'), '+994 55 123 45 67');
+  assert.strictEqual(F('12 345 67 89'), '+994 12 345 67 89');
+  assert.strictEqual(F('+994 55 123 45 67 89 1'), '+994 55 123 45 67'); // artıq rəqəmlər kəsilir
+  assert.strictEqual(F('+90 532 111 22 33'), '+90 532 111 22 33');       // başqa ölkə toxunulmaz
+  assert.strictEqual(F('+994 99 123 45 67'), '+994 99 123 45 67');       // 99 ilə başlayan nömrə
+  // eyni adam: formatlı və formatsız nömrə eyni açar verir
+  assert.strictEqual(C.phoneKey(F('055 123 45 67')), C.phoneKey('0551234567'));
+});
+
 console.log('\nHamısı düzgündür: ' + n + ' yoxlama');

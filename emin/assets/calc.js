@@ -318,8 +318,20 @@
     return { kids, child };
   }
 
+  // ---- telefon: "+994 55 123 45 67" (xx xxx xx xx). 994 və ya 0 ilə başlayan yazı da qəbul olunur; başqa ölkə kodu (+90...) toxunulmaz qalır ----
+  function fmtPhone(s) {
+    const raw = String(s == null ? '' : s).trim();
+    let d = raw.replace(/\D/g, '');
+    if (/^\+/.test(raw) && !d.startsWith('994')) return raw;
+    if (d.startsWith('994')) d = d.slice(3);
+    if (d.startsWith('0')) d = d.slice(1);
+    d = d.slice(0, 9);
+    if (!d) return '';
+    return '+994 ' + [d.slice(0, 2), d.slice(2, 5), d.slice(5, 7), d.slice(7, 9)].filter(Boolean).join(' ');
+  }
+
   // ---- WhatsApp mesaj tonu: gecikmə gününə görə ----
   const toneFor = overdue => overdue >= 15 ? 3 : overdue >= 5 ? 2 : 1;
 
-  g.MF = { pad, norm, byWhen, when, daysBetween, addDays, addMonths, evalExpr, hasOp, custState, payStats, outstanding, history, flow, balances, recDate, recPaid, recStatus, toneFor, isMoneyIn, debtTotal, debtPaid, backKind, parties, partyKey, partyKeyOf, phoneKey, allocBack, migrateOld, LISTS, CFG_KEYS, cfgT, mergeCfg, mergeDb, maxU, jobLinks };
+  g.MF = { pad, norm, byWhen, when, daysBetween, addDays, addMonths, evalExpr, hasOp, custState, payStats, outstanding, history, flow, balances, recDate, recPaid, recStatus, toneFor, isMoneyIn, debtTotal, debtPaid, backKind, parties, partyKey, partyKeyOf, phoneKey, allocBack, migrateOld, LISTS, CFG_KEYS, cfgT, mergeCfg, mergeDb, maxU, jobLinks, fmtPhone };
 })(typeof window !== 'undefined' ? window : globalThis);
