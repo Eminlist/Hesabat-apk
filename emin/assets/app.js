@@ -1,6 +1,6 @@
 'use strict';
 // My Finance™ — Kassa, Nisyə Dəftəri və Borclar
-const APP_VERSION = '3.1.3 Rev 07';
+const APP_VERSION = '3.1.3 Rev 08';
 const APP_NAME = 'My Finance™';
 const hasNative = typeof window.Android !== 'undefined';
 const C = window.MF;
@@ -834,6 +834,7 @@ function msgParty(g, lend) {
   if (backs.length) { out.push('', '✅ ' + (lend ? L('Ödənişləriniz:') : L('Qaytardığım:'))); backs.forEach(o => out.push('• ' + fmtDate(o.date) + (o.time ? ', ' + o.time : '') + ' — ' + money(o.amount))); }
   out.push('', L('Cəmi: {0}', money(g.total)), (lend ? L('Ödənilib: {0}', money(g.back)) : L('Qaytarılıb: {0}', money(g.back))), L('Qalıq: {0}', money(g.left)));
   if (g.left > 0 && g.due) out.push(g.due < td ? '⏰ ' + L('Qaytarma günü: {0} ({1} gün gecikir)', fmtDate(g.due), C.daysBetween(g.due, td)) : '📅 ' + L('Qaytarma günü: {0}', fmtDate(g.due)));
+  if (lend && g.left > 0 && db.cfg.req.trim()) out.push('', L('Ödəniş üçün:'), db.cfg.req.trim()); // ödəniş rekvizitləri (nisyə mesajında olduğu kimi)
   if (g.left <= 0) out.push(L('Borc tam bağlanıb. Təşəkkür edirəm!'));
   return out.join('\n');
 }
