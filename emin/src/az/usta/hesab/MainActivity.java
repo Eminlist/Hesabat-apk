@@ -299,6 +299,12 @@ public class MainActivity extends Activity {
         }
         // a newer version on GitHub is fetched quietly and offered with «Quraşdır»
         updater = new Updater(this);
+        updater.listener = new Updater.Listener() {
+            @Override
+            public void result(String state) {
+                js("window.onUpdateResult && window.onUpdateResult(" + JSONObject.quote(state) + ")");
+            }
+        };
     }
 
     /** A new card operation came from the bank's notification: the page writes it in now. */
@@ -971,6 +977,17 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void setWidget(String date, String label, String amount, String zero) {
             TodayWidget.save(MainActivity.this, date, label, amount, zero);
+        }
+
+        /** Manual «Yeniləməni yoxla»: the result comes back through window.onUpdateResult. */
+        @JavascriptInterface
+        public void checkUpdate() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    if (updater != null) updater.checkNow();
+                }
+            });
         }
 
         @JavascriptInterface
