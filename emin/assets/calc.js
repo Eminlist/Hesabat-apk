@@ -1,7 +1,8 @@
 // My Finance™ — hesablamalar (məbləğlər qəpiklə, tam ədəd)
 // Kassa: gəlir (in), xərc (out), nisyədən ödəniş (pay). Nisyə (nisye) kassaya yazılmır.
 // Borclar: aldığım borc və onun qaytarılması (brep), verdiyim borc və onun qaytarılması (lback)
-//   gəlirə və xərcə QATILMIR, amma real pul hərəkəti olduğu üçün nağd/kart QALIĞINA təsir edir (flow.debtCash/debtCard).
+//   gəlirə, xərcə və kassa qalığına QATILMIR — yalnız Borclar bölməsində izlənir və xatırladılır.
+//   Müştəri nisyəsi borc deyil: nisyə kassaya yazılmır, müştəri ödəyəndə həmin günün gəliri olur.
 (function (g) {
   'use strict';
   const pad = n => String(n).padStart(2, '0');
@@ -111,20 +112,11 @@
 
   // ---- kassa ----
   function flow(db, from, to) {
-    const f = { inCash: 0, inCard: 0, outCash: 0, outCard: 0, nisye: 0, payIn: 0, job: 0, count: 0, debtCash: 0, debtCard: 0 };
-    // borc hərəkəti (işarəli): aldığım borc və verdiyimin qaytarılması + , verdiyim borc və aldığımın qaytarılması −
-    // gəlirə/xərcə qatılmır, yalnız nağd/kart qalığına təsir edir (method yoxdursa nağd)
-    const debtMove = (card, v) => { if (card) f.debtCard += v; else f.debtCash += v; };
-    for (const d of db.debts || []) {
-      if (d.date < from || d.date > to) continue;
-      debtMove(d.method === 'card', d.side === 'borrow' ? d.amount : -d.amount);
-    }
+    const f = { inCash: 0, inCard: 0, outCash: 0, outCard: 0, nisye: 0, payIn: 0, job: 0, count: 0 };
     for (const o of db.ops) {
       if (o.date < from || o.date > to) continue;
       f.count++;
       const card = o.method === 'card';
-      if (o.kind === 'lback') { debtMove(card, o.amount); continue; }
-      if (o.kind === 'brep') { debtMove(card, -o.amount); continue; }
       if (isMoneyIn(o)) { if (card) f.inCard += o.amount; else f.inCash += o.amount; if (o.kind === 'pay') f.payIn += o.amount; }
       // müştəri işinin xərci (job): xərc kimi yox, həmin günün gəlirindən çıxılır; kassadan isə yenə çıxır
       else if (o.kind === 'out' && o.job) { if (card) f.inCard -= o.amount; else f.inCash -= o.amount; f.job += o.amount; }
@@ -139,7 +131,7 @@
   // kassadakı nağd və kartdakı pul: bu günə qədər (daxil) bütün gəlir − xərc
   function balances(db, upto) {
     const f = flow(db, '0000-00-00', upto || '9999-99-99');
-    return { cash: f.inCash - f.outCash + f.debtCash, card: f.inCard - f.outCard + f.debtCard, total: f.net + f.debtCash + f.debtCard };
+    return { cash: f.inCash - f.outCash, card: f.inCard - f.outCard, total: f.net };
   }
 
   // ---- sabit aylıq xərclər ----

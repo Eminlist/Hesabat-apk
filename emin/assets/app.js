@@ -1,6 +1,6 @@
 'use strict';
 // My Finance™ — Kassa, Nisyə Dəftəri və Borclar
-const APP_VERSION = '3.1.4 Rev. 311';
+const APP_VERSION = '3.1.3 Rev 04';
 const APP_NAME = 'My Finance™';
 const hasNative = typeof window.Android !== 'undefined';
 const C = window.MF;
@@ -841,7 +841,6 @@ function renderKassa() {
       <div class="ktab"><span>${esc(L('Günün başlanğıcı'))}</span><b class="num">${money(B0.cash)}</b><b class="num">${money(B0.card)}</b></div>
       <div class="ktab"><span>${esc(L('Bu gün daxil olan'))}</span><b class="num pay">${f.inCash ? '+' : ''}${money(f.inCash)}</b><b class="num pay">${f.inCard ? '+' : ''}${money(f.inCard)}</b></div>
       <div class="ktab"><span>${esc(L('Bu gün çıxan'))}</span><b class="num exp">${f.outCash ? '−' : ''}${money(f.outCash)}</b><b class="num exp">${f.outCard ? '−' : ''}${money(f.outCard)}</b></div>
-      ${f.debtCash || f.debtCard ? `<div class="ktab"><span>${esc(L('Borc hərəkəti (gəlir/xərc deyil)'))}</span><b class="num">${f.debtCash > 0 ? '+' : ''}${money(f.debtCash)}</b><b class="num">${f.debtCard > 0 ? '+' : ''}${money(f.debtCard)}</b></div>` : ''}
       <div class="ktab"><span><b>${esc(L('Gün sonu qalığı'))}</b></span><b class="num ${B.cash < 0 ? 'neg' : ''}">${money(B.cash)}</b><b class="num ${B.card < 0 ? 'neg' : ''}">${money(B.card)}</b></div>
       ${kv(esc(L('Günün gəliri')), money(f.income), 'pay')}${f.payIn ? kv('&nbsp;&nbsp;' + esc(L('o cümlədən nisyədən ödəniş')), money(f.payIn), 'pay') : ''}
       ${kv(esc(L('Günün xərci')), money(f.expense), 'exp')}
@@ -1265,7 +1264,7 @@ function renderSheet(s) {
       <label>${esc(lend ? L('Kimə?') : L('Kimdən?'))}</label><div style="display:flex;gap:8px"><input class="field" id="f_name" list="dl_names" value="${esc(d ? d.name : g ? g.name : '')}" autocomplete="off"><button class="iconbtn" data-a="contact">📇</button></div>
       <datalist id="dl_names">${names.map(n => `<option value="${esc(n)}">`).join('')}</datalist>
       <label>${esc(L('Telefon (istəyə bağlı)'))}</label><input class="field" id="f_phone" type="tel" inputmode="tel" value="${esc(d ? d.phone || '' : g ? g.phone : '')}" autocomplete="off">
-      ${fAmount(d ? amountInput(d.amount) : '')}${fMethod(d && d.method)}
+      ${fAmount(d ? amountInput(d.amount) : '')}
       ${d && d.total ? `<div class="note" style="margin-top:6px">${esc(L('Faizlə qaytarılacaq cəmi: {0}', money(d.total)))}</div>` : ''}
       ${fDate(d)}
       ${fDue(d ? d.due : '', L('Qaytarma günü'))}
@@ -1277,12 +1276,12 @@ function renderSheet(s) {
       const lend = s.side === 'lend', open = C.parties(db, s.side, today()).filter(g => g.left > 0), g = s.key && open.find(x => x.key === s.key);
       return `<h2>${esc(lend ? L('Borc qaytarıldı') : L('Borcu qaytardım'))}</h2>
       ${open.length ? `<label>${esc(lend ? L('Kim qaytardı?') : L('Kimə qaytardım?'))}</label><div class="chips" data-group="who">${open.map(x => `<button class="chip ${g && g.key === x.key ? 'on' : ''}" data-a="pickWho" data-v="${esc(x.key)}" data-left="${x.left}">${esc(x.name)} · ${money(x.left)}</button>`).join('')}</div>
-      ${fAmount(g ? amountInput(g.left) : '')}${fMethod()}${fNote('', L('Qeyd'), '')}${fDate()}${saveBtn('saveBack', L('Yadda saxla'), 'payb')}` : `<div class="empty">${esc(L('Açıq borc yoxdur'))}</div>`}`;
+      ${fAmount(g ? amountInput(g.left) : '')}${fNote('', L('Qeyd'), '')}${fDate()}${saveBtn('saveBack', L('Yadda saxla'), 'payb')}` : `<div class="empty">${esc(L('Açıq borc yoxdur'))}</div>`}`;
     }
     case 'backEdit': { // qaytarmanı düzəltmək
       const lend = o.kind === 'lback';
       return `<h2>${esc(lend ? L('Qaytarma') : L('Qaytardığım'))} — ${esc((debtRec(o.did) || {}).name || '')}</h2>
-      ${fAmount(amountInput(o.amount))}${fMethod(o.method)}${fNote(o.note, L('Qeyd'), '')}${fDate(o)}
+      ${fAmount(amountInput(o.amount))}${fNote(o.note, L('Qeyd'), '')}${fDate(o)}
       ${saveBtn('saveBackEdit')}${delBtn}`;
     }
     case 'extend': {
@@ -2074,7 +2073,7 @@ const actions = {
     const date = readDate(), due = val('f_due');
     if (due && due < date) return toast(L('Qaytarma günü borc günündən əvvəl ola bilməz'));
     const n = document.getElementById('f_name');
-    const data = { side, name, phone: val('f_phone').trim() || (n && n.dataset.phone) || '', amount, method: picked('method') || 'cash', date, time: val('f_time') || nowHm(), due, note: val('f_note').trim() };
+    const data = { side, name, phone: val('f_phone').trim() || (n && n.dataset.phone) || '', amount, date, time: val('f_time') || nowHm(), due, note: val('f_note').trim() };
     // telefon yazılmayıbsa və bu adda yalnız bir nəfər varsa, onun telefonu götürülür (eyni adam ayrı düşməsin)
     if (!data.phone) { const same = C.parties(db, side, today()).filter(g => C.norm(g.name) === C.norm(name) && g.phone); if (same.length === 1) data.phone = same[0].phone; }
     if (d) {
@@ -2104,7 +2103,7 @@ const actions = {
     const amount = readAmount(); if (!amount) return;
     if (amount > g.left) return toast(L('Qalıqdan çox ola bilməz: {0}', money(g.left)));
     const date = readDate(), time = val('f_time') || nowHm(), note = val('f_note').trim();
-    for (const x of C.allocBack(db, s.side, s.key, amount)) newOp({ kind: C.backKind(s.side), did: x.did, amount: x.amount, method: picked('method') || 'cash', date, time, note });
+    for (const x of C.allocBack(db, s.side, s.key, amount)) newOp({ kind: C.backKind(s.side), did: x.did, amount: x.amount, date, time, note });
     save(); closeSheet();
     const g2 = partyOf(s.side, s.key);
     toast(g2 && g2.left > 0 ? L('Yazıldı · qalıq: {0}', money(g2.left)) : L('Borc bağlandı ✓'));
@@ -2114,7 +2113,7 @@ const actions = {
     const amount = readAmount(); if (!amount) return;
     const d = debtRec(o.did);
     if (d) { const left = C.debtTotal(d) - C.debtPaid(db, d) + o.amount; if (amount > left) return toast(L('Qalıqdan çox ola bilməz: {0}', money(left))); }
-    Object.assign(touch(o), { amount, method: picked('method') || 'cash', date: readDate(), time: val('f_time') || nowHm(), note: val('f_note').trim() });
+    Object.assign(touch(o), { amount, date: readDate(), time: val('f_time') || nowHm(), note: val('f_note').trim() });
     save(); closeSheet();
   },
   partyWa(v) { const i = v.indexOf('|'), side = v.slice(0, i), g = partyOf(side, v.slice(i + 1)); if (g) openUrl(waLink(g.phone, msgParty(g, side === 'lend'))); },

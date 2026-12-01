@@ -138,7 +138,7 @@ test('Tarixçə xronoloji və qalıqla', () => {
   assert.strictEqual(h[1].bal, 5000);
 });
 
-test('Borc aldım: A-dan 500 nağd, B-dən 100 kart, A-ya 100 qaytardım — gəlirə/xərcə qatılmır, kassa qalığına qatılır', () => {
+test('Borc aldım: A-dan 500, B-dən 100, A-ya 100 qaytardım — gəlirə, xərcə, kassaya qatılmır', () => {
   const db = empty();
   db.debts.push({ id: 'd1', side: 'borrow', name: 'A', amount: 50000, date: '2026-11-01', method: 'cash' });
   db.debts.push({ id: 'd2', side: 'borrow', name: 'B', amount: 10000, date: '2026-11-10', method: 'card' });
@@ -151,12 +151,10 @@ test('Borc aldım: A-dan 500 nağd, B-dən 100 kart, A-ya 100 qaytardım — gə
   assert.strictEqual(f.income, 50000);
   assert.strictEqual(f.expense, 20000);
   assert.strictEqual(f.net, 30000);
-  assert.strictEqual(f.debtCash, 40000);  // +50000 aldım − 10000 qaytardım
-  assert.strictEqual(f.debtCard, 10000);
   const b = C.balances(db, T);
-  assert.strictEqual(b.cash, 70000);      // 50000 gəlir − 20000 xərc + 40000 borc hərəkəti
-  assert.strictEqual(b.card, 10000);
-  assert.strictEqual(b.total, 80000);
+  assert.strictEqual(b.cash, 30000);
+  assert.strictEqual(b.card, 0);
+  assert.strictEqual(b.total, 30000);
   const p = C.parties(db, 'borrow', T);
   assert.strictEqual(p.find(x => x.name === 'A').left, 40000);
   assert.strictEqual(p.find(x => x.name === 'B').left, 10000);
@@ -178,20 +176,29 @@ test('Verdiyim borc ümumi hesaba qatılmır, qaytarma ən köhnədən bağlanı
   assert.strictEqual(g.due, '2026-11-30');
   assert.strictEqual(g.daysLeft, 6);
   assert.strictEqual(g.soon, false);
-  // pul kassadan çıxıb: −500 verdim (nağd), +400 qaytardılar → −100; gəlir/xərc 0 qalır
-  const b = C.balances(db, T);
-  assert.strictEqual(b.cash, -10000);
-  assert.strictEqual(b.total, -10000);
-  assert.strictEqual(f.net, 0);
+  // borc kassaya qatılmır
+  assert.strictEqual(C.balances(db, T).total, 0);
 });
 
-test('Kart ilə verilən/qaytarılan borc kart qalığına təsir edir', () => {
+test('Verdiyim borc: 1000 verdim, 500 qaytardılar → 500 qaldı, kassa/gəlir/xərc 0', () => {
   const db = empty();
-  db.debts.push({ id: 'l1', side: 'lend', name: 'X', amount: 5000, date: '2026-11-01', method: 'card' });
-  db.ops.push(op({ kind: 'lback', did: 'l1', amount: 2000, method: 'card', date: '2026-11-05' }));
-  assert.strictEqual(C.balances(db, '2026-11-03').card, -5000);
-  assert.strictEqual(C.balances(db, T).card, -3000);
-  assert.strictEqual(C.balances(db, T).cash, 0);
+  db.debts.push({ id: 'l1', side: 'lend', name: 'Filankəs', amount: 100000, date: '2026-01-11' });
+  db.ops.push(op({ kind: 'lback', did: 'l1', amount: 50000, method: 'cash', date: '2026-11-11' }));
+  assert.strictEqual(C.parties(db, 'lend', T)[0].left, 50000);
+  const f = C.flow(db, '2026-01-01', '2026-12-31');
+  assert.strictEqual(f.income, 0);
+  assert.strictEqual(f.expense, 0);
+  assert.strictEqual(C.balances(db, T).total, 0);
+});
+
+test('Müştəri işi: 150 nisyə (11.01), 50 ödəniş (13.01) → kassada 13.01-də +50 gəlir', () => {
+  const db = empty();
+  db.ops.push(op({ kind: 'nisye', cid: 'a', amount: 15000, date: '2026-01-11' }));
+  db.ops.push(op({ kind: 'pay', cid: 'a', amount: 5000, method: 'cash', date: '2026-01-13' }));
+  assert.strictEqual(C.flow(db, '2026-01-11', '2026-01-11').income, 0);
+  assert.strictEqual(C.flow(db, '2026-01-13', '2026-01-13').income, 5000);
+  assert.strictEqual(C.balances(db, '2026-01-13').cash, 5000);
+  assert.strictEqual(C.custState(db, 'a', '2026-01-13').debt, 10000);
 });
 
 test('Keçmiş ayın ödənilməmiş sabit xərci itmir', () => {
