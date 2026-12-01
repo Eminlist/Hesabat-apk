@@ -300,8 +300,26 @@
     return m;
   }
 
+  // ---- müştəri işinin əlavə xərci (job) hansı gəlirə/nisyəyə aiddir ----
+  // yeni qeydlərdə `of` var; köhnələrdə eyni müştəri + tarix + saat ilə tapılır. Tapılmayan xərc öz sətrində qalır.
+  function jobLinks(db) {
+    const kids = new Map(), child = new Set();
+    const parents = db.ops.filter(o => o.kind === 'in' || o.kind === 'nisye');
+    const byId = new Map(parents.map(p => [p.id, p]));
+    for (const k of db.ops) {
+      if (k.kind !== 'out' || !k.job) continue;
+      let p = k.of ? byId.get(k.of) : null;
+      if (!p && !k.of && k.cid) p = parents.find(x => x.cid === k.cid && x.date === k.date && (x.time || '') === (k.time || ''));
+      if (!p) continue;
+      child.add(k.id);
+      if (!kids.has(p.id)) kids.set(p.id, []);
+      kids.get(p.id).push(k);
+    }
+    return { kids, child };
+  }
+
   // ---- WhatsApp mesaj tonu: gecikmə gününə görə ----
   const toneFor = overdue => overdue >= 15 ? 3 : overdue >= 5 ? 2 : 1;
 
-  g.MF = { pad, norm, byWhen, when, daysBetween, addDays, addMonths, evalExpr, hasOp, custState, payStats, outstanding, history, flow, balances, recDate, recPaid, recStatus, toneFor, isMoneyIn, debtTotal, debtPaid, backKind, parties, partyKey, partyKeyOf, phoneKey, allocBack, migrateOld, LISTS, CFG_KEYS, cfgT, mergeCfg, mergeDb, maxU };
+  g.MF = { pad, norm, byWhen, when, daysBetween, addDays, addMonths, evalExpr, hasOp, custState, payStats, outstanding, history, flow, balances, recDate, recPaid, recStatus, toneFor, isMoneyIn, debtTotal, debtPaid, backKind, parties, partyKey, partyKeyOf, phoneKey, allocBack, migrateOld, LISTS, CFG_KEYS, cfgT, mergeCfg, mergeDb, maxU, jobLinks };
 })(typeof window !== 'undefined' ? window : globalThis);

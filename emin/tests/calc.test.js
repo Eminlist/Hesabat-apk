@@ -325,4 +325,21 @@ test('Müştəri işinin xərci gəlirdən çıxılır: 100 alındı, 20 xərc �
   assert.strictEqual(C.balances(db, '2026-11-26').cash, 7500);
 });
 
+test('Əlavə xərc öz gəlirinə bağlanır (yeni: of, köhnə: eyni müştəri/tarix/saat); bağlanmayan öz sətrində qalır', () => {
+  const db = empty();
+  const inc = op({ kind: 'in', cid: 'a', amount: 5500, method: 'cash', src: 'Batareya', date: '2026-12-01', time: '11:00' });
+  const cost = op({ kind: 'out', job: 1, of: inc.id, cid: 'a', amount: 2700, method: 'cash', cat: 'Əlavə xərc', why: 'yapışqan', date: '2026-12-01', time: '11:00' });
+  const inc2 = op({ kind: 'in', cid: 'b', amount: 1000, method: 'cash', date: '2026-12-02', time: '09:00' });
+  const old = op({ kind: 'out', job: 1, cid: 'b', amount: 300, method: 'cash', cat: 'Əlavə xərc', date: '2026-12-02', time: '09:00' }); // of yoxdur
+  const lone = op({ kind: 'out', job: 1, cid: 'a', amount: 100, method: 'cash', cat: 'Əlavə xərc', date: '2026-12-05', time: '10:00' }); // gəliri yoxdur
+  db.ops.push(inc, cost, inc2, old, lone);
+  const j = C.jobLinks(db);
+  assert.deepStrictEqual(j.kids.get(inc.id).map(x => x.id), [cost.id]);
+  assert.deepStrictEqual(j.kids.get(inc2.id).map(x => x.id), [old.id]);
+  assert.ok(j.child.has(cost.id) && j.child.has(old.id));
+  assert.ok(!j.child.has(lone.id));
+  // hesablama dəyişmir: gəlir 55 − 27 = 28
+  assert.strictEqual(C.flow(db, '2026-12-01', '2026-12-01').income, 2800);
+});
+
 console.log('\nHamısı düzgündür: ' + n + ' yoxlama');
