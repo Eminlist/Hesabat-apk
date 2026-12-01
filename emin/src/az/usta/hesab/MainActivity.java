@@ -141,6 +141,10 @@ public class MainActivity extends Activity {
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
         s.setAllowFileAccess(true);
+        // the page is only our own local file: it must not read other files or content:// providers
+        s.setAllowContentAccess(false);
+        s.setAllowFileAccessFromFileURLs(false);
+        s.setAllowUniversalAccessFromFileURLs(false);
         s.setTextZoom(100);
         // Android's autofill (Google/Samsung) grabbed every name/phone/card field on its first tap:
         // the keyboard opened and closed at once and the field had to be tapped again. The app's
@@ -162,6 +166,9 @@ public class MainActivity extends Activity {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, String url) {
                 if (url.startsWith("file:")) return false;
+                // only links the app itself makes (WhatsApp, call, mail, sms) may leave the page; anything else is dropped
+                String sch = String.valueOf(Uri.parse(url).getScheme()).toLowerCase(java.util.Locale.US);
+                if (!(sch.equals("https") || sch.equals("tel") || sch.equals("mailto") || sch.equals("sms") || sch.equals("smsto"))) return true;
                 try {
                     startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
                 } catch (Exception ignored) {
@@ -465,6 +472,12 @@ public class MainActivity extends Activity {
         });
     }
 
+    /** A file name from the page may never carry a path: "../../files/data.json" would overwrite the database. */
+    private static String safeName(String name) {
+        String n = new File(String.valueOf(name)).getName().trim();
+        return n.isEmpty() || n.equals("..") ? "file" : n;
+    }
+
     private File dataFile() {
         return new File(getFilesDir(), "data.json");
     }
@@ -699,6 +712,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void shareFile(String json, String name) {
+            name = safeName(name);
             try {
                 File dir = new File(getCacheDir(), "share");
                 dir.mkdirs();
@@ -815,6 +829,7 @@ public class MainActivity extends Activity {
         /** Shares a file made by the page (e.g. the Excel report), given as base64. */
         @JavascriptInterface
         public void shareBase64(String b64, String name, String mime) {
+            name = safeName(name);
             try {
                 File dir = new File(getCacheDir(), "share");
                 dir.mkdirs();
@@ -924,6 +939,7 @@ public class MainActivity extends Activity {
         /** Telefonun «Download/MyFinance» qovluğuna tam yedək faylı yazır (Google-dan əlavə). */
         @JavascriptInterface
         public boolean saveToDownloads(String json, String name) {
+            name = safeName(name);
             try {
                 byte[] data = json.getBytes(UTF8);
                 if (Build.VERSION.SDK_INT >= 29) {
@@ -1306,6 +1322,7 @@ public class MainActivity extends Activity {
         /** A file sent by e-mail: Gmail opens with the address, subject and the file already in it. */
         @JavascriptInterface
         public void mailBase64(String b64, String name, String mime, String to, String subject) {
+            name = safeName(name);
             try {
                 File dir = new File(getCacheDir(), "share");
                 dir.mkdirs();

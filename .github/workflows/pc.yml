@@ -44,7 +44,10 @@ jobs:
           # bu versiya artıq yığılıbsa (və əl ilə başladılmayıbsa) yenidən yığılmır
           HAVE=$(gh release download pc -p latest.yml -O - 2>/dev/null | grep -m1 '^version:' | awk '{print $2}' || true)
           echo "Google-dakı: $HAVE, yeni: 3.1.$C"
-          if [ "$HAVE" = "3.1.$C" ] && [ "${{ github.event_name }}" != "workflow_dispatch" ]; then echo "skip=1" >> "$GITHUB_OUTPUT"; fi
+          if [ "$HAVE" = "3.1.$C" ] && [ "${{ github.event_name }}" != "workflow_dispatch" ]; then
+            echo "::warning title=PC versiyası yığılmadı::3.1.$C artıq buraxılıb. Yeni versiya lazımdırsa, emin/AndroidManifest.xml-də versionCode-u artırın."
+            echo "skip=1" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Hazırla
         if: steps.v.outputs.skip != '1'

@@ -138,7 +138,7 @@ test('Tarixçə xronoloji və qalıqla', () => {
   assert.strictEqual(h[1].bal, 5000);
 });
 
-test('Borc aldım: A-dan 500, B-dən 100, A-ya 100 qaytardım — gəlirə, xərcə, kassaya qatılmır', () => {
+test('Borc aldım: A-dan 500 nağd, B-dən 100 kart, A-ya 100 qaytardım — gəlirə/xərcə qatılmır, kassa qalığına qatılır', () => {
   const db = empty();
   db.debts.push({ id: 'd1', side: 'borrow', name: 'A', amount: 50000, date: '2026-11-01', method: 'cash' });
   db.debts.push({ id: 'd2', side: 'borrow', name: 'B', amount: 10000, date: '2026-11-10', method: 'card' });
@@ -151,10 +151,12 @@ test('Borc aldım: A-dan 500, B-dən 100, A-ya 100 qaytardım — gəlirə, xər
   assert.strictEqual(f.income, 50000);
   assert.strictEqual(f.expense, 20000);
   assert.strictEqual(f.net, 30000);
+  assert.strictEqual(f.debtCash, 40000);  // +50000 aldım − 10000 qaytardım
+  assert.strictEqual(f.debtCard, 10000);
   const b = C.balances(db, T);
-  assert.strictEqual(b.cash, 30000);
-  assert.strictEqual(b.card, 0);
-  assert.strictEqual(b.total, 30000);
+  assert.strictEqual(b.cash, 70000);      // 50000 gəlir − 20000 xərc + 40000 borc hərəkəti
+  assert.strictEqual(b.card, 10000);
+  assert.strictEqual(b.total, 80000);
   const p = C.parties(db, 'borrow', T);
   assert.strictEqual(p.find(x => x.name === 'A').left, 40000);
   assert.strictEqual(p.find(x => x.name === 'B').left, 10000);
@@ -176,6 +178,101 @@ test('Verdiyim borc ümumi hesaba qatılmır, qaytarma ən köhnədən bağlanı
   assert.strictEqual(g.due, '2026-11-30');
   assert.strictEqual(g.daysLeft, 6);
   assert.strictEqual(g.soon, false);
+  // pul kassadan çıxıb: −500 verdim (nağd), +400 qaytardılar → −100; gəlir/xərc 0 qalır
+  const b = C.balances(db, T);
+  assert.strictEqual(b.cash, -10000);
+  assert.strictEqual(b.total, -10000);
+  assert.strictEqual(f.net, 0);
+});
+
+test('Kart ilə verilən/qaytarılan borc kart qalığına təsir edir', () => {
+  const db = empty();
+  db.debts.push({ id: 'l1', side: 'lend', name: 'X', amount: 5000, date: '2026-11-01', method: 'card' });
+  db.ops.push(op({ kind: 'lback', did: 'l1', amount: 2000, method: 'card', date: '2026-11-05' }));
+  assert.strictEqual(C.balances(db, '2026-11-03').card, -5000);
+  assert.strictEqual(C.balances(db, T).card, -3000);
+  assert.strictEqual(C.balances(db, T).cash, 0);
+});
+
+test('Keçmiş ayın ödənilməmiş sabit xərci itmir', () => {
+  const db = empty();
+  db.recs.push({ id: 'r1', name: 'İcarə', amount: 30000, day: 5, from: '2026-09' });
+  db.ops.push(op({ kind: 'out', amount: 30000, method: 'cash', date: '2026-09-05', rec: 'r1', recMonth: '2026-09' }));
+  const st = C.recStatus(db, T);
+  assert.deepStrictEqual(st.map(x => x.month), ['2026-10', '2026-11']); // sentyabr ödənilib, oktyabr yox
+  assert.strictEqual(st[0].paid, null);
+  assert.ok(st[0].days < 0);
+  db.ops.push(op({ kind: 'out', amount: 30000, method: 'cash', date: '2026-11-24', rec: 'r1', recMonth: '2026-10' }));
+  assert.deepStrictEqual(C.recStatus(db, T).map(x => x.month), ['2026-11']);
+  // from yoxdursa: ilk ödənişin ayından başlayır, ondan əvvəlkilər sayılmır
+  const db2 = empty();
+  db2.recs.push({ id: 'r2', name: 'İnternet', amount: 1000, day: 1 });
+  assert.deepStrictEqual(C.recStatus(db2, T).map(x => x.month), ['2026-11']);
+});
+
+test('Eyni adam: telefonsuz və telefonlu qeyd bir qrupda birləşir', () => {
+  const db = empty();
+  db.debts.push({ id: 'a1', side: 'lend', name: 'Əli', amount: 1000, date: '2026-11-01' });
+  db.debts.push({ id: 'a2', side: 'lend', name: 'əli', phone: '055 123 45 67', amount: 2000, date: '2026-11-02' });
+  let p = C.parties(db, 'lend', T);
+  assert.strictEqual(p.length, 1);
+  assert.strictEqual(p[0].left, 3000);
+  assert.strictEqual(C.partyKeyOf(db, db.debts[0]), C.partyKeyOf(db, db.debts[1]));
+  const al = C.allocBack(db, 'lend', p[0].key, 1500);
+  assert.deepStrictEqual(al, [{ did: 'a1', amount: 1000 }, { did: 'a2', amount: 500 }]);
+  // iki fərqli telefon: ayrı adamlar, telefonsuz qeyd heç birinə yapışmır
+  db.debts.push({ id: 'a3', side: 'lend', name: 'Əli', phone: '050 999 99 99', amount: 500, date: '2026-11-03' });
+  p = C.parties(db, 'lend', T);
+  assert.strictEqual(p.length, 3);
+});
+
+// ---- cihazlar arası birləşdirmə ----
+const mk = (o) => Object.assign({ mf: 1, customers: [], ops: [], recs: [], trash: [], debts: [], devs: [], removed: {}, cfg: { u: 0 } }, o);
+
+test('Birləşdirmə: iki cihazda fərqli əməliyyat — ikisi də qalır', () => {
+  const a = mk({ ops: [{ id: 'x1', kind: 'in', amount: 100, u: 10 }] });
+  const b = mk({ ops: [{ id: 'x2', kind: 'out', amount: 50, u: 11 }] });
+  const m = C.mergeDb(a, b, 1000);
+  assert.deepStrictEqual(m.ops.map(o => o.id).sort(), ['x1', 'x2']);
+  assert.deepStrictEqual(C.mergeDb(b, a, 1000).ops.map(o => o.id).sort(), ['x1', 'x2']); // sıra fərq etmir
+});
+
+test('Birləşdirmə: eyni qeydi iki cihaz dəyişib — daha yeni (u) qalib gəlir', () => {
+  const a = mk({ customers: [{ id: 'c1', name: 'Köhnə', u: 5 }] });
+  const b = mk({ customers: [{ id: 'c1', name: 'Yeni', u: 9 }] });
+  assert.strictEqual(C.mergeDb(a, b, 1000).customers[0].name, 'Yeni');
+  assert.strictEqual(C.mergeDb(b, a, 1000).customers[0].name, 'Yeni');
+});
+
+test('Birləşdirmə: silmə köhnə surəti öldürür, silindikdən SONRA dəyişən qayıdır', () => {
+  const a = mk({ ops: [], removed: { x1: 20 } });
+  const stale = mk({ ops: [{ id: 'x1', amount: 1, u: 10 }] });
+  assert.strictEqual(C.mergeDb(a, stale, 1000).ops.length, 0);
+  const edited = mk({ ops: [{ id: 'x1', amount: 2, u: 30 }] });
+  assert.strictEqual(C.mergeDb(a, edited, 1000).ops.length, 1);
+});
+
+test('Birləşdirmə: köhnə silinmə qeydləri (180 gündən çox) təmizlənir, təzələri qalır', () => {
+  const DAY = 86400000, now = 400 * DAY;
+  const a = mk({ removed: { old: now - 200 * DAY, fresh: now - 10 * DAY } });
+  const m = C.mergeDb(a, mk(), now);
+  assert.ok(!('old' in m.removed));
+  assert.ok('fresh' in m.removed);
+});
+
+test('Birləşdirmə: ayarlarda hər açarın öz vaxtı var', () => {
+  const a = mk({ cfg: { u: 5, t: { theme: 5, lang: 9 }, theme: 'dark', lang: 'ru' } });
+  const b = mk({ cfg: { u: 7, t: { theme: 8, lang: 2 }, theme: 'light', lang: 'az' } });
+  const m = C.mergeDb(a, b, 1000).cfg;
+  assert.strictEqual(m.theme, 'light');
+  assert.strictEqual(m.lang, 'ru');
+  assert.strictEqual(m.t.theme, 8);
+});
+
+test('maxU: bazadakı ən böyük vaxt damğası tapılır', () => {
+  const d = mk({ ops: [{ id: 'a', u: 50 }], customers: [{ id: 'c', u: 70 }], removed: { z: 90 }, cfg: { u: 10, t: { theme: 120 } } });
+  assert.strictEqual(C.maxU(d), 120);
+  assert.strictEqual(C.maxU(mk()), 0);
 });
 
 test('Borcun 3 gün qalmış xəbərdarlığı və gecikməsi', () => {

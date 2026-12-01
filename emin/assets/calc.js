@@ -1,7 +1,7 @@
 // My Finance™ — hesablamalar (məbləğlər qəpiklə, tam ədəd)
 // Kassa: gəlir (in), xərc (out), nisyədən ödəniş (pay). Nisyə (nisye) kassaya yazılmır.
 // Borclar: aldığım borc və onun qaytarılması (brep), verdiyim borc və onun qaytarılması (lback)
-//   gəlirə, xərcə və kassa qalığına QATILMIR — yalnız Borclar bölməsində izlənir və xatırladılır.
+//   gəlirə və xərcə QATILMIR, amma real pul hərəkəti olduğu üçün nağd/kart QALIĞINA təsir edir (flow.debtCash/debtCard).
 (function (g) {
   'use strict';
   const pad = n => String(n).padStart(2, '0');
@@ -111,11 +111,20 @@
 
   // ---- kassa ----
   function flow(db, from, to) {
-    const f = { inCash: 0, inCard: 0, outCash: 0, outCard: 0, nisye: 0, payIn: 0, job: 0, count: 0 };
+    const f = { inCash: 0, inCard: 0, outCash: 0, outCard: 0, nisye: 0, payIn: 0, job: 0, count: 0, debtCash: 0, debtCard: 0 };
+    // borc hərəkəti (işarəli): aldığım borc və verdiyimin qaytarılması + , verdiyim borc və aldığımın qaytarılması −
+    // gəlirə/xərcə qatılmır, yalnız nağd/kart qalığına təsir edir (method yoxdursa nağd)
+    const debtMove = (card, v) => { if (card) f.debtCard += v; else f.debtCash += v; };
+    for (const d of db.debts || []) {
+      if (d.date < from || d.date > to) continue;
+      debtMove(d.method === 'card', d.side === 'borrow' ? d.amount : -d.amount);
+    }
     for (const o of db.ops) {
       if (o.date < from || o.date > to) continue;
       f.count++;
       const card = o.method === 'card';
+      if (o.kind === 'lback') { debtMove(card, o.amount); continue; }
+      if (o.kind === 'brep') { debtMove(card, -o.amount); continue; }
       if (isMoneyIn(o)) { if (card) f.inCard += o.amount; else f.inCash += o.amount; if (o.kind === 'pay') f.payIn += o.amount; }
       // müştəri işinin xərci (job): xərc kimi yox, həmin günün gəlirindən çıxılır; kassadan isə yenə çıxır
       else if (o.kind === 'out' && o.job) { if (card) f.inCard -= o.amount; else f.inCash -= o.amount; f.job += o.amount; }
@@ -130,7 +139,7 @@
   // kassadakı nağd və kartdakı pul: bu günə qədər (daxil) bütün gəlir − xərc
   function balances(db, upto) {
     const f = flow(db, '0000-00-00', upto || '9999-99-99');
-    return { cash: f.inCash - f.outCash, card: f.inCard - f.outCard, total: f.net };
+    return { cash: f.inCash - f.outCash + f.debtCash, card: f.inCard - f.outCard + f.debtCard, total: f.net + f.debtCash + f.debtCard };
   }
 
   // ---- sabit aylıq xərclər ----
@@ -140,12 +149,29 @@
     return month + '-' + pad(Math.min(Math.max(1, +r.day || 1), last));
   }
   function recPaid(db, r, month) { return db.ops.find(o => o.kind === 'out' && o.rec === r.id && (o.recMonth || o.date.slice(0, 7)) === month) || null; }
+  // sabit xərcin başladığı ay: r.from, yoxsa ilk ödənişin ayı, yoxsa cari ay (köhnə qeydlər üçün)
+  const REC_BACK = 6; // ən çoxu neçə ay geriyə baxılır
+  function recStart(db, r, month) {
+    if (r.from) return r.from;
+    let first = month;
+    for (const o of db.ops) if (o.kind === 'out' && o.rec === r.id) { const m = o.recMonth || o.date.slice(0, 7); if (m < first) first = m; }
+    return first;
+  }
+  // hər sabit xərc üçün: ödənilməmiş keçmiş aylar (days < 0) + cari ay
   function recStatus(db, today) {
-    const month = today.slice(0, 7);
-    return db.recs.map(r => {
-      const d = recDate(r, month), paid = recPaid(db, r, month);
-      return { r, date: d, paid, days: daysBetween(today, d), month };
-    });
+    const month = today.slice(0, 7), out = [];
+    for (const r of db.recs) {
+      let m = recStart(db, r, month);
+      const lim = addMonths(month + '-01', -REC_BACK).slice(0, 7);
+      if (m < lim) m = lim;
+      for (; m < month; m = addMonths(m + '-01', 1).slice(0, 7)) {
+        const paid = recPaid(db, r, m);
+        if (!paid) out.push({ r, date: recDate(r, m), paid: null, days: daysBetween(today, recDate(r, m)), month: m });
+      }
+      const d = recDate(r, month);
+      out.push({ r, date: d, paid: recPaid(db, r, month), days: daysBetween(today, d), month });
+    }
+    return out;
   }
 
 
@@ -156,11 +182,27 @@
   // eyni adlı iki fərqli adam ayrılsın: açar = ad + telefonun son 9 rəqəmi (telefon yoxdursa yalnız ad)
   const phoneKey = p => String(p || '').replace(/\D/g, '').slice(-9);
   const partyKey = d => norm(d.name) + (phoneKey(d.phone) ? '#' + phoneKey(d.phone) : '');
+  // telefonsuz qeyd: bu adda yalnız BİR telefonlu adam varsa, o adama aid edilir (eyni adam ikiyə bölünməsin)
+  function partyKeyFn(db, side) {
+    const phones = new Map();
+    for (const d of db.debts || []) if (d.side === side && phoneKey(d.phone)) {
+      const n = norm(d.name);
+      if (!phones.has(n)) phones.set(n, new Set());
+      phones.get(n).add(phoneKey(d.phone));
+    }
+    return d => {
+      if (phoneKey(d.phone)) return partyKey(d);
+      const s = phones.get(norm(d.name));
+      return s && s.size === 1 ? norm(d.name) + '#' + [...s][0] : partyKey(d);
+    };
+  }
+  const partyKeyOf = (db, d) => partyKeyFn(db, d.side)(d);
   function parties(db, side, today) {
     const m = new Map();
+    const keyOf = partyKeyFn(db, side);
     const recs = (db.debts || []).filter(d => d.side === side).slice().sort(byWhen);
     for (const d of recs) {
-      const k = partyKey(d);
+      const k = keyOf(d);
       const g = m.get(k) || { key: k, side, name: d.name, phone: '', total: 0, back: 0, left: 0, due: '', first: '', recs: [] };
       const tot = debtTotal(d), paid = debtPaid(db, d), left = Math.max(0, tot - paid);
       g.total += tot; g.back += Math.min(paid, tot); g.left += left;
@@ -219,8 +261,55 @@
     return { debts, ops };
   }
 
+  // ---- cihazlar arası birləşdirmə (Google sinxronu): hər qeydin öz vaxtı (u) var, ən yenisi qalib gəlir ----
+  const LISTS = ['customers', 'ops', 'recs', 'trash', 'debts', 'devs']; // devs = Google bazasına qoşulu cihazlar
+  const CFG_KEYS = ['shop', 'req', 'tags', 'theme', 'lang', 'sum', 'due', 'secure', 'bio', 'pin', 'hide', 'alock', 'dpin', 'owner', 'nhide'];
+  const cfgT = (c, k) => { if (!c) return -1; if (c.t && c.t[k] != null) return c.t[k]; if (c.t) return 0; return ['shop', 'req', 'tags'].includes(k) ? (c.u || 0) : -1; };
+  function mergeCfg(a, b) {
+    if (!b) return a; if (!a) return b;
+    const out = Object.assign({}, b, a, { t: {} });
+    for (const k of CFG_KEYS) {
+      const ta = cfgT(a, k), tb = cfgT(b, k);
+      const src = tb > ta ? b : a;
+      if (k in src) out[k] = src[k]; else delete out[k];
+      out.t[k] = Math.max(ta, tb, 0);
+    }
+    out.oldDebts = a.oldDebts || b.oldDebts ? 1 : 0;
+    out.u = Math.max(a.u || 0, b.u || 0);
+    return out;
+  }
+  const TOMB_DAYS = 180; // silinmə qeydləri bu müddətdən sonra təmizlənir (baza şişməsin)
+  function mergeDb(a, b, now) {
+    now = now || Date.now();
+    const removed = Object.assign({}, a.removed);
+    for (const [id, t] of Object.entries(b.removed || {})) if (!(removed[id] >= t)) removed[id] = t;
+    for (const id of Object.keys(removed)) if (removed[id] < now - TOMB_DAYS * 86400000) delete removed[id];
+    const out = Object.assign({}, b, a, { removed });
+    for (const key of LISTS) {
+      const m = new Map();
+      for (const r of (a[key] || []).concat(b[key] || [])) {
+        const c = m.get(r.id);
+        if (!c || (r.u || 0) > (c.u || 0)) m.set(r.id, r);
+      }
+      out[key] = [...m.values()].filter(r => !(removed[r.id] >= (r.u || 0)));
+    }
+    out.trash.sort((x, y) => y.at - x.at);
+    out.cfg = mergeCfg(a.cfg, b.cfg);
+    return out;
+  }
+  // bazadakı ən böyük vaxt damğası: yeni dəyişiklik həmişə bundan sonra sayılsın (cihaz saatı geridə olsa da)
+  function maxU(db) {
+    let m = 0;
+    for (const key of LISTS) for (const r of db[key] || []) if ((r.u || 0) > m) m = r.u;
+    const c = db.cfg || {};
+    if ((c.u || 0) > m) m = c.u;
+    for (const v of Object.values(c.t || {})) if (v > m) m = v;
+    for (const v of Object.values(db.removed || {})) if (v > m) m = v;
+    return m;
+  }
+
   // ---- WhatsApp mesaj tonu: gecikmə gününə görə ----
   const toneFor = overdue => overdue >= 15 ? 3 : overdue >= 5 ? 2 : 1;
 
-  g.MF = { pad, norm, byWhen, when, daysBetween, addDays, addMonths, evalExpr, hasOp, custState, payStats, outstanding, history, flow, balances, recDate, recPaid, recStatus, toneFor, isMoneyIn, debtTotal, debtPaid, backKind, parties, partyKey, phoneKey, allocBack, migrateOld };
+  g.MF = { pad, norm, byWhen, when, daysBetween, addDays, addMonths, evalExpr, hasOp, custState, payStats, outstanding, history, flow, balances, recDate, recPaid, recStatus, toneFor, isMoneyIn, debtTotal, debtPaid, backKind, parties, partyKey, partyKeyOf, phoneKey, allocBack, migrateOld, LISTS, CFG_KEYS, cfgT, mergeCfg, mergeDb, maxU };
 })(typeof window !== 'undefined' ? window : globalThis);
