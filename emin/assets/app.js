@@ -1,6 +1,6 @@
 'use strict';
 // My Finance™ — Kassa, Nisyə Dəftəri və Borclar
-const APP_VERSION = '3.1.3 Rev. 310';
+const APP_VERSION = '3.1.4 Rev. 311';
 const APP_NAME = 'My Finance™';
 const hasNative = typeof window.Android !== 'undefined';
 const C = window.MF;
@@ -41,7 +41,7 @@ const openUrl = url => { window.location.href = url; };
 
 // ---------- məlumatlar (telefonun yaddaşında, oflayn) ----------
 const DEFAULT_TAGS = ['Daimi', 'Qonşu', 'Topdan', 'Riskli'];
-const LISTS = ['customers', 'ops', 'recs', 'trash', 'debts', 'devs']; // devs = Google bazasına qoşulu cihazlar
+const LISTS = C.LISTS; // devs = Google bazasına qoşulu cihazlar
 let db = { mf: 1, customers: [], ops: [], recs: [], trash: [], debts: [], devs: [], removed: {}, cfg: { u: 0, shop: { name: '', address: '', phone: '', logo: '' }, req: '', tags: DEFAULT_TAGS.slice() } };
 function fixDb() {
   for (const k of LISTS) if (!Array.isArray(db[k])) db[k] = [];
@@ -66,6 +66,7 @@ function load() {
     } catch (e) { loadBroken = true; alert(L('Məlumat oxunmadı: {0}', e.message)); }
   }
   fixDb();
+  noteU(db);
   if (loadBroken) return;
   if (purgeTrash()) startChanged = true;
   if (markJobCosts()) startChanged = true;
@@ -108,7 +109,11 @@ function save() {
   pushNative();
   scheduleSync();
 }
-const touch = r => { r.u = Date.now(); return r; };
+// qeydin vaxt damğası: cihaz saatı geridə olsa da, bazadakı ən yenidən sonra gəlir (sinxronda köhnə dəyişiklik yenini əzməsin)
+let lastU = 0;
+const nextU = () => (lastU = Math.max(Date.now(), lastU + 1));
+const noteU = d => { lastU = Math.max(lastU, C.maxU(d)); return d; };
+const touch = r => { r.u = nextU(); return r; };
 const cust = id => db.customers.find(c => c.id === id);
 const cname = id => (cust(id) || {}).name || '';
 const opCust = o => cname(o.cid) || o.cn || ''; // silinmiş müştərinin adı əməliyyatda qalır
@@ -165,22 +170,8 @@ function markDirty() {
 // shop = vizitkart, req = rekvizitlər, tags = müştəri qrupları, theme, lang, sum = günün sonu saatı,
 // secure = ekran şəkli qadağası, bio = barmaq izi, pin = giriş kilidi (PIN/naxış)
 // alock = avtomatik kilid (dəqiqə), dpin = gizli PIN, owner = kilid ekranındakı yazı, nhide = bildirişlərdə məbləğ gizli
-const CFG_KEYS = ['shop', 'req', 'tags', 'theme', 'lang', 'sum', 'due', 'secure', 'bio', 'pin', 'hide', 'alock', 'dpin', 'owner', 'nhide'];
-const cfgT = (c, k) => { if (!c) return -1; if (c.t && c.t[k] != null) return c.t[k]; if (c.t) return 0; return ['shop', 'req', 'tags'].includes(k) ? (c.u || 0) : -1; };
-function mergeCfg(a, b) {
-  if (!b) return a; if (!a) return b;
-  const out = Object.assign({}, b, a, { t: {} });
-  for (const k of CFG_KEYS) {
-    const ta = cfgT(a, k), tb = cfgT(b, k);
-    const src = tb > ta ? b : a;
-    if (k in src) out[k] = src[k]; else delete out[k];
-    out.t[k] = Math.max(ta, tb, 0);
-  }
-  out.oldDebts = a.oldDebts || b.oldDebts ? 1 : 0;
-  out.u = Math.max(a.u || 0, b.u || 0);
-  return out;
-}
-function setCfg(k, v) { db.cfg[k] = v; db.cfg.t = db.cfg.t || {}; db.cfg.t[k] = Date.now(); touch(db.cfg); }
+const CFG_KEYS = C.CFG_KEYS; // birləşdirmə məntiqi calc.js-dədir (testlə yoxlanır)
+function setCfg(k, v) { db.cfg[k] = v; db.cfg.t = db.cfg.t || {}; db.cfg.t[k] = nextU(); touch(db.cfg); }
 // telefondakı ayarlar (tema, dil, kilid və s.) bazaya yazılır; köhnə versiyadan keçəndə vaxtı 1 olur
 function readDeviceCfg() {
   const c = {};
@@ -228,22 +219,7 @@ function applyCfg() {
   return redraw;
 }
 const savePinCfg = () => { let v = null; try { const pb = hasNative && Android.pinBlob && Android.pinBlob(); if (pb) v = Object.assign(JSON.parse(pb), { type: lockType() }); } catch (e) {} setCfg('pin', v); save(); };
-function mergeDb(a, b) {
-  const removed = Object.assign({}, a.removed);
-  for (const [id, t] of Object.entries(b.removed || {})) if (!(removed[id] >= t)) removed[id] = t;
-  const out = Object.assign({}, b, a, { removed });
-  for (const key of LISTS) {
-    const m = new Map();
-    for (const r of (a[key] || []).concat(b[key] || [])) {
-      const c = m.get(r.id);
-      if (!c || (r.u || 0) > (c.u || 0)) m.set(r.id, r);
-    }
-    out[key] = [...m.values()].filter(r => !(removed[r.id] >= (r.u || 0)));
-  }
-  out.trash.sort((x, y) => y.at - x.at);
-  out.cfg = mergeCfg(a.cfg, b.cfg);
-  return out;
-}
+const mergeDb = (a, b) => noteU(C.mergeDb(a, b));
 // ---------- Google sinxronu ----------
 // link    — ilk qoşulma: Google-dakı hər şey (məlumat + ayarlar) telefona gəlir, sonra birlikdə Google-a yazılır
 // push    — əvvəlcə Google-dakı götürülür və telefondakı ilə birləşdirilir (kompüterdə yazılanlar itməsin), sonra tam baza Google-a yüklənir
@@ -679,7 +655,7 @@ function renderHome() {
       ${due.slice(0, 5).map(({ c, s }) => `<button class="duerow" data-a="openCust" data-v="${c.id}"><span class="grow"><b>${esc(c.name)}</b><small>${esc(lateTxt(s))}</small></span><em class="num">${money(s.debt)}</em></button>`).join('')}
       ${due.length > 5 ? `<button class="duemore" data-a="tab" data-v="remind">${esc(L('və daha {0} nəfər', due.length - 5))} ›</button>` : ''}</div>` : ''}
     ${debts.map(({ g, side }) => `<button class="odban ${g.overdue ? '' : 'soon'}" data-a="openParty" data-v="${side}|${esc(g.key)}"><span>${side === 'lend' ? '🤝' : '📥'} ${esc(g.name)} — ${money(g.left)} · ${esc(side === 'lend' ? L('verdiyim borc') : L('aldığım borc'))} · ${esc(partyDue(g))}</span></button>`).join('')}
-    ${recs.map(x => `<div class="odban soon"><span style="flex:1">📌 ${esc(x.r.name)} — ${money(x.r.amount)} · ${esc(x.days < 0 ? L('{0} gün keçib', Math.abs(x.days)) : x.days === 0 ? L('bu gün') : L('{0} gün qalıb', x.days))}</span><button class="mini" data-a="recPay" data-v="${x.r.id}">${esc(L('Ödədim'))}</button></div>`).join('')}
+    ${recs.map(x => `<div class="odban soon"><span style="flex:1">📌 ${esc(x.r.name)}${x.month !== td.slice(0, 7) ? ' (' + esc(x.month) + ')' : ''} — ${money(x.r.amount)} · ${esc(x.days < 0 ? L('{0} gün keçib', Math.abs(x.days)) : x.days === 0 ? L('bu gün') : L('{0} gün qalıb', x.days))}</span><button class="mini" data-a="recPay" data-v="${x.r.id}|${x.month}">${esc(L('Ödədim'))}</button></div>`).join('')}
     <button class="hero" style="margin:0 0 12px;width:100%;text-align:left;display:block" data-a="openKassa">
       <div class="hbal"><small>${esc(L('Kassada cəmi pul'))}</small><b class="num ${B.total < 0 ? 'neg-hero' : ''}">${money(B.total)}</b></div>
       <div class="hsplit">
@@ -865,6 +841,7 @@ function renderKassa() {
       <div class="ktab"><span>${esc(L('Günün başlanğıcı'))}</span><b class="num">${money(B0.cash)}</b><b class="num">${money(B0.card)}</b></div>
       <div class="ktab"><span>${esc(L('Bu gün daxil olan'))}</span><b class="num pay">${f.inCash ? '+' : ''}${money(f.inCash)}</b><b class="num pay">${f.inCard ? '+' : ''}${money(f.inCard)}</b></div>
       <div class="ktab"><span>${esc(L('Bu gün çıxan'))}</span><b class="num exp">${f.outCash ? '−' : ''}${money(f.outCash)}</b><b class="num exp">${f.outCard ? '−' : ''}${money(f.outCard)}</b></div>
+      ${f.debtCash || f.debtCard ? `<div class="ktab"><span>${esc(L('Borc hərəkəti (gəlir/xərc deyil)'))}</span><b class="num">${f.debtCash > 0 ? '+' : ''}${money(f.debtCash)}</b><b class="num">${f.debtCard > 0 ? '+' : ''}${money(f.debtCard)}</b></div>` : ''}
       <div class="ktab"><span><b>${esc(L('Gün sonu qalığı'))}</b></span><b class="num ${B.cash < 0 ? 'neg' : ''}">${money(B.cash)}</b><b class="num ${B.card < 0 ? 'neg' : ''}">${money(B.card)}</b></div>
       ${kv(esc(L('Günün gəliri')), money(f.income), 'pay')}${f.payIn ? kv('&nbsp;&nbsp;' + esc(L('o cümlədən nisyədən ödəniş')), money(f.payIn), 'pay') : ''}
       ${kv(esc(L('Günün xərci')), money(f.expense), 'exp')}
@@ -1135,9 +1112,9 @@ function renderRecs() {
   return `<div class="page">${pageHead(L('Sabit aylıq xərclər'), `<button data-a="recEdit">${I.plus}</button>`)}
   <main style="padding-top:6px;padding-bottom:40px">
     <div class="note" style="margin:0 4px 10px">${esc(L('İcarə, kommunal, internet kimi hər ay təkrarlanan ödənişlər. Ödəmə gününə 3 gün qalmış bildiriş gəlir; «Ödədim» basanda xərc kassaya yazılır.'))}</div>
-    ${st.length ? `<div class="list">${st.map(x => `<div class="row"><button class="grow" style="text-align:left" data-a="recEdit" data-v="${x.r.id}"><div class="t">${esc(x.r.name)} · <span class="num">${money(x.r.amount)}</span></div>
+    ${st.length ? `<div class="list">${st.map(x => `<div class="row"><button class="grow" style="text-align:left" data-a="recEdit" data-v="${x.r.id}"><div class="t">${esc(x.r.name)}${x.month !== today().slice(0, 7) ? ' (' + esc(x.month) + ')' : ''} · <span class="num">${money(x.r.amount)}</span></div>
       <div class="s">${esc(L('Hər ayın {0}-i', x.r.day))} · ${x.r.method === 'card' ? '💳 ' + esc(L('Kart')) : '💵 ' + esc(L('Nağd'))} · ${x.paid ? `<span class="pay">${esc(L('bu ay ödənilib ✓'))}</span>` : x.days < 0 ? `<span class="neg">${esc(L('{0} gün keçib', Math.abs(x.days)))}</span>` : x.days === 0 ? esc(L('bu gün')) : esc(L('{0} gün qalıb', x.days))}</div></button>
-      ${x.paid ? '' : `<button class="mini" data-a="recPay" data-v="${x.r.id}">${esc(L('Ödədim'))}</button>`}</div>`).join('')}</div>` : `<div class="empty">${esc(L('Hələ sabit xərc yoxdur.'))}<br>${esc(L('Yuxarıdakı «+» ilə əlavə edin.'))}</div>`}
+      ${x.paid ? '' : `<button class="mini" data-a="recPay" data-v="${x.r.id}|${x.month}">${esc(L('Ödədim'))}</button>`}</div>`).join('')}</div>` : `<div class="empty">${esc(L('Hələ sabit xərc yoxdur.'))}<br>${esc(L('Yuxarıdakı «+» ilə əlavə edin.'))}</div>`}
   </main></div>`;
 }
 
@@ -1288,7 +1265,7 @@ function renderSheet(s) {
       <label>${esc(lend ? L('Kimə?') : L('Kimdən?'))}</label><div style="display:flex;gap:8px"><input class="field" id="f_name" list="dl_names" value="${esc(d ? d.name : g ? g.name : '')}" autocomplete="off"><button class="iconbtn" data-a="contact">📇</button></div>
       <datalist id="dl_names">${names.map(n => `<option value="${esc(n)}">`).join('')}</datalist>
       <label>${esc(L('Telefon (istəyə bağlı)'))}</label><input class="field" id="f_phone" type="tel" inputmode="tel" value="${esc(d ? d.phone || '' : g ? g.phone : '')}" autocomplete="off">
-      ${fAmount(d ? amountInput(d.amount) : '')}
+      ${fAmount(d ? amountInput(d.amount) : '')}${fMethod(d && d.method)}
       ${d && d.total ? `<div class="note" style="margin-top:6px">${esc(L('Faizlə qaytarılacaq cəmi: {0}', money(d.total)))}</div>` : ''}
       ${fDate(d)}
       ${fDue(d ? d.due : '', L('Qaytarma günü'))}
@@ -1300,12 +1277,12 @@ function renderSheet(s) {
       const lend = s.side === 'lend', open = C.parties(db, s.side, today()).filter(g => g.left > 0), g = s.key && open.find(x => x.key === s.key);
       return `<h2>${esc(lend ? L('Borc qaytarıldı') : L('Borcu qaytardım'))}</h2>
       ${open.length ? `<label>${esc(lend ? L('Kim qaytardı?') : L('Kimə qaytardım?'))}</label><div class="chips" data-group="who">${open.map(x => `<button class="chip ${g && g.key === x.key ? 'on' : ''}" data-a="pickWho" data-v="${esc(x.key)}" data-left="${x.left}">${esc(x.name)} · ${money(x.left)}</button>`).join('')}</div>
-      ${fAmount(g ? amountInput(g.left) : '')}${fNote('', L('Qeyd'), '')}${fDate()}${saveBtn('saveBack', L('Yadda saxla'), 'payb')}` : `<div class="empty">${esc(L('Açıq borc yoxdur'))}</div>`}`;
+      ${fAmount(g ? amountInput(g.left) : '')}${fMethod()}${fNote('', L('Qeyd'), '')}${fDate()}${saveBtn('saveBack', L('Yadda saxla'), 'payb')}` : `<div class="empty">${esc(L('Açıq borc yoxdur'))}</div>`}`;
     }
     case 'backEdit': { // qaytarmanı düzəltmək
       const lend = o.kind === 'lback';
       return `<h2>${esc(lend ? L('Qaytarma') : L('Qaytardığım'))} — ${esc((debtRec(o.did) || {}).name || '')}</h2>
-      ${fAmount(amountInput(o.amount))}${fNote(o.note, L('Qeyd'), '')}${fDate(o)}
+      ${fAmount(amountInput(o.amount))}${fMethod(o.method)}${fNote(o.note, L('Qeyd'), '')}${fDate(o)}
       ${saveBtn('saveBackEdit')}${delBtn}`;
     }
     case 'extend': {
@@ -2087,7 +2064,7 @@ const actions = {
   stmtGo(v) { const cid = state.sheet.cid; closeSheet(); needPin(() => makeStatement(cid, v)); },
   // borclar
   openParty(v) { const i = v.indexOf('|'); pushPage({ kind: 'party', side: v.slice(0, i), key: v.slice(i + 1) }); },
-  openDebt(v) { const d = debtRec(String(v).slice(1)); if (d) pushPage({ kind: 'party', side: d.side, key: C.partyKey(d) }); },
+  openDebt(v) { const d = debtRec(String(v).slice(1)); if (d) pushPage({ kind: 'party', side: d.side, key: C.partyKeyOf(db, d) }); },
   newDebt(v) { const i = v.indexOf('|'); openSheet({ kind: 'debt', side: v.slice(0, i), key: v.slice(i + 1) }); },
   editDebt(v) { openSheet({ kind: 'debt', id: v }); },
   saveDebt() {
@@ -2097,7 +2074,7 @@ const actions = {
     const date = readDate(), due = val('f_due');
     if (due && due < date) return toast(L('Qaytarma günü borc günündən əvvəl ola bilməz'));
     const n = document.getElementById('f_name');
-    const data = { side, name, phone: val('f_phone').trim() || (n && n.dataset.phone) || '', amount, date, time: val('f_time') || nowHm(), due, note: val('f_note').trim() };
+    const data = { side, name, phone: val('f_phone').trim() || (n && n.dataset.phone) || '', amount, method: picked('method') || 'cash', date, time: val('f_time') || nowHm(), due, note: val('f_note').trim() };
     // telefon yazılmayıbsa və bu adda yalnız bir nəfər varsa, onun telefonu götürülür (eyni adam ayrı düşməsin)
     if (!data.phone) { const same = C.parties(db, side, today()).filter(g => C.norm(g.name) === C.norm(name) && g.phone); if (same.length === 1) data.phone = same[0].phone; }
     if (d) {
@@ -2127,7 +2104,7 @@ const actions = {
     const amount = readAmount(); if (!amount) return;
     if (amount > g.left) return toast(L('Qalıqdan çox ola bilməz: {0}', money(g.left)));
     const date = readDate(), time = val('f_time') || nowHm(), note = val('f_note').trim();
-    for (const x of C.allocBack(db, s.side, s.key, amount)) newOp({ kind: C.backKind(s.side), did: x.did, amount: x.amount, date, time, note });
+    for (const x of C.allocBack(db, s.side, s.key, amount)) newOp({ kind: C.backKind(s.side), did: x.did, amount: x.amount, method: picked('method') || 'cash', date, time, note });
     save(); closeSheet();
     const g2 = partyOf(s.side, s.key);
     toast(g2 && g2.left > 0 ? L('Yazıldı · qalıq: {0}', money(g2.left)) : L('Borc bağlandı ✓'));
@@ -2137,7 +2114,7 @@ const actions = {
     const amount = readAmount(); if (!amount) return;
     const d = debtRec(o.did);
     if (d) { const left = C.debtTotal(d) - C.debtPaid(db, d) + o.amount; if (amount > left) return toast(L('Qalıqdan çox ola bilməz: {0}', money(left))); }
-    Object.assign(touch(o), { amount, date: readDate(), time: val('f_time') || nowHm(), note: val('f_note').trim() });
+    Object.assign(touch(o), { amount, method: picked('method') || 'cash', date: readDate(), time: val('f_time') || nowHm(), note: val('f_note').trim() });
     save(); closeSheet();
   },
   partyWa(v) { const i = v.indexOf('|'), side = v.slice(0, i), g = partyOf(side, v.slice(i + 1)); if (g) openUrl(waLink(g.phone, msgParty(g, side === 'lend'))); },
@@ -2165,7 +2142,7 @@ const actions = {
     const amount = readAmount(); if (!amount) return;
     const day = Math.round(+val('f_rday')); if (!(day >= 1 && day <= 31)) return toast(L('Ayın gününü 1–31 arasında yazın'));
     const s = state.sheet, data = { name, amount, day, method: picked('method') || 'cash' };
-    if (s.id) Object.assign(touch(db.recs.find(r => r.id === s.id)), data); else db.recs.push(touch(Object.assign({ id: uid() }, data)));
+    if (s.id) Object.assign(touch(db.recs.find(r => r.id === s.id)), data); else db.recs.push(touch(Object.assign({ id: uid(), from: today().slice(0, 7) }, data)));
     save(); closeSheet();
   },
   delRec(v) {
@@ -2174,8 +2151,9 @@ const actions = {
       run() { needDel(() => { db.recs = db.recs.filter(x => x.id !== v); db.removed[v] = Date.now(); db.trash.unshift(touch({ id: uid(), at: Date.now(), kind: 'rec', rec: r })); state.sheet = null; save(); render(); }); } });
   },
   recPay(v) {
-    const r = db.recs.find(x => x.id === v); if (!r) return;
-    const m = today().slice(0, 7);
+    const [rid, mm] = String(v).split('|');
+    const r = db.recs.find(x => x.id === rid); if (!r) return;
+    const m = /^\d{4}-\d{2}$/.test(mm || '') ? mm : today().slice(0, 7); // keçmiş ayın ödənilməmiş xərci də bağlana bilər
     if (C.recPaid(db, r, m)) return toast(L('Bu ay artıq ödənilib'));
     ask({ title: L('{0} ödənildi?', r.name), text: L('{0} ({1}) bu günün xərci kimi kassaya yazılacaq.', money(r.amount), r.method === 'card' ? L('kart') : L('nağd')), ok: L('Ödədim'), icon: '📌',
       run() { newOp({ kind: 'out', amount: r.amount, method: r.method || 'cash', cat: r.name, note: '', rec: r.id, recMonth: m, date: today(), time: nowHm() }); save(); toast(L('Xərc yazıldı')); } });

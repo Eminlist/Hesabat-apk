@@ -52,7 +52,10 @@ jobs:
             local SRC="$1" PFX="$2" W="build/$2"
             local C=$(grep -o 'versionCode="[0-9]*"' "$SRC/AndroidManifest.xml" | grep -o '[0-9]*')
             local V=$(grep -o 'versionName="[^"]*"' "$SRC/AndroidManifest.xml" | cut -d'"' -f2)
-            if gh release view "r$C" >/dev/null 2>&1; then echo "$PFX: r$C artıq var, yığılmır"; return 0; fi
+            if gh release view "r$C" >/dev/null 2>&1; then
+              echo "::warning title=APK yığılmadı::r$C artıq buraxılıb. Yeni APK lazımdırsa, emin/AndroidManifest.xml-də versionCode-u artırın."
+              echo "$PFX: r$C artıq var, yığılmır"; return 0
+            fi
             rm -rf "$W" && mkdir -p "$W/gen" "$W/classes" "$W/dex" && cp -r "$SRC/res" "$W/res"
             cp "$SRC/AndroidManifest.xml" "$W/AndroidManifest.xml"
             aapt package -f -M "$W/AndroidManifest.xml" -S "$W/res" -A "$SRC/assets" -I $AJAR --custom-package az.usta.hesab -J "$W/gen" -F "$W/u.apk"
