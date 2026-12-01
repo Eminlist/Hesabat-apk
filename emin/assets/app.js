@@ -1,6 +1,6 @@
 'use strict';
 // My Finance™ — Kassa, Nisyə Dəftəri və Borclar
-const APP_VERSION = '3.1.3 Rev 04';
+const APP_VERSION = '3.1.3 Rev 05';
 const APP_NAME = 'My Finance™';
 const hasNative = typeof window.Android !== 'undefined';
 const C = window.MF;
@@ -135,7 +135,7 @@ function purgeTrash() {
   return true;
 }
 function trashOp(o) {
-  const t = Date.now(), jobs = db.ops.filter(x => x.job && x.of && x.of === o.id); // işin xərci də onunla gedir
+  const t = Date.now(), jobs = (jl().kids.get(o.id) || []).slice(); // işin xərci də onunla gedir
   for (const j of [o, ...jobs]) db.removed[j.id] = t;
   db.ops = db.ops.filter(x => x.id !== o.id && !jobs.includes(x));
   db.trash.unshift(touch({ id: uid(), at: t, kind: 'op', op: o, ops: jobs }));
@@ -598,6 +598,20 @@ const sortDesc = list => list.slice().sort((a, b) => C.byWhen(b, a));
 // borc qeydləri kassa siyahılarında da görünsün (verdim / aldım)
 const debtOps = () => db.debts.map(d => ({ id: 'D' + d.id, kind: d.side === 'lend' ? 'lout' : 'bin', did: d.id, amount: d.amount, date: d.date, time: d.time, method: d.method, note: d.note, c: d.c || 0 }));
 const allOps = () => db.ops.concat(debtOps());
+// müştəri işinin əlavə xərci gəlirin/nisyənin öz sətrində göstərilir, ayrı sətir olmur (hesablama dəyişmir)
+let _jl = null, _jlOps = null, _jlKey = '';
+function jl() { const k = db.ops.length + ':' + lastU; if (_jlOps !== db.ops || k !== _jlKey) { _jl = C.jobLinks(db); _jlOps = db.ops; _jlKey = k; } return _jl; }
+const viewOps = () => db.ops.filter(o => !jl().child.has(o.id)).concat(debtOps());
+function kidsTxt(o) {
+  const ks = jl().kids.get(o.id); if (!ks) return '';
+  return ks.map(k => L('əlavə xərc') + ' −' + money(k.amount) + (k.why ? ' (' + k.why + ')' : '')).join(' · ');
+}
+function netTxt(o) {
+  const ks = o.kind === 'in' && jl().kids.get(o.id); if (!ks) return '';
+  return L('xalis') + ' ' + money(o.amount - ks.reduce((s, k) => s + k.amount, 0));
+}
+const kidsLine = o => { const t = kidsTxt(o); return t ? `<div class="s extsm">↳ ${esc(t)}</div>` : ''; };
+const histWhat = o => [o.src, o.note].filter(x => x && x !== L('Görülən iş') && x !== cname(o.cid)).join(' · ');
 function opTitle(o) {
   if (o.kind === 'nisye' || o.kind === 'pay') return L(KIND[o.kind].t) + ' · ' + (opCust(o) || '—');
   if (o.did) return L(KIND[o.kind].t) + ' · ' + ((debtRec(o.did) || {}).name || '—');
@@ -609,7 +623,7 @@ function opTitle(o) {
 function opRow(o, showDate) {
   const k = KIND[o.kind];
   const extra = o.kind === 'in' && o.src && o.note ? o.note : (o.kind === 'nisye' || o.kind === 'pay' || (o.kind === 'out' && o.rec)) && o.note ? o.note : '';
-  const sub = [showDate ? fmtDate(o.date) : '', o.time, methodTxt(o), extra, o.kind === 'out' && o.rec ? L('sabit xərc') : '', ['lout', 'lback', 'bin', 'brep'].includes(o.kind) ? L('hesaba qatılmır') : ''].filter(Boolean).join(' · ');
+  const sub = [showDate ? fmtDate(o.date) : '', o.time, methodTxt(o), extra, kidsTxt(o), netTxt(o), o.kind === 'out' && o.rec ? L('sabit xərc') : '', ['lout', 'lback', 'bin', 'brep'].includes(o.kind) ? L('hesaba qatılmır') : ''].filter(Boolean).join(' · ');
   return `<button class="row" data-a="${o.id[0] === 'D' && o.did && (o.kind === 'lout' || o.kind === 'bin') ? 'openDebt' : 'editOp'}" data-v="${o.id}" data-s="${esc(fold([opTitle(o), o.note, o.src, o.cat, sub, money(o.amount), String(o.amount / 100).replace('.', ','), o.date].join(' ')))}" data-k="${o.kind}" data-m="${noMethod(o.kind) ? '' : (o.method || 'cash')}">
     <span class="ic" style="background:${k.bg};color:${k.col};font-size:19px">${k.ic}</span>
     <div class="grow"><div class="t">${esc(opTitle(o))}</div><div class="s">${esc(sub)}</div></div>
@@ -646,7 +660,7 @@ function renderHome() {
   const due = dueCustomers();
   const recs = C.recStatus(db, td).filter(x => !x.paid && x.days <= 3);
   const debts = ['lend', 'borrow'].flatMap(side => C.parties(db, side, td).filter(g => g.soon).map(g => ({ g, side })));
-  const ops = sortDesc(allOps().filter(o => o.date === td));
+  const ops = sortDesc(viewOps().filter(o => o.date === td));
   return `<div class="topbar"><div style="flex:1;min-width:0"><span class="sub">${esc(fmtDay(td))}</span><h1>${esc(APP_NAME)}</h1></div>
     <button class="tbtn" data-a="eye">${hideNums ? I.eyeOff : I.eye}</button><button class="tbtn" data-a="openAll">${I.search}</button><button class="tbtn" data-a="settings">${I.gear}</button></div>
   <main style="padding-top:6px">
@@ -745,7 +759,7 @@ function renderCustomer(pg) {
 function histRow(o, bal) {
   if (o.kind === 'in') return `<button class="row" data-a="editOp" data-v="${o.id}">
     <span class="ic" style="background:var(--pay-soft);color:var(--pay);font-size:19px">✅</span>
-    <div class="grow"><div class="t">${esc(L('İş — tam ödənildi'))}${o.note && o.note !== L('Görülən iş') ? ' — ' + esc(o.note) : ''}</div><div class="s">${esc([fmtDate(o.date) + (o.time ? ', ' + o.time : ''), methodTxt(o)].filter(Boolean).join(' · '))}</div></div>
+    <div class="grow"><div class="t">${esc(histWhat(o) || L('İş'))}</div><div class="s">${esc([fmtDate(o.date) + (o.time ? ', ' + o.time : ''), methodTxt(o), L('tam ödənildi')].filter(Boolean).join(' · '))}</div>${kidsLine(o)}</div>
     <div class="amt num pay">${money(o.amount)}<small>${esc(L('qalıq: {0}', bal < 0 ? '+' + money(-bal) + ' ' + L('avans') : money(bal)))}</small></div></button>`;
   const n = o.kind === 'nisye';
   const ext = n && o.ext && o.ext.length ? '↻ ' + L('{0} dəfə uzadılıb · köhnə: {1}', o.ext.length, fmtShort(o.ext[o.ext.length - 1].old)) : '';
@@ -753,7 +767,7 @@ function histRow(o, bal) {
   const what = [o.src, o.note].filter(Boolean).join(' · ');
   return `<button class="row" data-a="editOp" data-v="${o.id}">
     <span class="ic" style="background:${KIND[o.kind].bg};color:${KIND[o.kind].col};font-size:19px">${KIND[o.kind].ic}</span>
-    <div class="grow"><div class="t">${esc(n ? L('Nisyə') : L('Ödəniş'))}${what ? ' — ' + esc(what) : ''}</div><div class="s">${esc(sub)}</div>${ext ? `<div class="s extsm">${esc(ext)}</div>` : ''}</div>
+    <div class="grow"><div class="t">${esc(n ? L('Nisyə') : L('Ödəniş'))}${what ? ' — ' + esc(what) : ''}</div><div class="s">${esc(sub)}</div>${ext ? `<div class="s extsm">${esc(ext)}</div>` : ''}${kidsLine(o)}</div>
     <div class="amt num ${n ? 'debt' : 'pay'}">${n ? '+' : '−'}${money(o.amount)}<small>${esc(L('qalıq: {0}', bal < 0 ? '+' + money(-bal) + ' ' + L('avans') : money(bal)))}</small></div></button>`;
 }
 
@@ -826,7 +840,7 @@ function msgParty(g, lend) {
 // ---------- KASSA (Ana ekrandan açılır) ----------
 function renderKassa() {
   const d = state.kday, f = C.flow(db, d, d), B = C.balances(db, d), B0 = C.balances(db, C.addDays(d, -1)), td = today();
-  const ops = sortDesc(allOps().filter(o => o.date === d));
+  const ops = sortDesc(viewOps().filter(o => o.date === d));
   return `<div class="page">${pageHead(L('Kassa'), `<button data-a="openAll">${I.search}</button>`)}
   <main style="padding-top:6px;padding-bottom:40px">
     <div class="monthbar"><button class="iconbtn" data-a="kday" data-v="-1">‹</button>
@@ -896,7 +910,7 @@ function renderReport(pg) {
   </main></div>`;
 }
 function renderAll(pg) {
-  const ops = sortDesc(allOps());
+  const ops = sortDesc(viewOps());
   let lastD = '', h = '';
   for (const o of ops) {
     if (o.date !== lastD) { if (lastD) h += '</div></div>'; h += `<div class="dgrp" data-d="${o.date}"><div class="dayhead"><b>${fmtDate(o.date)}</b></div><div class="list">`; lastD = o.date; }
@@ -1176,7 +1190,11 @@ function readAmount() {
 function readExtra() { const t = val('f_extra').trim(); if (!t) return 0; const v = C.evalExpr(t); return v == null || isNaN(v) || v < 0 ? NaN : v; }
 // müştəri işinin xərci — gəlirdən çıxılır (kassadan nağd çıxır)
 // of = işin öz yazısı (gəlir / nisyə): o silinəndə xərci də onunla zibil qutusuna gedir və onunla qaytarılır
-function addJobCost(extra, cid, who, date, time, of) { if (extra) newOp({ kind: 'out', job: 1, of: of ? of.id : '', cid: cid || '', amount: extra, method: 'cash', cat: L('Əlavə xərc'), note: who, date, time }); }
+function addJobCost(extra, cid, who, date, time, of) {
+  if (!extra) return;
+  const why = ((document.getElementById('f_extra_why') || {}).value || '').trim();
+  newOp({ kind: 'out', job: 1, of: of ? of.id : '', cid: cid || '', amount: extra, method: 'cash', cat: L('Əlavə xərc'), note: why || who, why, date, time });
+}
 const readDate = () => { let d = val('f_date') || today(); if (d > today()) d = today(); return d; };
 
 function renderSheet(s) {
@@ -1196,7 +1214,7 @@ function renderSheet(s) {
       ${o ? (o.cid ? `<div class="whofix">👤 <b>${esc(opCust(o))}</b></div>` : '') : `${fWho(L('Müştəri (istəyə bağlı)'))}<label>${esc(L('Telefon (istəyə bağlı)'))}</label><input class="field" id="f_phone" type="tel" inputmode="tel" autocomplete="off">`}
       ${fSuggest('f_src', L('Gəlir mənbəyi'), o ? o.src || '' : '', L('məs. satış, təmir'))}
       ${fAmount(o ? amountInput(o.amount) : '')}${fMethod(m, !o)}
-      ${o ? '' : `<label>${esc(L('Əlavə xərc (varsa)'))}</label><input class="field num" id="f_extra" inputmode="decimal" placeholder="0" autocomplete="off">`}
+      ${o ? '' : `<label>${esc(L('Əlavə xərc (varsa)'))}</label><input class="field num" id="f_extra" inputmode="decimal" placeholder="0" autocomplete="off"><input class="field" id="f_extra_why" placeholder="${esc(L('Xərcin səbəbi (məs. ekran yapışqanı)'))}" autocomplete="off" style="margin-top:6px">`}
       <div id="nisyebox" class="hidden"><div class="note" style="margin-top:8px">📝 ${esc(L('Nisyə gündəlik gəlirə yazılmır. Müştəri ödəyəndə ödənən məbləğ həmin günün gəliri olur və onun nisyəsindən çıxılır.'))}</div>
         ${fDue(C.addDays(today(), 7))}</div>
       ${fNote(o && o.note, L('Qeyd'), '')}${fDate(o, s.date)}
@@ -1213,7 +1231,7 @@ function renderSheet(s) {
       ${s.cid || o ? '' : `<label>${esc(L('Telefon (istəyə bağlı)'))}</label><input class="field" id="f_phone" type="tel" inputmode="tel" autocomplete="off">`}
       ${o && o.src ? fSuggest('f_src', L('Gəlir mənbəyi'), o.src, '') : ''}
       ${fAmount(o ? amountInput(o.amount) : '')}
-      ${o ? '' : `<label>${esc(L('Əlavə xərc (varsa)'))}</label><input class="field num" id="f_extra" inputmode="decimal" placeholder="0" autocomplete="off">`}
+      ${o ? '' : `<label>${esc(L('Əlavə xərc (varsa)'))}</label><input class="field num" id="f_extra" inputmode="decimal" placeholder="0" autocomplete="off"><input class="field" id="f_extra_why" placeholder="${esc(L('Xərcin səbəbi (məs. ekran yapışqanı)'))}" autocomplete="off" style="margin-top:6px">`}
       ${fNote(o && o.note, L('Qeyd (malın adı və s.)'), L('məs. 2 kisə un'))}
       ${fDate(o)}${fDue(due)}
       ${saveBtn('saveNisye', L('Yadda saxla'), 'debtb')}${delBtn}`;
@@ -1245,7 +1263,7 @@ function renderSheet(s) {
           <div class="note" id="f_left" style="margin-top:8px"></div>
           ${fDue(C.addDays(today(), 7))}
         </div>
-        <label>${esc(L('Əlavə xərc (varsa)'))}</label><input class="field num" id="f_extra" inputmode="decimal" placeholder="0" autocomplete="off">
+        <label>${esc(L('Əlavə xərc (varsa)'))}</label><input class="field num" id="f_extra" inputmode="decimal" placeholder="0" autocomplete="off"><input class="field" id="f_extra_why" placeholder="${esc(L('Xərcin səbəbi (məs. ekran yapışqanı)'))}" autocomplete="off" style="margin-top:6px">
         ${fDate()}</div>`}
       ${saveBtn('saveCust')}${c && db.customers.length > 1 ? `<button class="btn ghost" data-a="mergeOpen" data-v="${c.id}">🔗 ${esc(L('Başqa müştəri ilə birləşdir'))}</button>` : ''}`;
     }
