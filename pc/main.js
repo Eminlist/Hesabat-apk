@@ -282,6 +282,7 @@ const H = {
   markUnlocked() { locked = false; },
   lockNow() { locked = true; },
   isPc() { return true; },
+  checkUpdate() { manualUpdate(); }, // Ayarlar → «Yeniləməni yoxla»
   // unudulmuş PIN: proqrama qoşulu Google hesabına brauzerdə yenidən giriş — eyni hesabdırsa, kod silinir (məlumatlar qalır)
   async resetPinWithGoogle() {
     const acc = G.account();
@@ -456,6 +457,19 @@ function checkUpdate() {
   if (Date.now() - updLast < 60000) return; // eyni dəqiqədə təkrar yoxlanmır
   updLast = Date.now();
   upd.checkForUpdates().catch(() => {});
+}
+// əllə yoxlama: 60 saniyəlik gözləmə yoxdur, nəticə səhifəyə bildirilir (none | found | error)
+async function manualUpdate() {
+  const say = s => js('window.onUpdateResult && window.onUpdateResult(' + JSON.stringify(s) + ')');
+  if (!upd) return say('error'); // quraşdırılmamış (developer) versiya
+  if (updReady) { say('found'); return offerUpdate(); }
+  try {
+    updLast = Date.now();
+    const r = await upd.checkForUpdates();
+    const info = r && r.updateInfo;
+    const newer = r && typeof r.isUpdateAvailable === 'boolean' ? r.isUpdateAvailable : !!(info && info.version && info.version !== app.getVersion());
+    say(newer ? 'found' : 'none'); // tapılsa, yüklənir və «Quraşdır» pəncərəsi özü çıxır
+  } catch (e) { say('error'); }
 }
 function updater() {
   if (!app.isPackaged) return;

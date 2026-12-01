@@ -7,7 +7,7 @@ const SYNC = ['loadOld', 'load', 'save', 'needLink', 'syncLinked', 'summaryTime'
   'saveToDownloads', 'bioAvailable', 'bioEnabled', 'pinSet', 'pinLength', 'checkPin', 'pinBlob', 'isLocked', 'resetPinWithPhone', 'secureOn', 'isPc', 'helloAvailable', 'deviceName'];
 const ASYNC = ['setLang', 'archiveOld', 'shareFile', 'importFile', 'pickContact', 'syncLink', 'syncUnlink', 'linkDone', 'syncStart',
   'syncUpload', 'pickPhoto', 'shareBase64', 'setSummaryTime', 'setSummary', 'setDueList', 'setDueTime', 'openNotifSettings',
-  'setWidget', 'haptic', 'setBio', 'bioPrompt', 'setPin', 'setPinBlob', 'clearPin', 'resetPinWithGoogle', 'notifyNow', 'markUnlocked', 'lockNow', 'setDarkBars', 'updateShortcuts', 'setSecure', 'mailBase64'];
+  'setWidget', 'haptic', 'setBio', 'bioPrompt', 'setPin', 'setPinBlob', 'clearPin', 'resetPinWithGoogle', 'notifyNow', 'markUnlocked', 'lockNow', 'setDarkBars', 'updateShortcuts', 'setSecure', 'mailBase64', 'checkUpdate'];
 
 const api = {};
 for (const n of SYNC) api[n] = (...a) => ipcRenderer.sendSync('A', n, a);

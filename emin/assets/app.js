@@ -1,6 +1,6 @@
 'use strict';
 // My Finance™ — Kassa, Nisyə Dəftəri və Borclar
-const APP_VERSION = '3.1.3 Rev 05';
+const APP_VERSION = '3.1.3 Rev 06';
 const APP_NAME = 'My Finance™';
 const hasNative = typeof window.Android !== 'undefined';
 const C = window.MF;
@@ -1037,6 +1037,7 @@ function renderSettings() {
       ${srow('theme', null, '🌓', '#6E56CF', L('Tema'), `<em>${esc(theme === 'dark' ? L('Gecə (qızılı)') : L('Gündüz'))}</em>`)}
       ${srow('openTrash', null, '🗑', '#8B8D98', L('Zibil qutusu (30 gün)'), `<em>${db.trash.length || ''}</em>`)}
       ${srow('openPrivacy', null, '🛡', '#30A46C', L('Məxfilik siyasəti'), '')}
+      ${srow('checkUpdate', null, '🔄', '#3E63DD', L('Yeniləməni yoxla'), `<em>${esc(APP_VERSION)}</em>`)}
     </div>
     <div class="sfoot"><span>${esc(APP_NAME)} ${esc(APP_VERSION)}</span><span>${esc(L('Aylıq ehtiyat nüsxə'))}: ${esc(bkDate())}</span></div>
   </main></div>`;
@@ -1539,6 +1540,10 @@ window.showPinLock = function (askBio) {
   if (askBio && bioOn()) Android.bioPrompt();
 };
 window.onBioOk = function () { if (state.pin && state.pin.mode === 'unlock') { state.pin = null; render(); window.onAppResume(); } };
+// əllə yeniləmə yoxlamasının nəticəsi (APK və kompüter): none | found | busy | error
+window.onUpdateResult = function (st) {
+  toast(st === 'none' ? L('Ən son versiyadan istifadə edirsiniz ✓') : st === 'found' ? L('Yeni versiya tapıldı') : st === 'busy' ? L('Yoxlama artıq gedir…') : L('Yoxlamaq alınmadı — internetə baxın'));
+};
 window.onPinReset = function () { state.pin = null; try { localStorage.removeItem('mfLockType'); } catch (e) {} savePinCfg(); render(); toast(L('Kilid silindi. İstəsəniz, Ayarlarda yenisini qoyun.')); };
 
 // ---------- zibil qutusundan qaytarma ----------
@@ -2253,6 +2258,7 @@ const actions = {
   secure() { Android.setSecure(!Android.secureOn()); setCfg('secure', !!Android.secureOn()); save(); render(); },
   openTrash() { state.trashSel = new Set(); pushPage({ kind: 'trash' }); },
   openPrivacy() { pushPage({ kind: 'privacy' }); },
+  checkUpdate() { if (!hasNative || !Android.checkUpdate) return toast(L('Yeniləmə yalnız proqramda yoxlanılır')); toast(L('Yoxlanılır…')); Android.checkUpdate(); },
   restore(v) {
     const e = db.trash.find(x => x.id === v); if (!e) return;
     const err = restoreEntry(e, Date.now());

@@ -29,6 +29,12 @@ public class Updater {
     private static final String RELEASES = "https://api.github.com/repos/Eminlist/Hesabat-apk/releases?per_page=30";
     private static final String FILE = "Hesabat-update.apk";
     private static boolean running;
+    /** Told the result of a manual check: none | found | busy | offline | error. */
+    public interface Listener {
+        void result(String state);
+    }
+
+    public Listener listener;
     private static long lastCheck;
     /** Waiting for the user to allow installs in Android settings; installs when they come back. */
     private File waiting;
@@ -78,7 +84,35 @@ public class Updater {
         }).start();
     }
 
-    private void work() throws Exception {
+    /** The «Yeniləməni yoxla» button: no 30-minute wait, and the page is told what came out. */
+    public void checkNow() {
+        if (running) {
+            say("busy");
+            return;
+        }
+        running = true;
+        lastCheck = System.currentTimeMillis();
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                String r;
+                try {
+                    r = work();
+                } catch (Exception e) {
+                    r = "offline";
+                } finally {
+                    running = false;
+                }
+                say(r);
+            }
+        }).start();
+    }
+
+    private void say(String s) {
+        if (listener != null) listener.result(s);
+    }
+
+    private String work() throws Exception {
         // the newest release that carries this app's APK (Hesabat-*.apk).
         // Other releases are skipped. Tags are "r<versionCode>".
         JSONArray list = new JSONArray(get(RELEASES));
@@ -110,10 +144,10 @@ public class Updater {
         final File f = apkFile();
         if (url == null || code <= myCode()) {
             f.delete(); // an old download is no longer needed
-            return;
+            return "none";
         }
         if (!(f.exists() && f.length() == size)) download(url, f);
-        if (size > 0 && f.length() != size) return;
+        if (size > 0 && f.length() != size) return "error";
         final String title = name, what = notes;
         act.runOnUiThread(new Runnable() {
             @Override
@@ -121,6 +155,7 @@ public class Updater {
                 offer(title, what, f);
             }
         });
+        return "found";
     }
 
     /** Buraxılışın qeydindən yalnız «- ...» sətirləri: yeni versiyada nə dəyişdi. */
