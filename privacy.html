@@ -15,6 +15,13 @@
   .muted { color: var(--muted); font-size: 14px; }
   ul { padding-left: 20px; }
   a { color: var(--brand); }
+  /* Aurora 3D look (matches the app theme) */
+  body { background: radial-gradient(900px 420px at 12% -6%, rgba(56,232,198,.20), transparent 60%), radial-gradient(800px 480px at 98% 4%, rgba(150,90,255,.24), transparent 60%), var(--bg) fixed; }
+  h1 { background: linear-gradient(150deg, #5B6CFF, #38C6D8 60%, #7B3FE0); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .card { border-radius: 20px; box-shadow: inset 0 2px 1px rgba(255,255,255,.35), inset 0 -4px 8px rgba(0,0,0,.10), 0 5px 0 rgba(0,0,0,.16), 0 16px 28px rgba(40,50,120,.18); }
+  .btn3d { display: inline-block; margin-top: 22px; padding: 13px 26px; border-radius: 16px; font-weight: 750; text-decoration: none; color: #fff; background: linear-gradient(150deg, #9FB0FF 0%, #5B6CFF 45%, #7B3FE0 100%);
+    box-shadow: inset 0 2px 1px rgba(255,255,255,.6), inset 0 -5px 8px rgba(0,0,0,.26), 0 5px 0 rgba(0,0,0,.34), 0 14px 22px rgba(0,0,0,.26); text-shadow: 0 1px 0 rgba(255,255,255,.22); transition: transform .08s, box-shadow .08s; }
+  .btn3d:active { transform: translateY(4px); box-shadow: inset 0 3px 8px rgba(0,0,0,.34), 0 1px 0 rgba(0,0,0,.34); }
 </style>
 </head>
 <body>
@@ -95,6 +102,7 @@
     <h2>Contact</h2>
     <p><a href="mailto:0553115544@gmail.com">0553115544@gmail.com</a></p>
   </div>
+  <a class="btn3d" href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false">↑ Yuxarı / Top</a>
 </main>
 </body>
 </html>

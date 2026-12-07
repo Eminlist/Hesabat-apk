@@ -199,7 +199,7 @@ function captureDeviceCfg() {
 function applyCfg() {
   const c = db.cfg, t = c.t || {}, d = readDeviceCfg();
   let redraw = false;
-  if (t.theme != null && c.theme && c.theme !== theme) { theme = c.theme; try { localStorage.setItem('mfTheme', theme); } catch (e) {} redraw = true; }
+  if (t.theme != null && c.theme && c.theme !== theme) { theme = HesabatThemes.normalize(c.theme); try { localStorage.setItem('mfTheme', theme); } catch (e) {} redraw = true; }
   if (t.lang != null && c.lang && c.lang !== lang && LANGS.some(l => l[0] === c.lang)) { lang = c.lang; try { localStorage.setItem('mfLang', lang); } catch (e) {} if (hasNative && Android.setLang) Android.setLang(lang); redraw = true; }
   if (t.hide != null && !!c.hide !== !!hideNums) { hideNums = !!c.hide; try { localStorage.setItem('mfHide', hideNums ? '1' : '0'); } catch (e) {} redraw = true; }
   if (redraw) applyTheme();
@@ -524,23 +524,14 @@ function pushNative() {
 
 // ---------- tema ----------
 let theme = 'light';
-try { theme = localStorage.getItem('mfTheme') || 'light'; } catch (e) {}
+try { theme = HesabatThemes.normalize(localStorage.getItem('mfTheme') || 'light'); } catch (e) {}
 let hideNums = false; // göz düyməsi: məbləğlər ••• kimi gizlənir
 try { hideNums = localStorage.getItem('mfHide') === '1'; } catch (e) {}
-// Emin-in şəkillərindən gələn temalar: [ad, status bar, naviqasiya bar, tünd ikonlar (status, nav)]
-const THEMES = [['light', 'Gündüz'], ['dark', 'Gecə (qızılı)'], ['violet', 'Bənövşəyi', '#0A0331', '#EBD3E2', false, true],
-  ['royal', 'Bənövşəyi-qızılı', '#1D0950', '#0E032E', false, false], ['neon', 'Gecə bənövşəyi', '#0A0420', '#05020F', false, false]];
+const THEMES = HesabatThemes.definitions.map(t => [t.id, t.label, t.family === 'classic' ? null : t.status, t.family === 'classic' ? null : t.nav, t.darkIcons, t.darkIcons]);
 const themeName = () => L((THEMES.find(t => t[0] === theme) || THEMES[0])[1]);
 function applyTheme() {
-  if (!THEMES.some(t => t[0] === theme)) theme = 'light';
-  const T = THEMES.find(t => t[0] === theme), root = document.documentElement;
-  root.dataset.theme = theme;
-  root.classList.toggle('pt', !!T[2]); // bənövşəyi temalar
-  root.classList.toggle('ptd', theme === 'royal' || theme === 'neon'); // fonu tünd olanlar
-  root.classList.toggle('hidenum', hideNums);
-  root.lang = lang;
-  if (hasNative && T[2] && Android.setBars) Android.setBars(T[2], T[3], T[4], T[5]);
-  else if (hasNative && Android.setDarkBars) Android.setDarkBars(theme !== 'light');
+  theme = HesabatThemes.apply(theme, { hideNumbers: hideNums, nativeBridge: hasNative ? Android : null });
+  document.documentElement.lang = lang;
 }
 applyTheme();
 
@@ -698,7 +689,7 @@ function renderHome() {
 
 // ---------- bənövşəyi temaların əsas ekranı (Emin-in şəkli ilə eyni) ----------
 const isPT = () => document.documentElement.classList.contains('pt');
-const TI = k => `theme/${theme}-${k}.webp`;
+const TI = k => HesabatThemes.asset(theme, k);
 const I_FILTER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5z"/></svg>';
 const I_CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
 function custDebtTotal(td) { return db.customers.reduce((a, c) => a + Math.max(0, C.custState(db, c.id, td).debt), 0); }
@@ -712,11 +703,11 @@ function renderHomePT() {
   const cell = (ic, t, v, a, vv) => `<button class="pt-cell" data-a="${a}"${vv ? ` data-v="${vv}"` : ''}><img src="${TI(ic)}" alt=""><span><small>${esc(t)}</small><b class="num">${money(v)}</b></span></button>`;
   const pill = (ic, cls, t, v) => `<div class="pt-pc"><span class="pt-pill ${cls}"><img src="${TI(ic)}" alt=""><span>${esc(t)}</span></span><b class="num">${money(v)}</b></div>`;
   return `<div class="pth">
-  <div class="pt-top"><img class="pt-app" src="${TI('app')}" alt=""><div class="pt-tt"><b>${esc(L('Hesabat'))}</b><small>${esc(L('Maliyyə idarəetməsi'))}${theme !== 'violet' ? `<img src="${TI('crown')}" alt="">` : ''}</small></div>
-    ${theme !== 'violet' ? `<button class="pt-rb" data-a="tab" data-v="remind">${I.bell}${dueN ? `<i>${dueN}</i>` : ''}</button>` : ''}<button class="pt-rb" data-a="settings">${I.gear}</button></div>
+  <div class="pt-top"><img class="pt-app" src="${TI('app')}" alt=""><div class="pt-tt"><b>${esc(L('Hesabat'))}</b><small>${esc(L('Maliyyə idarəetməsi'))}<img src="${TI('crown')}" alt=""></small></div>
+    <button class="pt-rb" data-a="tab" data-v="remind">${I.bell}${dueN ? `<i>${dueN}</i>` : ''}</button><button class="pt-rb" data-a="settings">${I.gear}</button></div>
   ${loadBroken ? `<div class="bad-box" style="margin:0 14px 12px">⚠️ ${esc(L('Telefondakı məlumat faylı zədələnib. Köhnə məlumat itməsin deyə proqram heç nə yazmır. Bərpa üçün: Ayarlar → «Google hesabından ayır», sonra yenidən «Google Drive-a qoş» (Google-dakı baza telefona gəlir) və ya Ayarlar → «Ehtiyat nüsxə faylı» → «Bərpa et».'))}</div>` : ''}
   <div class="pt-hero">
-    <img class="pt-wal" src="theme/${theme}-wallet.webp" alt="">
+    <img class="pt-wal" src="${TI('wallet')}" alt="">
     <button class="pt-chip" data-a="openReport"><img src="${TI('calchip')}" alt="">${esc(MONTHS()[+m - 1])} ${y}<i>▾</i></button>
     <div class="pt-lbl">${esc(L('Aylıq gəliri'))}<img src="${TI('upsm')}" alt=""></div>
     <div class="pt-big"><b class="num">${money(M.income)}</b><button class="pt-eye" data-a="eye">${hideNums ? I.eyeOff : I.eye}</button></div>
@@ -756,7 +747,7 @@ function fitPT() {
 function navPT() {
   const pg = topPage(), rep = pg && pg.kind === 'report';
   const b = (on, a, v, ic, t) => `<button class="${on ? 'on' : ''}" data-a="${a}"${v ? ` data-v="${v}"` : ''}><i class="nm ${ic}"></i>${esc(t)}</button>`;
-  return `<nav class="ptnav">${b(state.tab === 'home' && !rep, 'tab', 'home', 'nhome', L('Əsas səhifə'))}${b(rep, 'openReport', '', 'nbars', L('Hesabatlar'))}${b(state.tab === 'people', 'tab', 'people', 'npeople', L('Müştərilər'))}${b(state.tab === 'debts' || state.tab === 'remind', 'ptMore', '', 'ndots', L('Daha çox'))}</nav>`;
+  return `<nav class="ptnav${rep ? ' over' : ''}">${b(state.tab === 'home' && !rep, 'tab', 'home', 'nhome', L('Əsas səhifə'))}${b(rep, rep ? 'noop' : 'openReport', '', 'nbars', L('Hesabatlar'))}${b(state.tab === 'people' && !rep, 'tab', 'people', 'npeople', L('Müştərilər'))}</nav>`;
 }
 
 // ---------- MÜŞTƏRİLƏR ----------
@@ -1099,6 +1090,12 @@ function renderSettings() {
       ${srow('openSync', null, '☁', '#0090FF', L('Google Drive'), `<em>${sync.account ? (sync.status === 'error' ? '⚠ ' : '✓ ') + esc(sync.account) : esc(L('qoşulmayıb'))}</em>`)}
       ${srow('bkMenu', null, '🗂', '#8E4EC6', L('Ehtiyat nüsxə faylı'), '')}
     </div>
+    <div class="slabel">${esc(L('Əməliyyatlar'))}</div>
+    <div class="sgroup">
+      ${srow('openKassa', null, '💵', '#0E9384', L('Kassa'), '')}
+      ${srow('tab', 'debts', '🤝', '#D97706', L('Borclar'), '')}
+      ${srow('tab', 'remind', '⏰', '#E5484D', L('Xatırlat'), '')}
+    </div>
     <div class="slabel">${esc(L('Hesabatlar'))}</div>
     <div class="sgroup">
       ${srow('openReport', null, '📈', '#3E63DD', L('Aylıq hesabat'), '')}
@@ -1146,6 +1143,7 @@ function renderSecurity() {
       ${srow('pin', null, '🔒', '#E5484D', L('Giriş kilidi (PIN və ya naxış)'), `<em>${esc(pin ? (lockType() === 'pattern' ? L('naxış') : L('PIN kod') + ' · ' + L('{0} rəqəm', Android.pinLength())) : L('yoxdur'))}</em>`)}
       ${pin && bioOk ? srow('bio', null, '☝', '#12A594', L('Barmaq izi ilə aç'), sw(Android.bioEnabled())) : ''}
       ${srow('alock', null, '⏱', '#6E56CF', L('Avtomatik kilid'), `<em>${esc(al ? L('{0} dəqiqə', al) : L('heç vaxt'))}</em>`)}
+      ${state.decoy || !pin ? '' : srow('dany', null, '🎭', '#6E56CF', L('Səhv PIN-də saxta hesab'), sw(db.cfg.dany !== false))}
       ${state.decoy ? '' : srow('dpin', null, '🕶', '#3E63DD', L('Gizli PIN'), `<em>${esc(db.cfg.dpin ? L('qoyulub') : L('yoxdur'))}</em>`)}
       ${srow('owner', null, '📞', '#0E9384', L('Kilid ekranında yazı'), `<em>${esc(db.cfg.owner ? L('var') : L('yoxdur'))}</em>`)}
     </div>
@@ -1471,7 +1469,11 @@ function renderSheet(s) {
       <div class="kv total"><span>${esc(L('Nəticə'))}</span><b class="num ${A.net < 0 ? 'neg' : 'pay'}">${money(A.net)}</b></div></div>`; }
     case 'pttop': { const T = db.customers.map(c => ({ c, v: db.ops.filter(o => o.cid === c.id && (o.kind === 'nisye' || o.kind === 'in')).reduce((a, o) => a + o.amount, 0) })).filter(x => x.v > 0).sort((a, b) => b.v - a.v).slice(0, 20);
       return `<h2>👥 ${esc(L('Ən çox iş verən müştərilər'))}</h2>${T.length ? `<div class="list">${T.map((x, i) => `<button class="row" data-a="ptCust" data-v="${x.c.id}"><span class="avatar">${i + 1}</span><span class="grow"><span class="t">${esc(x.c.name)}</span></span><span class="amt num">${money(x.v)}</span></button>`).join('')}</div>` : `<div class="empty">${esc(L('Hələ müştəri işi yoxdur'))}</div>`}`; }
-    case 'theme': return `<h2>🎨 ${esc(L('Tema'))}</h2><div class="thgrid">${THEMES.map(([k, n]) => `<button class="thopt ${k === theme ? 'on' : ''}" data-a="setTheme" data-v="${k}">${k === 'light' || k === 'dark' ? `<i class="thsw ${k}"></i>` : `<img src="theme/${k}-prev.webp" alt="">`}<b>${esc(L(n))}</b>${k === theme ? '<em>✓</em>' : ''}</button>`).join('')}</div>`;
+    case 'theme': {
+      const opt = ([k, n]) => `<button class="thopt ${k === theme ? 'on' : ''}" data-a="setTheme" data-v="${k}">${k === 'light' || k === 'dark' || k.startsWith('aurora') ? `<i class="thsw ${k}"></i>` : `<img src="${HesabatThemes.asset(k, 'prev')}" alt="">`}<b>${esc(L(n))}</b>${k === theme ? '<em>✓</em>' : ''}</button>`;
+      const grp = (t, ks) => `<div class="slabel">${esc(L(t))}</div><div class="thgrid">${THEMES.filter(x => ks.includes(x[0])).map(opt).join('')}</div>`;
+      return `<h2>🎨 ${esc(L('Tema'))}</h2>${grp('İşıqlı', ['light', 'royal-light', 'neon-light', 'aurora-light'])}${grp('Qaranlıq', ['dark', 'royal-dark', 'neon-dark', 'aurora-dark'])}`;
+    }
     case 'lang': return `<h2>🌐 ${esc(L('Dil'))}</h2><div class="sgroup">${LANGS.map(([k, n, f]) => `<button class="srow" data-a="setLang" data-v="${k}"><span class="si" style="background:#0E9384;font-size:24px">${f}</span><span class="st"><span>${esc(n)}</span>${k === lang ? '<em>✓</em>' : ''}</span></button>`).join('')}</div>`;
     case 'lockType': return `<h2>🔒 ${esc(L('Giriş kilidi'))}</h2><div class="note">${esc(L('Kilidin növünü seçin:'))}</div>
       <div class="addgrid" style="margin-top:12px">${opt('lockSet', 'pin', 'var(--brand-soft)', 'var(--brand)', '🔢', L('PIN kod'), L('4 və ya 6 rəqəm'))}${opt('lockSet', 'pattern', 'var(--brand-soft)', 'var(--brand)', '⠿', L('Naxış'), L('Barmaqla çəkilən kod'))}</div>`;
@@ -1527,6 +1529,8 @@ function pinDone(code) {
     if (!Android.checkPin(code)) {
       // gizli PIN: proqram boş açılır (heç nə yazılmır, Google-a getmir)
       if (P.mode === 'unlock' && db.cfg.dpin && db.cfg.dpin.hash && sha256hex(db.cfg.dpin.salt + code) === db.cfg.dpin.hash) { try { localStorage.setItem('mfPinBad', 0); } catch (e) {} return enterDecoy(); }
+      // saxta hesab: istənilən səhv PIN/naxış boş (saxta) proqram açır, heç nə yazılmır
+      if (P.mode === 'unlock' && db.cfg.dany !== false) { try { localStorage.setItem('mfPinBad', 0); } catch (e) {} return enterDecoy(); }
       let n = 0; try { n = (+localStorage.getItem('mfPinBad') || 0) + 1; localStorage.setItem('mfPinBad', n); if (n >= 5) { localStorage.setItem('mfPinUntil', Date.now() + 30000); localStorage.setItem('mfPinBad', 0); } } catch (e) {}
       P.err = n >= 5 ? L('Çox səhv cəhd — {0} saniyə gözləyin', 30) : (P.type === 'pattern' ? L('Səhv naxış') : L('Səhv PIN kod')) + ' (' + L('{0} cəhd qalıb', 5 - n) + ')';
       return render();
@@ -2310,6 +2314,7 @@ const actions = {
   alockSet(v) { if (+v && !(hasNative && Android.pinSet && Android.pinSet())) return toast(L('Əvvəlcə giriş kilidini qoyun')); setCfg('alock', +v); save(); closeSheet(); },
   owner() { openSheet({ kind: 'owner' }); },
   saveOwner() { setCfg('owner', val('f_owner').trim()); save(); closeSheet(); toast(L('Yadda saxlandı')); },
+  dany() { setCfg('dany', db.cfg.dany === false); save(); render(); },
   dpin() {
     if (!(hasNative && Android.pinSet && Android.pinSet())) return toast(L('Əvvəlcə giriş kilidini qoyun'));
     const set = () => { state.pin = { mode: 'set1', type: lockType(), len: Android.pinLength(), entered: '', err: '', duress: true }; render(); };
