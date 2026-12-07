@@ -1,6 +1,6 @@
 'use strict';
 // My Finance™ — Kassa, Nisyə Dəftəri və Borclar
-const APP_VERSION = '3.1.3 Rev 08';
+const APP_VERSION = '3.1.3 Rev 09';
 const APP_NAME = 'My Finance™';
 const hasNative = typeof window.Android !== 'undefined';
 const C = window.MF;
@@ -527,11 +527,20 @@ let theme = 'light';
 try { theme = localStorage.getItem('mfTheme') || 'light'; } catch (e) {}
 let hideNums = false; // göz düyməsi: məbləğlər ••• kimi gizlənir
 try { hideNums = localStorage.getItem('mfHide') === '1'; } catch (e) {}
+// Emin-in şəkillərindən gələn temalar: [ad, status bar, naviqasiya bar, tünd ikonlar (status, nav)]
+const THEMES = [['light', 'Gündüz'], ['dark', 'Gecə (qızılı)'], ['violet', 'Bənövşəyi', '#0A0331', '#EBD3E2', false, true],
+  ['royal', 'Bənövşəyi-qızılı', '#1D0950', '#0E032E', false, false], ['neon', 'Gecə bənövşəyi', '#0A0420', '#05020F', false, false]];
+const themeName = () => L((THEMES.find(t => t[0] === theme) || THEMES[0])[1]);
 function applyTheme() {
-  document.documentElement.dataset.theme = theme;
-  document.documentElement.classList.toggle('hidenum', hideNums);
-  document.documentElement.lang = lang;
-  if (hasNative && Android.setDarkBars) Android.setDarkBars(theme === 'dark');
+  if (!THEMES.some(t => t[0] === theme)) theme = 'light';
+  const T = THEMES.find(t => t[0] === theme), root = document.documentElement;
+  root.dataset.theme = theme;
+  root.classList.toggle('pt', !!T[2]); // bənövşəyi temalar
+  root.classList.toggle('ptd', theme === 'royal' || theme === 'neon'); // fonu tünd olanlar
+  root.classList.toggle('hidenum', hideNums);
+  root.lang = lang;
+  if (hasNative && T[2] && Android.setBars) Android.setBars(T[2], T[3], T[4], T[5]);
+  else if (hasNative && Android.setDarkBars) Android.setDarkBars(theme !== 'light');
 }
 applyTheme();
 
@@ -685,6 +694,69 @@ function renderHome() {
     <div class="sec"><b>${esc(L('Bu günün əməliyyatları'))}</b>${ops.length ? `<button data-a="openKassa">${esc(L('Hamısı'))}</button>` : ''}</div>
     ${ops.length ? `<div class="list">${ops.slice(0, 8).map(o => opRow(o)).join('')}</div>` : `<div class="empty">${esc(L('Bu gün hələ heç nə yazılmayıb.'))}<br>${esc(L('Aşağıdakı «+» ilə əlavə edin.'))}</div>`}
   </main>`;
+}
+
+// ---------- bənövşəyi temaların əsas ekranı (Emin-in şəkli ilə eyni) ----------
+const isPT = () => document.documentElement.classList.contains('pt');
+const TI = k => `theme/${theme}-${k}.webp`;
+const I_FILTER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5z"/></svg>';
+const I_CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
+function custDebtTotal(td) { return db.customers.reduce((a, c) => a + Math.max(0, C.custState(db, c.id, td).debt), 0); }
+function renderHomePT() {
+  const td = today(), f = C.flow(db, td, td), M = C.flow(db, td.slice(0, 7) + '-01', td);
+  const [y, m, d] = td.split('-');
+  const due = dueCustomers(), dueN = due.length + dueLends().length;
+  const debts = ['lend', 'borrow'].flatMap(side => C.parties(db, side, td).filter(g => g.soon).map(g => ({ g, side })));
+  const recs = C.recStatus(db, td).filter(x => !x.paid && x.days <= 3);
+  const ops = sortDesc(viewOps().filter(o => o.date === td));
+  const cell = (ic, t, v, a, vv) => `<button class="pt-cell" data-a="${a}"${vv ? ` data-v="${vv}"` : ''}><img src="${TI(ic)}" alt=""><span><small>${esc(t)}</small><b class="num">${money(v)}</b></span></button>`;
+  const pill = (ic, cls, t, v) => `<div class="pt-pc"><span class="pt-pill ${cls}"><img src="${TI(ic)}" alt=""><span>${esc(t)}</span></span><b class="num">${money(v)}</b></div>`;
+  return `<div class="pth">
+  <div class="pt-top"><img class="pt-app" src="${TI('app')}" alt=""><div class="pt-tt"><b>${esc(L('Hesabat'))}</b><small>${esc(L('Maliyyə idarəetməsi'))}${theme !== 'violet' ? `<img src="${TI('crown')}" alt="">` : ''}</small></div>
+    ${theme !== 'violet' ? `<button class="pt-rb" data-a="tab" data-v="remind">${I.bell}${dueN ? `<i>${dueN}</i>` : ''}</button>` : ''}<button class="pt-rb" data-a="settings">${I.gear}</button></div>
+  ${loadBroken ? `<div class="bad-box" style="margin:0 14px 12px">⚠️ ${esc(L('Telefondakı məlumat faylı zədələnib. Köhnə məlumat itməsin deyə proqram heç nə yazmır. Bərpa üçün: Ayarlar → «Google hesabından ayır», sonra yenidən «Google Drive-a qoş» (Google-dakı baza telefona gəlir) və ya Ayarlar → «Ehtiyat nüsxə faylı» → «Bərpa et».'))}</div>` : ''}
+  <div class="pt-hero">
+    <img class="pt-wal" src="theme/${theme}-wallet.webp" alt="">
+    <button class="pt-chip" data-a="openReport"><img src="${TI('calchip')}" alt="">${esc(MONTHS()[+m - 1])} ${y}<i>▾</i></button>
+    <div class="pt-lbl">${esc(L('Aylıq gəliri'))}<img src="${TI('upsm')}" alt=""></div>
+    <div class="pt-big"><b class="num">${money(M.income)}</b><button class="pt-eye" data-a="eye">${hideNums ? I.eyeOff : I.eye}</button></div>
+    <div class="pt-split">${cell('cdown', L('Ümumi borc'), custDebtTotal(td), 'tab', 'people')}<i></i>${cell('cup', L('Ayın xərci'), M.expense, 'openReport')}<i></i>${cell('cscale', L('Ayın qalığı'), M.net, 'openReport')}</div>
+  </div>
+  <button class="pt-today" data-a="openKassa"><span class="pt-cal"><img src="${TI('cal')}" alt=""><b>${+d}</b><small>${esc(MONTHS()[+m - 1])}</small></span>
+    <span class="pt-tdr"><span class="pt-tdt">${esc(L('Bu gün'))} • ${+d} ${esc(MONTHS()[+m - 1])}</span>
+    <span class="pt-3">${pill('pin', 'in', L('Gəlir'), f.income)}<i></i>${pill('pcart', 'out', L('Xərc'), f.expense)}<i></i>${pill('pcoin', 'left', L('Qalıq'), f.net)}</span></span></button>
+  <div class="pt-tiles"><button class="pt-tile dk" data-a="add" data-v="out"><img src="${TI('tw')}" alt=""><b>${esc(L('Xərc əlavə et'))}</b><i>${I_CHEV}</i></button>
+    <button class="pt-tile lt" data-a="newCust"><img src="${TI('coins')}" alt=""><b>${esc(L('Müştəri əlavə et'))}</b><i>${I_CHEV}</i></button></div>
+  <div class="pt-srow"><button class="pt-search" data-a="openAll">${I.search}<span>${esc(L('Axtar...'))}</span></button><button class="pt-filter" data-a="openAll">${I_FILTER}</button></div>
+  <button class="pt-row" data-a="ptAll"><img src="${TI('rchart')}" alt=""><b>${esc(L('Bütün dövrün gəliri'))}</b>${I_CHEV}</button>
+  <button class="pt-row" data-a="ptTop"><img src="${TI('rpeople')}" alt=""><b>${esc(L('Ən çox iş verən müştərilər'))}</b>${I_CHEV}</button>
+  <main class="pt-more">
+    ${due.length ? `<div class="duebox"><div class="duehead"><b>⏰ ${esc(L('Ödəmə vaxtı çatanlar ({0})', due.length))}</b><button data-a="tab" data-v="remind">${esc(L('Xatırlat'))} ›</button></div>
+      ${due.slice(0, 5).map(({ c, s }) => `<button class="duerow" data-a="openCust" data-v="${c.id}"><span class="grow"><b>${esc(c.name)}</b><small>${esc(lateTxt(s))}</small></span><em class="num">${money(s.debt)}</em></button>`).join('')}
+      ${due.length > 5 ? `<button class="duemore" data-a="tab" data-v="remind">${esc(L('və daha {0} nəfər', due.length - 5))} ›</button>` : ''}</div>` : ''}
+    ${debts.map(({ g, side }) => `<button class="odban ${g.overdue ? '' : 'soon'}" data-a="openParty" data-v="${side}|${esc(g.key)}"><span>${side === 'lend' ? '🤝' : '📥'} ${esc(g.name)} — ${money(g.left)} · ${esc(side === 'lend' ? L('verdiyim borc') : L('aldığım borc'))} · ${esc(partyDue(g))}</span></button>`).join('')}
+    ${recs.map(x => `<div class="odban soon"><span style="flex:1">📌 ${esc(x.r.name)}${x.month !== td.slice(0, 7) ? ' (' + esc(x.month) + ')' : ''} — ${money(x.r.amount)} · ${esc(x.days < 0 ? L('{0} gün keçib', Math.abs(x.days)) : x.days === 0 ? L('bu gün') : L('{0} gün qalıb', x.days))}</span><button class="mini" data-a="recPay" data-v="${x.r.id}|${x.month}">${esc(L('Ödədim'))}</button></div>`).join('')}
+    ${ops.length ? `<div class="sec"><b>${esc(L('Bu günün əməliyyatları'))}</b><button data-a="openKassa">${esc(L('Hamısı'))}</button></div><div class="list">${ops.slice(0, 8).map(o => opRow(o)).join('')}</div>` : ''}
+  </main></div>`;
+}
+// böyük məbləğ yerə sığmayanda şrift kiçilir (kəsilmir)
+function fitPT() {
+  for (const el of app.querySelectorAll('.pt-big b, .pt-cell b, .pt-pc b')) {
+    el.style.fontSize = '';
+    // yer: valideynin eni − qonşu elementlər və boşluqlar (.pt-cell-də yazı span içindədir)
+    const box = el.closest('.pt-big, .pt-cell, .pt-pc'), cs = getComputedStyle(box);
+    let room = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    if (cs.flexDirection !== 'column') for (const c of box.children) if (!c.contains(el)) room -= c.offsetWidth + (parseFloat(cs.columnGap) || 0);
+    let fs = parseFloat(getComputedStyle(el).fontSize);
+    const r = document.createRange(); r.selectNodeContents(el);
+    const w = () => r.getBoundingClientRect().width; // yazının əsl eni (kəsilməmiş)
+    while (w() > room && fs > 9) { fs -= 1; el.style.fontSize = fs + 'px'; }
+  }
+}
+function navPT() {
+  const pg = topPage(), rep = pg && pg.kind === 'report';
+  const b = (on, a, v, ic, t) => `<button class="${on ? 'on' : ''}" data-a="${a}"${v ? ` data-v="${v}"` : ''}><i class="nm ${ic}"></i>${esc(t)}</button>`;
+  return `<nav class="ptnav">${b(state.tab === 'home' && !rep, 'tab', 'home', 'nhome', L('Əsas səhifə'))}${b(rep, 'openReport', '', 'nbars', L('Hesabatlar'))}${b(state.tab === 'people', 'tab', 'people', 'npeople', L('Müştərilər'))}${b(state.tab === 'debts' || state.tab === 'remind', 'ptMore', '', 'ndots', L('Daha çox'))}</nav>`;
 }
 
 // ---------- MÜŞTƏRİLƏR ----------
@@ -1036,7 +1108,7 @@ function renderSettings() {
     <div class="sgroup">
       ${srow('openSecurity', null, '🔒', '#E5484D', L('Təhlükəsizlik'), '')}
       ${srow('langPick', null, '🌐', '#0E9384', L('Dil'), `<em>${esc((LANGS.find(l => l[0] === lang) || LANGS[0])[1])}</em>`)}
-      ${srow('theme', null, '🌓', '#6E56CF', L('Tema'), `<em>${esc(theme === 'dark' ? L('Gecə (qızılı)') : L('Gündüz'))}</em>`)}
+      ${srow('theme', null, '🌓', '#6E56CF', L('Tema'), `<em>${esc(themeName())}</em>`)}
       ${srow('openTrash', null, '🗑', '#8B8D98', L('Zibil qutusu (30 gün)'), `<em>${db.trash.length || ''}</em>`)}
       ${srow('openPrivacy', null, '🛡', '#30A46C', L('Məxfilik siyasəti'), '')}
       ${srow('checkUpdate', null, '🔄', '#3E63DD', L('Yeniləməni yoxla'), `<em>${esc(APP_VERSION)}</em>`)}
@@ -1392,6 +1464,14 @@ function renderSheet(s) {
     case 'owner': return `<h2>📞 ${esc(L('Kilid ekranında yazı'))}</h2><div class="note">${esc(L('Telefon itəndə tapan görsün deyə kilid ekranında göstərilir. Məsələn: «Tapan zəng etsin: 050 000 00 00». Boş qoysanız, heç nə göstərilmir.'))}</div>
       <input class="field" id="f_owner" maxlength="80" value="${esc(db.cfg.owner || '')}">
       ${saveBtn('saveOwner')}`;
+    case 'ptmore': return `<h2>${esc(L('Daha çox'))}</h2><div class="sgroup">${[['addMenu', '➕', '#16A34A', L('Yeni əməliyyat')], ['openKassa', '💵', '#0E9384', L('Kassa')], ['debts', '🤝', '#D97706', L('Borclar')], ['remind', '⏰', '#E5484D', L('Xatırlat')], ['settings', '⚙️', '#6E56CF', L('Ayarlar')]]
+      .map(([v, ic, c, t]) => `<button class="srow" data-a="ptGo" data-v="${v}"><span class="si" style="background:${c};font-size:22px">${ic}</span><span class="st"><span>${esc(t)}</span>${v === 'remind' && dueCustomers().length + dueLends().length ? `<em>${dueCustomers().length + dueLends().length}</em>` : ''}</span></button>`).join('')}</div>`;
+    case 'ptall': { const A = C.flow(db, '0000-00-00', today()); return `<h2>📊 ${esc(L('Bütün dövrün gəliri'))}</h2><div class="card">
+      <div class="kv"><span>${esc(L('Gəlir'))}</span><b class="num pay">${money(A.income)}</b></div><div class="kv"><span>${esc(L('Xərc'))}</span><b class="num exp">${money(A.expense)}</b></div>
+      <div class="kv total"><span>${esc(L('Nəticə'))}</span><b class="num ${A.net < 0 ? 'neg' : 'pay'}">${money(A.net)}</b></div></div>`; }
+    case 'pttop': { const T = db.customers.map(c => ({ c, v: db.ops.filter(o => o.cid === c.id && (o.kind === 'nisye' || o.kind === 'in')).reduce((a, o) => a + o.amount, 0) })).filter(x => x.v > 0).sort((a, b) => b.v - a.v).slice(0, 20);
+      return `<h2>👥 ${esc(L('Ən çox iş verən müştərilər'))}</h2>${T.length ? `<div class="list">${T.map((x, i) => `<button class="row" data-a="ptCust" data-v="${x.c.id}"><span class="avatar">${i + 1}</span><span class="grow"><span class="t">${esc(x.c.name)}</span></span><span class="amt num">${money(x.v)}</span></button>`).join('')}</div>` : `<div class="empty">${esc(L('Hələ müştəri işi yoxdur'))}</div>`}`; }
+    case 'theme': return `<h2>🎨 ${esc(L('Tema'))}</h2><div class="thgrid">${THEMES.map(([k, n]) => `<button class="thopt ${k === theme ? 'on' : ''}" data-a="setTheme" data-v="${k}">${k === 'light' || k === 'dark' ? `<i class="thsw ${k}"></i>` : `<img src="theme/${k}-prev.webp" alt="">`}<b>${esc(L(n))}</b>${k === theme ? '<em>✓</em>' : ''}</button>`).join('')}</div>`;
     case 'lang': return `<h2>🌐 ${esc(L('Dil'))}</h2><div class="sgroup">${LANGS.map(([k, n, f]) => `<button class="srow" data-a="setLang" data-v="${k}"><span class="si" style="background:#0E9384;font-size:24px">${f}</span><span class="st"><span>${esc(n)}</span>${k === lang ? '<em>✓</em>' : ''}</span></button>`).join('')}</div>`;
     case 'lockType': return `<h2>🔒 ${esc(L('Giriş kilidi'))}</h2><div class="note">${esc(L('Kilidin növünü seçin:'))}</div>
       <div class="addgrid" style="margin-top:12px">${opt('lockSet', 'pin', 'var(--brand-soft)', 'var(--brand)', '🔢', L('PIN kod'), L('4 və ya 6 rəqəm'))}${opt('lockSet', 'pattern', 'var(--brand-soft)', 'var(--brand)', '⠿', L('Naxış'), L('Barmaqla çəkilən kod'))}</div>`;
@@ -1585,9 +1665,9 @@ function render() {
   if (state.tab === 'people') h = renderCustomers();
   else if (state.tab === 'debts') h = renderDebts();
   else if (state.tab === 'remind') h = renderRemind();
-  else { state.tab = 'home'; h = renderHome(); }
+  else { state.tab = 'home'; h = isPT() ? renderHomePT() : renderHome(); }
   const dueN = dueCustomers().length + dueLends().length;
-  h += `<nav>${isPc() ? `<div class="nbrand"><img src="icon.png" alt=""><b>${esc(APP_NAME)}</b></div>` : ''}
+  if (isPT() && !isPc()) h += navPT(); else h += `<nav>${isPc() ? `<div class="nbrand"><img src="icon.png" alt=""><b>${esc(APP_NAME)}</b></div>` : ''}
     <button class="${state.tab === 'home' ? 'on' : ''}" data-a="tab" data-v="home">${I.home}${esc(L('Ana'))}</button>
     <button class="${state.tab === 'people' ? 'on' : ''}" data-a="tab" data-v="people">${I.people}${esc(L('Müştərilər'))}</button>
     <button class="navplus" data-a="addMenu"><span>${I.plus}${isPc() ? esc(L('Yeni əməliyyat')) : ''}</span></button>
@@ -1603,6 +1683,7 @@ function render() {
   const y = window.scrollY, py = (app.querySelector('.page') || {}).scrollTop || 0;
   const q = val('q');
   app.innerHTML = h;
+  if (isPT() && state.tab === 'home') fitPT();
   window.scrollTo(0, y);
   const p2 = app.querySelector('.page'); if (p2 && pg && pg === state.lastPage) p2.scrollTop = py;
   state.lastPage = pg;
@@ -1895,6 +1976,11 @@ function exportXlsx(from, to) {
 // ---------- düymələr ----------
 const actions = {
   tab(v) { state.tab = v; state.pages = []; state.sheet = null; anim('tab'); render(); window.scrollTo(0, 0); },
+  ptMore() { openSheet({ kind: 'ptmore' }); },
+  ptAll() { openSheet({ kind: 'ptall' }); },
+  ptTop() { openSheet({ kind: 'pttop' }); },
+  ptCust(v) { state.sheet = null; actions.openCust(v); },
+  ptGo(v) { state.sheet = null; if (v === 'debts' || v === 'remind') return actions.tab(v); actions[v](); },
   back() { window.onBack(); },
   shade() { closeSheet(); },
   noop() {},
@@ -2254,7 +2340,8 @@ const actions = {
     closeSheet(); needPin(() => exportXlsx(r[0], r[1]));
   },
   importFile() { state.sheet = null; render(); if (hasNative) Android.importFile(); },
-  theme() { theme = theme === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('mfTheme', theme); } catch (e) {} applyTheme(); setCfg('theme', theme); save(); render(); },
+  theme() { openSheet({ kind: 'theme' }); },
+  setTheme(v) { if (!THEMES.some(t => t[0] === v)) return; theme = v; try { localStorage.setItem('mfTheme', theme); } catch (e) {} applyTheme(); state.sheet = null; setCfg('theme', theme); save(); render(); },
   langPick() { openSheet({ kind: 'lang' }); },
   setLang(v) { lang = v; try { localStorage.setItem('mfLang', v); } catch (e) {} if (hasNative && Android.setLang) Android.setLang(v); applyTheme(); state.sheet = null; setCfg('lang', v); save(); render(); },
   secure() { Android.setSecure(!Android.secureOn()); setCfg('secure', !!Android.secureOn()); save(); render(); },
