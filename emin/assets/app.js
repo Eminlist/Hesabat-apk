@@ -1143,6 +1143,7 @@ function renderSecurity() {
       ${srow('pin', null, '🔒', '#E5484D', L('Giriş kilidi (PIN və ya naxış)'), `<em>${esc(pin ? (lockType() === 'pattern' ? L('naxış') : L('PIN kod') + ' · ' + L('{0} rəqəm', Android.pinLength())) : L('yoxdur'))}</em>`)}
       ${pin && bioOk ? srow('bio', null, '☝', '#12A594', L('Barmaq izi ilə aç'), sw(Android.bioEnabled())) : ''}
       ${srow('alock', null, '⏱', '#6E56CF', L('Avtomatik kilid'), `<em>${esc(al ? L('{0} dəqiqə', al) : L('heç vaxt'))}</em>`)}
+      ${state.decoy || !pin ? '' : srow('dany', null, '🎭', '#6E56CF', L('Səhv PIN-də saxta hesab'), sw(db.cfg.dany !== false))}
       ${state.decoy ? '' : srow('dpin', null, '🕶', '#3E63DD', L('Gizli PIN'), `<em>${esc(db.cfg.dpin ? L('qoyulub') : L('yoxdur'))}</em>`)}
       ${srow('owner', null, '📞', '#0E9384', L('Kilid ekranında yazı'), `<em>${esc(db.cfg.owner ? L('var') : L('yoxdur'))}</em>`)}
     </div>
@@ -1528,6 +1529,8 @@ function pinDone(code) {
     if (!Android.checkPin(code)) {
       // gizli PIN: proqram boş açılır (heç nə yazılmır, Google-a getmir)
       if (P.mode === 'unlock' && db.cfg.dpin && db.cfg.dpin.hash && sha256hex(db.cfg.dpin.salt + code) === db.cfg.dpin.hash) { try { localStorage.setItem('mfPinBad', 0); } catch (e) {} return enterDecoy(); }
+      // saxta hesab: istənilən səhv PIN/naxış boş (saxta) proqram açır, heç nə yazılmır
+      if (P.mode === 'unlock' && db.cfg.dany !== false) { try { localStorage.setItem('mfPinBad', 0); } catch (e) {} return enterDecoy(); }
       let n = 0; try { n = (+localStorage.getItem('mfPinBad') || 0) + 1; localStorage.setItem('mfPinBad', n); if (n >= 5) { localStorage.setItem('mfPinUntil', Date.now() + 30000); localStorage.setItem('mfPinBad', 0); } } catch (e) {}
       P.err = n >= 5 ? L('Çox səhv cəhd — {0} saniyə gözləyin', 30) : (P.type === 'pattern' ? L('Səhv naxış') : L('Səhv PIN kod')) + ' (' + L('{0} cəhd qalıb', 5 - n) + ')';
       return render();
@@ -2311,6 +2314,7 @@ const actions = {
   alockSet(v) { if (+v && !(hasNative && Android.pinSet && Android.pinSet())) return toast(L('Əvvəlcə giriş kilidini qoyun')); setCfg('alock', +v); save(); closeSheet(); },
   owner() { openSheet({ kind: 'owner' }); },
   saveOwner() { setCfg('owner', val('f_owner').trim()); save(); closeSheet(); toast(L('Yadda saxlandı')); },
+  dany() { setCfg('dany', db.cfg.dany === false); save(); render(); },
   dpin() {
     if (!(hasNative && Android.pinSet && Android.pinSet())) return toast(L('Əvvəlcə giriş kilidini qoyun'));
     const set = () => { state.pin = { mode: 'set1', type: lockType(), len: Android.pinLength(), entered: '', err: '', duress: true }; render(); };
