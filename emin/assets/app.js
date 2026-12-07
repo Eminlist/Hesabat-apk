@@ -756,7 +756,7 @@ function fitPT() {
 function navPT() {
   const pg = topPage(), rep = pg && pg.kind === 'report';
   const b = (on, a, v, ic, t) => `<button class="${on ? 'on' : ''}" data-a="${a}"${v ? ` data-v="${v}"` : ''}><i class="nm ${ic}"></i>${esc(t)}</button>`;
-  return `<nav class="ptnav">${b(state.tab === 'home' && !rep, 'tab', 'home', 'nhome', L('Əsas səhifə'))}${b(rep, 'openReport', '', 'nbars', L('Hesabatlar'))}${b(state.tab === 'people', 'tab', 'people', 'npeople', L('Müştərilər'))}${b(state.tab === 'debts' || state.tab === 'remind', 'ptMore', '', 'ndots', L('Daha çox'))}</nav>`;
+  return `<nav class="ptnav${rep ? ' over' : ''}">${b(state.tab === 'home' && !rep, 'tab', 'home', 'nhome', L('Əsas səhifə'))}${b(rep, rep ? 'noop' : 'openReport', '', 'nbars', L('Hesabatlar'))}${b(state.tab === 'people' && !rep, 'tab', 'people', 'npeople', L('Müştərilər'))}</nav>`;
 }
 
 // ---------- MÜŞTƏRİLƏR ----------
@@ -1098,6 +1098,12 @@ function renderSettings() {
     <div class="sgroup">
       ${srow('openSync', null, '☁', '#0090FF', L('Google Drive'), `<em>${sync.account ? (sync.status === 'error' ? '⚠ ' : '✓ ') + esc(sync.account) : esc(L('qoşulmayıb'))}</em>`)}
       ${srow('bkMenu', null, '🗂', '#8E4EC6', L('Ehtiyat nüsxə faylı'), '')}
+    </div>
+    <div class="slabel">${esc(L('Əməliyyatlar'))}</div>
+    <div class="sgroup">
+      ${srow('openKassa', null, '💵', '#0E9384', L('Kassa'), '')}
+      ${srow('tab', 'debts', '🤝', '#D97706', L('Borclar'), '')}
+      ${srow('tab', 'remind', '⏰', '#E5484D', L('Xatırlat'), '')}
     </div>
     <div class="slabel">${esc(L('Hesabatlar'))}</div>
     <div class="sgroup">
@@ -1471,7 +1477,8 @@ function renderSheet(s) {
       <div class="kv total"><span>${esc(L('Nəticə'))}</span><b class="num ${A.net < 0 ? 'neg' : 'pay'}">${money(A.net)}</b></div></div>`; }
     case 'pttop': { const T = db.customers.map(c => ({ c, v: db.ops.filter(o => o.cid === c.id && (o.kind === 'nisye' || o.kind === 'in')).reduce((a, o) => a + o.amount, 0) })).filter(x => x.v > 0).sort((a, b) => b.v - a.v).slice(0, 20);
       return `<h2>👥 ${esc(L('Ən çox iş verən müştərilər'))}</h2>${T.length ? `<div class="list">${T.map((x, i) => `<button class="row" data-a="ptCust" data-v="${x.c.id}"><span class="avatar">${i + 1}</span><span class="grow"><span class="t">${esc(x.c.name)}</span></span><span class="amt num">${money(x.v)}</span></button>`).join('')}</div>` : `<div class="empty">${esc(L('Hələ müştəri işi yoxdur'))}</div>`}`; }
-    case 'theme': return `<h2>🎨 ${esc(L('Tema'))}</h2><div class="thgrid">${THEMES.map(([k, n]) => `<button class="thopt ${k === theme ? 'on' : ''}" data-a="setTheme" data-v="${k}">${k === 'light' || k === 'dark' ? `<i class="thsw ${k}"></i>` : `<img src="theme/${k}-prev.webp" alt="">`}<b>${esc(L(n))}</b>${k === theme ? '<em>✓</em>' : ''}</button>`).join('')}</div>`;
+    case 'theme': { const opt = ([k, n]) => `<button class="thopt ${k === theme ? 'on' : ''}" data-a="setTheme" data-v="${k}">${k === 'light' || k === 'dark' ? `<i class="thsw ${k}"></i>` : `<img src="theme/${k}-prev.webp" alt="">`}<b>${esc(L(n))}</b>${k === theme ? '<em>✓</em>' : ''}</button>`, grp = (t, ks) => `<div class="slabel">${esc(L(t))}</div><div class="thgrid">${THEMES.filter(x => ks.includes(x[0])).map(opt).join('')}</div>`;
+      return `<h2>🎨 ${esc(L('Tema'))}</h2>${grp('İşıqlı', ['light', 'violet'])}${grp('Qaranlıq', ['dark', 'royal', 'neon'])}`; }
     case 'lang': return `<h2>🌐 ${esc(L('Dil'))}</h2><div class="sgroup">${LANGS.map(([k, n, f]) => `<button class="srow" data-a="setLang" data-v="${k}"><span class="si" style="background:#0E9384;font-size:24px">${f}</span><span class="st"><span>${esc(n)}</span>${k === lang ? '<em>✓</em>' : ''}</span></button>`).join('')}</div>`;
     case 'lockType': return `<h2>🔒 ${esc(L('Giriş kilidi'))}</h2><div class="note">${esc(L('Kilidin növünü seçin:'))}</div>
       <div class="addgrid" style="margin-top:12px">${opt('lockSet', 'pin', 'var(--brand-soft)', 'var(--brand)', '🔢', L('PIN kod'), L('4 və ya 6 rəqəm'))}${opt('lockSet', 'pattern', 'var(--brand-soft)', 'var(--brand)', '⠿', L('Naxış'), L('Barmaqla çəkilən kod'))}</div>`;
