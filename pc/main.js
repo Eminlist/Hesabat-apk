@@ -354,7 +354,7 @@ function buildMenu() {
       { label: T.t('Kiçilt'), accelerator: 'CmdOrCtrl+-', click: () => zoom(-0.5) },
       { label: T.t('Normal ölçü'), accelerator: 'CmdOrCtrl+0', click: () => zoom(0) },
       { type: 'separator' },
-      { label: T.t('Tema'), click: act('theme') },
+      { label: T.t('Tema (gündüz / gecə)'), click: act('theme') },
       { label: T.t('Məbləğləri gizlət / göstər'), accelerator: 'CmdOrCtrl+H', click: act('eye') }
     ] },
     { label: T.t('Kömək'), submenu: [
