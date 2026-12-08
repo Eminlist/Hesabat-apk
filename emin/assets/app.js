@@ -1,6 +1,6 @@
 'use strict';
 // My Finance™ — Kassa, Nisyə Dəftəri və Borclar
-const APP_VERSION = '3.1.3 Rev 011';
+const APP_VERSION = '3.1.3 Rev 012';
 const APP_NAME = 'My Finance™';
 const hasNative = typeof window.Android !== 'undefined';
 const C = window.MF;
@@ -176,7 +176,7 @@ function setCfg(k, v) { db.cfg[k] = v; db.cfg.t = db.cfg.t || {}; db.cfg.t[k] = 
 // telefondakı ayarlar (tema, dil, kilid və s.) bazaya yazılır; köhnə versiyadan keçəndə vaxtı 1 olur
 function readDeviceCfg() {
   const c = {};
-  c.theme = theme; c.lang = lang; c.hide = !!hideNums;
+  c.theme = theme; c.family = family; c.lang = lang; c.hide = !!hideNums;
   if (hasNative) {
     try { c.sum = (Android.summaryTime && Android.summaryTime()) || ''; } catch (e) {}
     try { c.due = (Android.dueTime && Android.dueTime()) || '10:00'; } catch (e) {}
@@ -200,6 +200,7 @@ function applyCfg() {
   const c = db.cfg, t = c.t || {}, d = readDeviceCfg();
   let redraw = false;
   if (t.theme != null && c.theme && c.theme !== theme) { theme = c.theme; try { localStorage.setItem('mfTheme', theme); } catch (e) {} redraw = true; }
+  if (t.family != null && c.family && c.family !== family && FAMILIES.includes(c.family)) { family = c.family; try { localStorage.setItem('mfFamily', family); } catch (e) {} redraw = true; }
   if (t.lang != null && c.lang && c.lang !== lang && LANGS.some(l => l[0] === c.lang)) { lang = c.lang; try { localStorage.setItem('mfLang', lang); } catch (e) {} if (hasNative && Android.setLang) Android.setLang(lang); redraw = true; }
   if (t.hide != null && !!c.hide !== !!hideNums) { hideNums = !!c.hide; try { localStorage.setItem('mfHide', hideNums ? '1' : '0'); } catch (e) {} redraw = true; }
   if (redraw) applyTheme();
@@ -525,11 +526,16 @@ function pushNative() {
 // ---------- tema ----------
 let theme = 'light';
 try { theme = localStorage.getItem('mfTheme') || 'light'; } catch (e) {}
+const FAMILIES = ['standard', 'royal', 'neon']; // standard = original day/night theme
+let family = 'standard';
+try { family = localStorage.getItem('mfFamily') || 'standard'; } catch (e) {}
 let hideNums = false; // göz düyməsi: məbləğlər ••• kimi gizlənir
 try { hideNums = localStorage.getItem('mfHide') === '1'; } catch (e) {}
 function applyTheme() {
   if (theme !== 'dark') theme = 'light'; // removed themes saved earlier fall back to the day theme
   document.documentElement.dataset.theme = theme;
+  if (!FAMILIES.includes(family)) family = 'standard';
+  if (family === 'standard') delete document.documentElement.dataset.family; else document.documentElement.dataset.family = family;
   document.documentElement.classList.toggle('hidenum', hideNums);
   document.documentElement.lang = lang;
   if (hasNative && Android.setDarkBars) Android.setDarkBars(theme === 'dark');
@@ -1038,6 +1044,7 @@ function renderSettings() {
       ${srow('openSecurity', null, '🔒', '#E5484D', L('Təhlükəsizlik'), '')}
       ${srow('langPick', null, '🌐', '#0E9384', L('Dil'), `<em>${esc((LANGS.find(l => l[0] === lang) || LANGS[0])[1])}</em>`)}
       ${srow('theme', null, '🌓', '#6E56CF', L('Tema'), `<em>${esc(theme === 'dark' ? L('Gecə (qızılı)') : L('Gündüz'))}</em>`)}
+      ${srow('family', null, '🎨', '#6E56CF', L('Tema ailəsi'), `<em>${esc(family === 'royal' ? 'Royal' : family === 'neon' ? 'Neon' : L('Standart'))}</em>`)}
       ${srow('openTrash', null, '🗑', '#8B8D98', L('Zibil qutusu (30 gün)'), `<em>${db.trash.length || ''}</em>`)}
       ${srow('openPrivacy', null, '🛡', '#30A46C', L('Məxfilik siyasəti'), '')}
       ${srow('checkUpdate', null, '🔄', '#3E63DD', L('Yeniləməni yoxla'), `<em>${esc(APP_VERSION)}</em>`)}
@@ -2260,6 +2267,7 @@ const actions = {
   },
   importFile() { state.sheet = null; render(); if (hasNative) Android.importFile(); },
   theme() { theme = theme === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('mfTheme', theme); } catch (e) {} applyTheme(); setCfg('theme', theme); save(); render(); },
+  family() { family = FAMILIES[(FAMILIES.indexOf(family) + 1) % FAMILIES.length]; try { localStorage.setItem('mfFamily', family); } catch (e) {} applyTheme(); setCfg('family', family); save(); render(); },
   langPick() { openSheet({ kind: 'lang' }); },
   setLang(v) { lang = v; try { localStorage.setItem('mfLang', v); } catch (e) {} if (hasNative && Android.setLang) Android.setLang(v); applyTheme(); state.sheet = null; setCfg('lang', v); save(); render(); },
   secure() { Android.setSecure(!Android.secureOn()); setCfg('secure', !!Android.secureOn()); save(); render(); },
