@@ -368,10 +368,10 @@ Object.assign(M, {
   "Normal boyut",
   "Actual size"
  ],
- "Tema": [
-  "Тема",
-  "Tema",
-  "Theme"
+ "Tema (gündüz / gecə)": [
+  "Тема (день / ночь)",
+  "Tema (gündüz / gece)",
+  "Theme (day / night)"
  ],
  "Məbləğləri gizlət / göstər": [
   "Скрыть / показать суммы",

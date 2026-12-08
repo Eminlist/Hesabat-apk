@@ -1292,26 +1292,6 @@ public class MainActivity extends Activity {
             });
         }
 
-        /** Purple themes: exact bar colours; darkStatus / darkNav = dark icons on that bar. */
-        @JavascriptInterface
-        public void setBars(final String status, final String nav, final boolean darkStatus, final boolean darkNav) {
-            runOnUiThread(new Runnable() {
-                @Override
-                public void run() {
-                    try {
-                        Window w = getWindow();
-                        w.setStatusBarColor(Color.parseColor(status));
-                        w.setNavigationBarColor(Color.parseColor(nav));
-                        int f = 0;
-                        if (Build.VERSION.SDK_INT >= 23 && darkStatus) f |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
-                        if (Build.VERSION.SDK_INT >= 26 && darkNav) f |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
-                        w.getDecorView().setSystemUiVisibility(f);
-                        web.setBackgroundColor(Color.parseColor(status));
-                    } catch (IllegalArgumentException e) { /* bad colour: keep current bars */ }
-                }
-            });
-        }
-
         /** Long-press menu on the app icon: today's income and the starred section's spending. */
         @JavascriptInterface
         public void updateShortcuts(String income, String spent, String catId) {
