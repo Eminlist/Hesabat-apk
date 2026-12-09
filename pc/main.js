@@ -17,8 +17,6 @@ const ICON = path.join(__dirname, 'app', 'icon.png');
 const hiddenStart = process.argv.includes('--hidden');
 
 if (!app.requestSingleInstanceLock()) { app.quit(); return; }
-// GPU runs inside the main process: one fewer MyFinance.exe row in Task Manager
-app.commandLine.appendSwitch('in-process-gpu');
 app.setAppUserModelId(APP_ID);
 
 let win = null, tray = null, quitting = false;
