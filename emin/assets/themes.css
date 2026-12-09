@@ -54,3 +54,154 @@
   --nav: rgba(16,5,32,.94); --shade: rgba(0,0,0,.66);
   --mist: radial-gradient(70% 45% at 8% -6%, rgba(163,91,255,.30), transparent 60%), radial-gradient(80% 50% at 100% 8%, rgba(255,47,208,.18), transparent 58%);
 }
+
+
+/* ======================================================================
+   Four extra themes (krem / yashil / tund / gold), each with light + dark,
+   the 3D plate with its turning coin, and glass menus for every theme.
+   ====================================================================== */
+:root:is([data-family="krem"],[data-family="yashil"],[data-family="tund"],[data-family="gold"]) body { background: var(--pvbg) fixed; }
+:root:is([data-family="krem"],[data-family="yashil"],[data-family="tund"],[data-family="gold"]) .hero { background: none !important; box-shadow: none !important; border-radius: 0 !important; padding: 0 !important;
+  aspect-ratio: 886 / 448; position: relative; overflow: visible !important; margin: 10px 10px 14px !important; }
+:root:is([data-family="krem"],[data-family="yashil"],[data-family="tund"],[data-family="gold"]) .hero::after { content: '' !important; display: block !important; position: absolute !important; left: 65.6% !important; top: 1.56% !important; right: auto !important; bottom: auto !important;
+  width: 24.7% !important; height: 42.9% !important; border-radius: 0 !important; background: url(coin.webp) 0 0 / 100% 100% no-repeat !important; filter: var(--pf);
+  z-index: 0; pointer-events: none; animation: mfCoin 9s ease-in-out infinite; }
+/* coin turns over about once every 9 s (two quick flips, the ₼ stays readable) */
+@keyframes mfCoin { 0%, 84% { transform: scaleX(1); } 88% { transform: scaleX(0); } 92% { transform: scaleX(1); } 96% { transform: scaleX(0); } 100% { transform: scaleX(1); } }
+:root:is([data-family="krem"],[data-family="yashil"],[data-family="tund"],[data-family="gold"]) .hero::before { content: ''; position: absolute; inset: 0; background: url(plate.webp) 0 0 / 100% 100% no-repeat; filter: var(--pf); z-index: 0; }
+:root:is([data-family="krem"],[data-family="yashil"],[data-family="tund"],[data-family="gold"]) .hero > * { position: absolute; z-index: 1; }
+:root:is([data-family="krem"],[data-family="yashil"],[data-family="tund"],[data-family="gold"]) .hero .hbal { left: 7%; top: 21%; width: 52%; text-align: left; margin: 0 !important; }
+:root:is([data-family="krem"],[data-family="yashil"],[data-family="tund"],[data-family="gold"]) .hero .hbal small { color: rgba(255,255,255,.84); font-size: 12px; display: block; }
+:root:is([data-family="krem"],[data-family="yashil"],[data-family="tund"],[data-family="gold"]) .hero .hbal b { font-size: 31px; line-height: 1.15; color: #fff; text-shadow: 0 2px 3px rgba(0,0,0,.4); background: none !important; -webkit-text-fill-color: #fff; }
+:root:is([data-family="krem"],[data-family="yashil"],[data-family="tund"],[data-family="gold"]) .hero .hsplit { left: 5%; right: 5%; top: 66%; height: 21%; display: flex; align-items: center; margin: 0 !important; background: none !important; padding: 0 !important; }
+:root:is([data-family="krem"],[data-family="yashil"],[data-family="tund"],[data-family="gold"]) .hero .hsplit .hio { flex: 1; justify-content: center; }
+:root:is([data-family="krem"],[data-family="yashil"],[data-family="tund"],[data-family="gold"]) .hero .hsplit .sep { width: 1px; height: 70%; background: rgba(255,255,255,.28); box-shadow: 1px 0 0 rgba(0,0,0,.25); }
+:root:is([data-family="krem"],[data-family="yashil"],[data-family="tund"],[data-family="gold"]) .hero .hsplit small { color: rgba(255,255,255,.8); font-size: 11px; }
+:root:is([data-family="krem"],[data-family="yashil"],[data-family="tund"],[data-family="gold"]) .hero .hsplit b { color: #fff; font-size: 16px; text-shadow: 0 1px 2px rgba(0,0,0,.4); -webkit-text-fill-color: #fff; }
+
+/* ---------- LIGHT ---------- */
+:root[data-family="krem"][data-theme="light"]  { --pvbg: linear-gradient(180deg,#f1e9df,#e3d8cb); --pf: none;
+  --bg:#efe7dd; --card:#fbf6ee; --text:#17463a; --muted:#6b7f77; --line:rgba(23,70,58,.12); --brand:#1f6b52; --brand-2:#15523f; --brand-soft:#e3efe8; --on-brand:#fff; --nav:rgba(251,246,238,.95); --sheetbg:#f6efe4; }
+:root[data-family="yashil"][data-theme="light"]{ --pvbg: linear-gradient(165deg,#14a592 0%,#0d7a6e 55%,#085048 100%); --pf: hue-rotate(22deg) saturate(1.15) brightness(1.12);
+  --bg:#0d7a6e; --card:#fbf4ea; --text:#12463d; --muted:#5d7a72; --line:rgba(18,70,61,.14); --brand:#12a08c; --brand-2:#0b6b62; --brand-soft:#dff3ee; --on-brand:#fff; --nav:rgba(12,86,78,.96); --sheetbg:#f3ede1; }
+:root[data-family="tund"][data-theme="light"]  { --pvbg: linear-gradient(170deg,#e6ecf8,#cfd9ee); --pf: hue-rotate(85deg) saturate(.95) brightness(.98);
+  --bg:#dde5f4; --card:#f8faff; --text:#15294d; --muted:#6a7a9c; --line:rgba(21,41,77,.13); --brand:#2f6bd6; --brand-2:#1f4fa8; --brand-soft:#e1eaff; --on-brand:#fff; --nav:rgba(248,250,255,.96); --sheetbg:#eef2fb; }
+:root[data-family="gold"][data-theme="light"]  { --pvbg: linear-gradient(180deg,#f4ead3,#e7d6ad); --pf: hue-rotate(-98deg) saturate(1.7) brightness(1.28) contrast(1.08);
+  --bg:#f1e5c8; --card:#fdf7e8; --text:#4a3510; --muted:#8a7650; --line:rgba(120,88,20,.18); --brand:#b8860b; --brand-2:#8a6208; --brand-soft:#f6e9c2; --on-brand:#fff; --nav:rgba(253,247,232,.96); --sheetbg:#f8f0da; }
+/* ---------- DARK: black base, theme tint stays in glow, cards and menus go darker ---------- */
+:root[data-family="krem"][data-theme="dark"]   { --pvbg: radial-gradient(120% 60% at 80% -8%, #10281e 0%, transparent 60%), #060906; --pf: brightness(.78) saturate(1.05);
+  --bg:#060906; --card:#101a15; --text:#e6f0ea; --muted:#8ea399; --line:rgba(160,210,185,.14); --brand:#3fbf8f; --brand-2:#2c9a72; --brand-soft:rgba(63,191,143,.16); --on-brand:#04130c; --nav:rgba(8,14,11,.97); --sheetbg:#0b120e; }
+:root[data-family="yashil"][data-theme="dark"] { --pvbg: radial-gradient(120% 60% at 80% -8%, #08332e 0%, transparent 60%), #030a09; --pf: hue-rotate(22deg) brightness(.82) saturate(1.1);
+  --bg:#030a09; --card:#0a1f1c; --text:#dff5f1; --muted:#7fa8a1; --line:rgba(120,220,205,.15); --brand:#2fd1bc; --brand-2:#1aa391; --brand-soft:rgba(47,209,188,.16); --on-brand:#021411; --nav:rgba(4,14,13,.97); --sheetbg:#07110f; }
+:root[data-family="tund"][data-theme="dark"]   { --pvbg: radial-gradient(120% 60% at 80% -8%, #13254a 0%, transparent 60%), #04070f; --pf: hue-rotate(85deg) brightness(.8);
+  --bg:#04070f; --card:#0e1830; --text:#eaf0ff; --muted:#8c9cc4; --line:rgba(150,175,230,.18); --brand:#5b9bff; --brand-2:#3a7be0; --brand-soft:rgba(91,155,255,.16); --on-brand:#04102a; --nav:rgba(5,9,20,.97); --sheetbg:#080e1e; }
+:root[data-family="gold"][data-theme="dark"]   { --pvbg: radial-gradient(120% 60% at 80% -8%, #2b200a 0%, transparent 60%), #080604; --pf: hue-rotate(-98deg) saturate(1.5) brightness(.92);
+  --bg:#080604; --card:#17110a; --text:#f5e9cc; --muted:#a8946a; --line:rgba(233,196,106,.16); --brand:#e0ae33; --brand-2:#b0841a; --brand-soft:rgba(224,174,51,.15); --on-brand:#1a1204; --nav:rgba(10,8,5,.97); --sheetbg:#0e0a06; }
+:root:is([data-family="krem"],[data-family="yashil"],[data-family="tund"],[data-family="gold"])[data-theme="dark"] .sheet, :root:is([data-family="krem"],[data-family="yashil"],[data-family="tund"],[data-family="gold"])[data-theme="light"] .sheet { background: var(--sheetbg); border-top: 1px solid var(--line); }
+:root:is([data-family="krem"],[data-family="yashil"],[data-family="tund"],[data-family="gold"])[data-theme="dark"] .srow .si { background: var(--brand-soft) !important; box-shadow: inset 0 0 0 1px var(--line), 0 4px 10px rgba(0,0,0,.4); color: var(--brand); }
+:root:is([data-family="krem"],[data-family="yashil"],[data-family="tund"],[data-family="gold"])[data-theme="dark"] .sgroup, :root:is([data-family="krem"],[data-family="yashil"],[data-family="tund"],[data-family="gold"])[data-theme="dark"] .hm-card { border: 1px solid var(--line); }
+:root:is([data-family="krem"],[data-family="yashil"],[data-family="tund"],[data-family="gold"]) .sec b, :root:is([data-family="krem"],[data-family="yashil"],[data-family="tund"],[data-family="gold"]) .empty, :root[data-family="yashil"][data-theme="light"] header h1 { color: var(--text); }
+:root[data-family="yashil"][data-theme="light"] .sec b, :root[data-family="yashil"][data-theme="light"] .empty, :root[data-family="yashil"][data-theme="light"] .tbtn + * { color:#fff !important; }
+:root[data-family="yashil"][data-theme="light"] .sheet h2, :root[data-family="yashil"][data-theme="light"] .sheet { color: #12463d; }
+/* Tema menu */
+.thm-thumb { width: 74px; height: 42px; border-radius: 11px; flex: none; background-repeat: no-repeat; background-size: 100% auto; background-position: 0 -2px; box-shadow: 0 3px 8px rgba(0,0,0,.28); }
+.thm-seg { display: flex; gap: 8px; margin: 0 0 14px; }
+.thm-seg button { flex: 1; padding: 13px 0; border-radius: 16px; font-weight: 700; font-size: 16px; background: var(--card); color: var(--muted); box-shadow: var(--shadow); border: 1px solid var(--line); }
+.thm-seg button.on { background: var(--brand); color: var(--on-brand); border-color: transparent; box-shadow: inset 0 2px 1px rgba(255,255,255,.45), inset 0 -4px 6px rgba(0,0,0,.25), 0 4px 0 rgba(0,0,0,.3); }
+.thm-sel { color: var(--brand) !important; font-weight: 800; font-size: 20px !important; }
+/* Yaşıl şüşə (light): teal page with white titles, cream cards keep dark text */
+:root[data-family="yashil"][data-theme="light"] { --text:#ffffff; --muted:rgba(255,255,255,.72); }
+:root[data-family="yashil"][data-theme="light"] .sgroup, :root[data-family="yashil"][data-theme="light"] .hm-card, :root[data-family="yashil"][data-theme="light"] .list,
+:root[data-family="yashil"][data-theme="light"] .card, :root[data-family="yashil"][data-theme="light"] .sheet, :root[data-family="yashil"][data-theme="light"] .tile,
+:root[data-family="yashil"][data-theme="light"] .addopt, :root[data-family="yashil"][data-theme="light"] .tbtn, :root[data-family="yashil"][data-theme="light"] .page > header button,
+:root[data-family="yashil"][data-theme="light"] .thm-seg { --text:#12463d; --muted:#5d7a72; color:#12463d; }
+:root[data-family="yashil"][data-theme="light"] .thm-seg button.on { color:#fff; }
+:root[data-family="yashil"][data-theme="light"] :not(nav) > button:not(.btn):not(.on):not(.srow):not(.seg button) { color:#12463d; }
+:root[data-family="yashil"][data-theme="light"] .thm-seg button.on { color:#fff; }
+
+nav{background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.28))!important;backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border:1px solid rgba(255,255,255,.7)!important;border-radius:26px!important;box-shadow:0 18px 40px -12px rgba(20,40,70,.35),inset 0 1px 0 rgba(255,255,255,.9),inset 0 -6px 14px rgba(0,0,0,.05)!important;margin:0 12px 12px!important}
+:root[data-theme="dark"] nav{background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03))!important;border:1px solid rgba(255,255,255,.12)!important;box-shadow:0 18px 40px -12px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.14)!important}
+nav .navplus span{background:linear-gradient(160deg,var(--brand),var(--brand-2))!important;box-shadow:0 12px 24px -6px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.55),inset 0 -5px 10px rgba(0,0,0,.25)!important;animation:mfBreath 3s ease-in-out infinite}
+@keyframes mfBreath{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.sheet{background:linear-gradient(180deg,rgba(255,255,255,.72),rgba(255,255,255,.48))!important;backdrop-filter:blur(22px) saturate(1.5);-webkit-backdrop-filter:blur(22px) saturate(1.5);border:1px solid rgba(255,255,255,.75)!important;box-shadow:0 -18px 40px -10px rgba(20,40,70,.35),inset 0 1px 0 rgba(255,255,255,.9)!important}
+:root[data-theme="dark"] .sheet{background:linear-gradient(180deg,rgba(30,30,34,.78),rgba(12,12,14,.7))!important;border:1px solid rgba(255,255,255,.12)!important;box-shadow:0 -18px 40px -10px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.12)!important}
+
+img.emo{width:1.6em!important;height:1.6em!important;vertical-align:-0.35em!important;filter:drop-shadow(0 4px 5px rgba(20,30,50,.35)) drop-shadow(0 1px 1px rgba(0,0,0,.25))!important}
+.addopt .addic img.emo,.acts span img.emo,.srow .si img.emo{width:40px!important;height:40px!important;filter:drop-shadow(0 6px 6px rgba(20,30,50,.38)) drop-shadow(0 1px 1px rgba(0,0,0,.25))!important}
+.srow .si{width:52px!important;height:52px!important;border-radius:18px!important;background:linear-gradient(160deg,rgba(255,255,255,.7),rgba(255,255,255,.25))!important;box-shadow:0 8px 16px -6px rgba(20,40,70,.35),inset 0 2px 0 rgba(255,255,255,.9)!important;display:grid;place-items:center}
+:root[data-theme="dark"] .srow .si{background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.03))!important;box-shadow:0 8px 16px -6px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.18)!important}
+nav .navplus span img.emo{width:38px!important;height:38px!important}
+
+nav{background:linear-gradient(180deg,rgba(255,255,255,.38) 0%,rgba(255,255,255,.10) 48%,rgba(255,255,255,.22) 100%)!important;backdrop-filter:blur(14px) saturate(1.1)!important;-webkit-backdrop-filter:blur(14px) saturate(1.1)!important;border:1.5px solid rgba(255,255,255,.75)!important;border-radius:999px!important;box-shadow:0 14px 26px -10px rgba(30,40,60,.38),0 2px 4px rgba(30,40,60,.12),inset 0 2px 1px rgba(255,255,255,.95),inset 0 -2px 2px rgba(255,255,255,.35)!important}
+:root[data-theme="dark"] nav{background:linear-gradient(180deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,.04) 50%,rgba(255,255,255,.10) 100%)!important;border:1.5px solid rgba(255,255,255,.22)!important;box-shadow:0 14px 26px -10px rgba(0,0,0,.75),inset 0 2px 1px rgba(255,255,255,.35),inset 0 -2px 2px rgba(255,255,255,.08)!important}
+nav .navplus span{border-radius:999px!important;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.12) 55%,rgba(255,255,255,.3))!important;border:1.5px solid rgba(255,255,255,.8)!important;backdrop-filter:blur(10px);box-shadow:0 12px 20px -8px rgba(30,40,60,.45),inset 0 3px 2px rgba(255,255,255,.95),inset 0 -4px 6px rgba(255,255,255,.3)!important;color:var(--brand)!important}
+.sheet{background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,.18))!important;backdrop-filter:blur(18px)!important;border:1.5px solid rgba(255,255,255,.8)!important;box-shadow:0 -14px 30px -12px rgba(30,40,60,.35),inset 0 2px 1px rgba(255,255,255,.95)!important}
+.srow .si{border-radius:999px!important;background:linear-gradient(180deg,rgba(255,255,255,.7),rgba(255,255,255,.15))!important;border:1.5px solid rgba(255,255,255,.85)!important;box-shadow:0 10px 18px -8px rgba(30,40,60,.4),inset 0 2px 1px rgba(255,255,255,.95),inset 0 -3px 4px rgba(255,255,255,.3)!important}
+
+.iconbtn,.card,.tile,.hm-card,.hm-mini,.list,nav .navplus span{position:relative;overflow:hidden;background:linear-gradient(160deg,color-mix(in srgb,var(--brand) 18%,transparent),rgba(255,255,255,.06) 60%,rgba(255,255,255,.18))!important;backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);border:1.5px solid rgba(255,255,255,.7)!important;box-shadow:0 16px 28px -12px rgba(20,30,50,.4),0 2px 4px rgba(20,30,50,.12),inset 0 2px 1px rgba(255,255,255,.95),inset 0 -3px 4px rgba(255,255,255,.25)!important}
+.iconbtn::after,.card::after,.tile::after,.hm-card::after,.list::after,nav .navplus span::after{content:'';position:absolute;left:12%;top:6%;width:44%;height:34%;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,0));pointer-events:none}
+:root[data-theme="dark"] .iconbtn,:root[data-theme="dark"] .card,:root[data-theme="dark"] .tile,:root[data-theme="dark"] .hm-card,:root[data-theme="dark"] .hm-mini,:root[data-theme="dark"] .list{background:linear-gradient(160deg,color-mix(in srgb,var(--brand) 22%,transparent),rgba(255,255,255,.03) 60%,rgba(255,255,255,.08))!important;border:1.5px solid rgba(255,255,255,.16)!important;box-shadow:0 16px 28px -12px rgba(0,0,0,.75),inset 0 2px 1px rgba(255,255,255,.22)!important}
+nav{background:linear-gradient(180deg,color-mix(in srgb,var(--brand) 14%,transparent),rgba(255,255,255,.12) 50%,rgba(255,255,255,.3))!important}
+/* FIX v4: remove stray highlight bars that cover text */
+.iconbtn::after,.card::after,.tile::after,.hm-card::after,.list::after,nav .navplus span::after{display:none!important}
+.iconbtn,.card,.tile,.hm-card,.hm-mini,.list{background:linear-gradient(160deg,color-mix(in srgb,var(--brand) 12%,transparent),rgba(255,255,255,.04))!important}
+:root[data-theme="dark"] .iconbtn,:root[data-theme="dark"] .card,:root[data-theme="dark"] .tile,:root[data-theme="dark"] .hm-card,:root[data-theme="dark"] .hm-mini,:root[data-theme="dark"] .list{background:linear-gradient(160deg,color-mix(in srgb,var(--brand) 16%,transparent),rgba(255,255,255,.02))!important}
+/* FIX v5: keep text colour readable per theme; restore glass + button and sheets */
+.iconbtn,.card,.tile,.hm-card,.hm-mini,.list,.sheet,.addopt,.tbox{color:var(--text)!important}
+.iconbtn,.card,.tile,.hm-card,.hm-mini,.list,.addopt{background:linear-gradient(160deg,color-mix(in srgb,var(--brand) 14%,transparent),rgba(255,255,255,.10))!important;backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border:1.5px solid rgba(255,255,255,.7)!important;box-shadow:0 14px 24px -12px rgba(20,30,50,.38),inset 0 2px 1px rgba(255,255,255,.9)!important}
+:root[data-theme="dark"] .iconbtn,:root[data-theme="dark"] .card,:root[data-theme="dark"] .tile,:root[data-theme="dark"] .hm-card,:root[data-theme="dark"] .hm-mini,:root[data-theme="dark"] .list,:root[data-theme="dark"] .addopt{background:linear-gradient(160deg,color-mix(in srgb,var(--brand) 18%,transparent),rgba(255,255,255,.03))!important;border:1.5px solid rgba(255,255,255,.16)!important;box-shadow:0 14px 24px -12px rgba(0,0,0,.75),inset 0 2px 1px rgba(255,255,255,.2)!important}
+.sheet{background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,255,255,.34))!important;backdrop-filter:blur(20px) saturate(1.4)!important;border:1.5px solid rgba(255,255,255,.8)!important;box-shadow:0 -14px 30px -12px rgba(20,30,50,.35),inset 0 2px 1px rgba(255,255,255,.95)!important}
+:root[data-theme="dark"] .sheet{background:linear-gradient(180deg,rgba(28,30,36,.78),rgba(10,12,16,.7))!important;border:1.5px solid rgba(255,255,255,.12)!important}
+nav .navplus span{background:linear-gradient(160deg,color-mix(in srgb,var(--brand) 85%,#fff),var(--brand))!important;border:1.5px solid rgba(255,255,255,.85)!important;box-shadow:0 12px 22px -8px rgba(20,30,50,.45),inset 0 3px 2px rgba(255,255,255,.7),inset 0 -4px 6px rgba(0,0,0,.18)!important;color:#fff!important}
+/* FIX v6: real glass look like references: edge bevel + two specular glints + soft shadow */
+nav{background:radial-gradient(60px 22px at 14% 30%,rgba(255,255,255,.95),rgba(255,255,255,0) 70%),radial-gradient(60px 18px at 88% 78%,rgba(255,255,255,.8),rgba(255,255,255,0) 70%),linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,.10) 55%,rgba(255,255,255,.28))!important;border:2px solid rgba(255,255,255,.8)!important;border-radius:999px!important;box-shadow:0 22px 30px -14px rgba(20,30,50,.45),0 3px 6px rgba(20,30,50,.12),inset 0 3px 3px rgba(255,255,255,.95),inset 0 -4px 6px rgba(255,255,255,.35),inset 0 0 0 1px rgba(255,255,255,.35)!important}
+:root[data-theme="dark"] nav{background:radial-gradient(60px 22px at 14% 30%,rgba(255,255,255,.35),rgba(255,255,255,0) 70%),radial-gradient(60px 18px at 88% 78%,rgba(255,255,255,.22),rgba(255,255,255,0) 70%),linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.03) 55%,rgba(255,255,255,.10))!important;border:2px solid rgba(255,255,255,.22)!important;box-shadow:0 22px 30px -14px rgba(0,0,0,.8),inset 0 3px 3px rgba(255,255,255,.3),inset 0 -4px 6px rgba(255,255,255,.06)!important}
+nav .navplus span{background:radial-gradient(18px 12px at 32% 26%,rgba(255,255,255,.95),rgba(255,255,255,0) 70%),radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--brand) 70%,transparent) 0 52%,color-mix(in srgb,var(--brand) 40%,#fff) 53%,rgba(255,255,255,.7) 100%)!important;border:3px solid rgba(235,240,246,.95)!important;box-shadow:0 18px 26px -10px rgba(20,30,50,.55),inset 0 3px 4px rgba(255,255,255,.8),inset 0 -5px 8px rgba(0,0,0,.2)!important}
+.sheet .srow,.sheet .opt,.sheet button{background:radial-gradient(40px 16px at 16% 30%,rgba(255,255,255,.85),rgba(255,255,255,0) 70%),linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,.14))!important;border:1.5px solid rgba(255,255,255,.8)!important;border-radius:999px!important;box-shadow:0 12px 20px -10px rgba(20,30,50,.4),inset 0 2px 2px rgba(255,255,255,.9)!important}
+/* FIX v7: top icon buttons get glass; card text colour fixed per theme (yashil light page text is white, cards are light) */
+:root[data-family="yashil"][data-theme="light"] .iconbtn,:root[data-family="yashil"][data-theme="light"] .card,:root[data-family="yashil"][data-theme="light"] .tile,:root[data-family="yashil"][data-theme="light"] .hm-card,:root[data-family="yashil"][data-theme="light"] .hm-mini,:root[data-family="yashil"][data-theme="light"] .list,:root[data-family="yashil"][data-theme="light"] .addopt,:root[data-family="yashil"][data-theme="light"] .sheet{color:#12463d!important}
+.iconbtn{background:radial-gradient(22px 12px at 30% 26%,rgba(255,255,255,.95),rgba(255,255,255,0) 70%),linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.14) 60%,rgba(255,255,255,.3))!important;border:2px solid rgba(255,255,255,.85)!important;border-radius:16px!important;box-shadow:0 12px 18px -8px rgba(20,30,50,.5),inset 0 3px 3px rgba(255,255,255,.95),inset 0 -3px 4px rgba(255,255,255,.3)!important}
+:root[data-theme="dark"] .iconbtn{background:radial-gradient(22px 12px at 30% 26%,rgba(255,255,255,.3),rgba(255,255,255,0) 70%),linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.03))!important;border:2px solid rgba(255,255,255,.2)!important;box-shadow:0 12px 18px -8px rgba(0,0,0,.8),inset 0 2px 2px rgba(255,255,255,.3)!important}
+/* FIX v8: Yaşıl şüşə light: cards become frosted cream glass so the dark text reads */
+:root[data-family="yashil"][data-theme="light"] .hm-card,:root[data-family="yashil"][data-theme="light"] .hm-mini,:root[data-family="yashil"][data-theme="light"] .card,:root[data-family="yashil"][data-theme="light"] .tile,:root[data-family="yashil"][data-theme="light"] .list,:root[data-family="yashil"][data-theme="light"] .hm3 .tile{background:linear-gradient(180deg,rgba(255,252,244,.92),rgba(255,246,230,.78))!important;color:#12463d!important;backdrop-filter:blur(18px) saturate(1.3)}
+:root[data-family="yashil"][data-theme="light"] .hm-card *,:root[data-family="yashil"][data-theme="light"] .hm-mini *{color:inherit}
+/* FIX v9: reference-like glass: clear pill body, bright bevel, diagonal glint band; chrome-rim sphere for + */
+nav{position:relative;overflow:hidden;background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.04) 45%,rgba(255,255,255,.14))!important;border:2px solid rgba(255,255,255,.55)!important;border-top-color:rgba(255,255,255,.95)!important;border-bottom-color:rgba(60,70,80,.35)!important;border-radius:999px!important;box-shadow:0 20px 28px -12px rgba(15,25,40,.5),0 2px 3px rgba(15,25,40,.15),inset 0 4px 4px rgba(255,255,255,.7),inset 0 -6px 8px rgba(255,255,255,.12),inset 0 0 0 1px rgba(255,255,255,.25)!important}
+nav::before{content:'';position:absolute;left:-10%;top:-60%;width:55%;height:220%;background:linear-gradient(100deg,rgba(255,255,255,0) 35%,rgba(255,255,255,.55) 50%,rgba(255,255,255,0) 65%);transform:rotate(18deg);pointer-events:none;z-index:0}
+nav>*{position:relative;z-index:1}
+:root[data-theme="dark"] nav{background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.02) 45%,rgba(255,255,255,.08))!important;border:2px solid rgba(255,255,255,.18)!important;border-top-color:rgba(255,255,255,.4)!important}
+nav .navplus span{background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--brand) 30%,transparent) 0 42%,rgba(255,255,255,.12) 60%,rgba(255,255,255,.02) 100%)!important;border:none!important;box-shadow:0 0 0 4px #c9ced6,0 0 0 6px #7d8590,0 0 0 7px #eef1f5,0 18px 24px -10px rgba(15,25,40,.6),inset 0 6px 10px rgba(255,255,255,.55),inset 0 -8px 12px rgba(0,0,0,.25)!important}
+nav .navplus span::before{content:'';position:absolute;left:16%;top:10%;width:46%;height:30%;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,0));pointer-events:none}
+
+nav,.iconbtn,nav .navplus span{--mx:50%;--my:30%}
+nav{background:radial-gradient(120px 60px at var(--mx) var(--my),rgba(255,255,255,.55),rgba(255,255,255,0) 70%),linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.05) 50%,rgba(255,255,255,.14))!important;transition:transform .25s cubic-bezier(.2,.8,.3,1)}
+nav::after{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(105deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.35) 45%,rgba(255,255,255,0) 60%);background-size:250% 100%;animation:mfFlow 9s linear infinite;pointer-events:none;z-index:0}
+@keyframes mfFlow{0%{background-position:150% 0}100%{background-position:-150% 0}}
+nav .navplus span{transition:transform .18s ease,box-shadow .3s}
+nav .navplus span.mf-press,nav .navplus:active span{transform:scale(.92)!important}
+nav .navplus span{background:radial-gradient(40px 30px at var(--mx) var(--my),rgba(255,255,255,.9),rgba(255,255,255,0) 70%),radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--brand) 30%,transparent) 0 42%,rgba(255,255,255,.12) 60%,rgba(255,255,255,.02) 100%)!important}
+.iconbtn{transition:transform .18s ease,box-shadow .3s;background:radial-gradient(26px 16px at var(--mx) var(--my),rgba(255,255,255,.9),rgba(255,255,255,0) 70%),linear-gradient(180deg,rgba(255,255,255,.4),rgba(255,255,255,.1))!important}
+.iconbtn.mf-press{transform:scale(.92)}
+/* FIX v10: + button no longer clipped by nav; other menus get the same glass + live glint */
+nav{overflow:visible!important}
+nav::before,nav::after{border-radius:inherit;overflow:hidden}
+.sheet,.addopt{position:relative;overflow:hidden;background:radial-gradient(160px 80px at var(--mx,50%) var(--my,20%),rgba(255,255,255,.5),rgba(255,255,255,0) 70%),linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,.14))!important;backdrop-filter:blur(18px) saturate(1.3);transition:transform .25s}
+:root[data-theme="dark"] .sheet,:root[data-theme="dark"] .addopt{background:radial-gradient(160px 80px at var(--mx,50%) var(--my,20%),rgba(255,255,255,.14),rgba(255,255,255,0) 70%),linear-gradient(180deg,rgba(28,30,36,.7),rgba(10,12,16,.6))!important}
+.sheet .srow,.addopt .addic,.sheet button.btn,.addopt button{transition:transform .18s ease;background:linear-gradient(180deg,rgba(255,255,255,.45),rgba(255,255,255,.1))!important;border:1.5px solid rgba(255,255,255,.7)!important;box-shadow:0 10px 18px -10px rgba(15,25,40,.45),inset 0 2px 2px rgba(255,255,255,.9)!important}
+.sheet .srow:active,.addopt button:active,.sheet button.btn:active{transform:scale(.96)}
+/* FINAL v11: exact sizes, all light stays inside each element */
+nav::before{display:none!important}
+nav{height:66px!important;min-height:66px!important;box-sizing:border-box!important;overflow:visible!important}
+nav::after{inset:0!important;border-radius:999px!important;overflow:hidden!important;clip-path:inset(0 round 999px)}
+nav .navplus{width:74px!important}
+nav .navplus span{width:64px!important;height:64px!important;margin:-26px auto 6px!important;border-radius:50%!important;overflow:hidden!important;box-sizing:border-box!important;box-shadow:0 0 0 3px #c9ced6,0 0 0 4.5px #7d8590,0 12px 14px -8px rgba(15,25,40,.55),inset 0 5px 8px rgba(255,255,255,.5),inset 0 -6px 8px rgba(0,0,0,.2)!important}
+nav .navplus span::before{left:18%!important;top:9%!important;width:44%!important;height:28%!important}
+.iconbtn{width:44px!important;height:44px!important;box-sizing:border-box!important;overflow:hidden!important;border-radius:14px!important;box-shadow:0 8px 10px -6px rgba(15,25,40,.5),inset 0 2px 2px rgba(255,255,255,.9),inset 0 -2px 3px rgba(255,255,255,.25)!important}
+
+/* Tema sheet: Gündüz/Gecə switch keeps its own look inside the glass sheet */
+.sheet .thm-seg button { background: linear-gradient(180deg, rgba(255,255,255,.5), rgba(255,255,255,.14)) !important; color: var(--text); font-weight: 700; }
+.sheet .thm-seg button.on { background: linear-gradient(160deg, color-mix(in srgb, var(--brand) 85%, #fff), var(--brand)) !important; color: var(--on-brand) !important; }
+:root[data-theme="dark"] .sheet .thm-seg button:not(.on) { color: var(--muted); }
+/* Yaşıl şüşə light: the page is teal, so the top glass buttons need dark icons */
+:root[data-family="yashil"][data-theme="light"] .tbtn + .tbtn, :root[data-family="yashil"][data-theme="light"] .tbtn { color: #12463d !important; }
+@media (prefers-reduced-motion: reduce) { nav::after, nav .navplus span, .hero::after { animation: none !important; } }

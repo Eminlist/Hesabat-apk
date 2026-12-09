@@ -1,6 +1,6 @@
 'use strict';
 // My Finance™ — Kassa, Nisyə Dəftəri və Borclar
-const APP_VERSION = '3.1.3 Rev 012';
+const APP_VERSION = '3.1.3 Rev 013';
 const APP_NAME = 'My Finance™';
 const hasNative = typeof window.Android !== 'undefined';
 const C = window.MF;
@@ -526,11 +526,21 @@ function pushNative() {
 // ---------- tema ----------
 let theme = 'light';
 try { theme = localStorage.getItem('mfTheme') || 'light'; } catch (e) {}
-const FAMILIES = ['standard', 'royal', 'neon']; // standard = original day/night theme
+const FAMILIES = ['standard', 'royal', 'neon', 'krem', 'yashil', 'tund', 'gold']; // standard = original day/night theme
 let family = 'standard';
 try { family = localStorage.getItem('mfFamily') || 'standard'; } catch (e) {}
 let hideNums = false; // göz düyməsi: məbləğlər ••• kimi gizlənir
 try { hideNums = localStorage.getItem('mfHide') === '1'; } catch (e) {}
+const famName = k => ({ standard: L('Standart'), royal: 'Royal', neon: 'Neon', krem: 'Krem', yashil: L('Yaşıl şüşə'), tund: L('Tünd göy'), gold: 'Gold' })[k] || k;
+const PLATE_THUMB = 'height:37px;border-radius:0;box-shadow:none;background-color:transparent;background-repeat:no-repeat;background-image:url(coin.webp),url(plate.webp);background-size:24.7% 42.9%,100% 100%;background-position:87.1% 2.7%,0 0;';
+const FAM_THUMB = { // swatch of each theme in the Tema sheet: the plate for the new ones, a gradient for the older ones
+  standard: 'background:linear-gradient(140deg,#14C7AF,#0E9384 50%,#0A675C)',
+  royal: 'background:linear-gradient(140deg,#8F6AE0,#6B46C1 50%,#2D1A55)',
+  neon: 'background:linear-gradient(140deg,#E02FD0,#7B2FF7 50%,#26084F)',
+  krem: PLATE_THUMB + 'filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))',
+  yashil: PLATE_THUMB + 'filter:hue-rotate(22deg) saturate(1.15) brightness(1.12) drop-shadow(0 3px 3px rgba(0,0,0,.35))',
+  tund: PLATE_THUMB + 'filter:hue-rotate(85deg) saturate(.95) brightness(.98) drop-shadow(0 3px 3px rgba(0,0,0,.35))',
+  gold: PLATE_THUMB + 'filter:hue-rotate(-98deg) saturate(1.7) brightness(1.28) contrast(1.08) drop-shadow(0 3px 3px rgba(0,0,0,.35))' };
 function applyTheme() {
   if (theme !== 'dark') theme = 'light'; // removed themes saved earlier fall back to the day theme
   document.documentElement.dataset.theme = theme;
@@ -1043,8 +1053,7 @@ function renderSettings() {
     <div class="sgroup">
       ${srow('openSecurity', null, '🔒', '#E5484D', L('Təhlükəsizlik'), '')}
       ${srow('langPick', null, '🌐', '#0E9384', L('Dil'), `<em>${esc((LANGS.find(l => l[0] === lang) || LANGS[0])[1])}</em>`)}
-      ${srow('theme', null, '🌓', '#6E56CF', L('Tema'), `<em>${esc(theme === 'dark' ? L('Gecə (qızılı)') : L('Gündüz'))}</em>`)}
-      ${srow('family', null, '🎨', '#6E56CF', L('Tema ailəsi'), `<em>${esc(family === 'royal' ? 'Royal' : family === 'neon' ? 'Neon' : L('Standart'))}</em>`)}
+      ${srow('themePick', null, '🌓', '#6E56CF', L('Tema'), `<em>${esc(famName(family))} · ${esc(theme === 'dark' ? L('Gecə') : L('Gündüz'))}</em>`)}
       ${srow('openTrash', null, '🗑', '#8B8D98', L('Zibil qutusu (30 gün)'), `<em>${db.trash.length || ''}</em>`)}
       ${srow('openPrivacy', null, '🛡', '#30A46C', L('Məxfilik siyasəti'), '')}
       ${srow('checkUpdate', null, '🔄', '#3E63DD', L('Yeniləməni yoxla'), `<em>${esc(APP_VERSION)}</em>`)}
@@ -1401,6 +1410,9 @@ function renderSheet(s) {
     case 'owner': return `<h2>📞 ${esc(L('Kilid ekranında yazı'))}</h2><div class="note">${esc(L('Telefon itəndə tapan görsün deyə kilid ekranında göstərilir. Məsələn: «Tapan zəng etsin: 050 000 00 00». Boş qoysanız, heç nə göstərilmir.'))}</div>
       <input class="field" id="f_owner" maxlength="80" value="${esc(db.cfg.owner || '')}">
       ${saveBtn('saveOwner')}`;
+    case 'theme': return `<h2>🌓 ${esc(L('Tema'))}</h2>
+      <div class="thm-seg">${[['light', '☀️', L('Gündüz')], ['dark', '🌙', L('Gecə')]].map(([k, e, n]) => `<button class="${theme === k ? 'on' : ''}" data-a="setMode" data-v="${k}">${e} ${esc(n)}</button>`).join('')}</div>
+      <div class="sgroup">${FAMILIES.map(k => `<button class="srow" data-a="setFam" data-v="${k}"><i class="thm-thumb" style="${FAM_THUMB[k]}"></i><span class="st"><span>${esc(famName(k))}</span>${k === family ? '<em class="thm-sel">✓</em>' : ''}</span></button>`).join('')}</div>`;
     case 'lang': return `<h2>🌐 ${esc(L('Dil'))}</h2><div class="sgroup">${LANGS.map(([k, n, f]) => `<button class="srow" data-a="setLang" data-v="${k}"><span class="si" style="background:#0E9384;font-size:24px">${f}</span><span class="st"><span>${esc(n)}</span>${k === lang ? '<em>✓</em>' : ''}</span></button>`).join('')}</div>`;
     case 'lockType': return `<h2>🔒 ${esc(L('Giriş kilidi'))}</h2><div class="note">${esc(L('Kilidin növünü seçin:'))}</div>
       <div class="addgrid" style="margin-top:12px">${opt('lockSet', 'pin', 'var(--brand-soft)', 'var(--brand)', '🔢', L('PIN kod'), L('4 və ya 6 rəqəm'))}${opt('lockSet', 'pattern', 'var(--brand-soft)', 'var(--brand)', '⠿', L('Naxış'), L('Barmaqla çəkilən kod'))}</div>`;
@@ -2266,8 +2278,9 @@ const actions = {
     closeSheet(); needPin(() => exportXlsx(r[0], r[1]));
   },
   importFile() { state.sheet = null; render(); if (hasNative) Android.importFile(); },
-  theme() { theme = theme === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('mfTheme', theme); } catch (e) {} applyTheme(); setCfg('theme', theme); save(); render(); },
-  family() { family = FAMILIES[(FAMILIES.indexOf(family) + 1) % FAMILIES.length]; try { localStorage.setItem('mfFamily', family); } catch (e) {} applyTheme(); setCfg('family', family); save(); render(); },
+  themePick() { openSheet({ kind: 'theme' }); },
+  setMode(v) { theme = v === 'dark' ? 'dark' : 'light'; try { localStorage.setItem('mfTheme', theme); } catch (e) {} applyTheme(); setCfg('theme', theme); save(); render(); },
+  setFam(v) { if (!FAMILIES.includes(v)) return; family = v; try { localStorage.setItem('mfFamily', family); } catch (e) {} applyTheme(); setCfg('family', family); save(); render(); },
   langPick() { openSheet({ kind: 'lang' }); },
   setLang(v) { lang = v; try { localStorage.setItem('mfLang', v); } catch (e) {} if (hasNative && Android.setLang) Android.setLang(v); applyTheme(); state.sheet = null; setCfg('lang', v); save(); render(); },
   secure() { Android.setSecure(!Android.secureOn()); setCfg('secure', !!Android.secureOn()); save(); render(); },
