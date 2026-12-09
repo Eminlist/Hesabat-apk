@@ -51,3 +51,6 @@ At the start of any task-oriented session (using tools and producing deliverable
 - Edit with minimal diffs; never rewrite unchanged parts of a file.
 - Follow `.claudeignore`: never inspect image, font, lock, build or log files.
 - Before creating a new component/route, match the structure of existing files.
+
+## Mandatory behavior
+- Follow `.claude/mandatory-behavior.md`. Rule 1: always short, concrete answers in Azerbaijani.
