@@ -1,4 +1,4 @@
-package az.usta.hesab;
+package com.emin.myfinance;
 
 import android.app.AlarmManager;
 import android.app.Notification;
@@ -28,7 +28,7 @@ import java.util.Locale;
  */
 public class DueReceiver extends BroadcastReceiver {
 
-    static final String ACTION = "az.usta.hesab.DUE";
+    static final String ACTION = "com.emin.myfinance.DUE";
     private static final String CHANNEL = "due_sms";
 
     @Override

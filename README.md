@@ -8,7 +8,7 @@ optional sync goes through a hidden app folder in the user's own Google Drive.
 | Path | What it is |
 | --- | --- |
 | `emin/assets/` | The app itself: `index.html`, `app.js` (UI), `calc.js` (all money logic and sync merge), `i18n.js` (az/ru/tr/en) |
-| `emin/src/az/usta/hesab/` | Android side: `MainActivity` (WebView bridge), Google Drive sync, reminders, widget, updater |
+| `emin/src/com/emin/myfinance/` | Android side: `MainActivity` (WebView bridge), Google Drive sync, reminders, widget, updater |
 | `emin/tests/calc.test.js` | Tests for `calc.js`. CI refuses to build if one fails |
 | `pc/` | Windows bridge (Electron). Reuses `emin/assets` |
 | `tools/Sign.java` | APK signer used by CI |

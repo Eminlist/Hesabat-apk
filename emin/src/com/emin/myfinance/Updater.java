@@ -1,4 +1,4 @@
-package az.usta.hesab;
+package com.emin.myfinance;
 
 import android.app.Activity;
 import android.app.AlertDialog;

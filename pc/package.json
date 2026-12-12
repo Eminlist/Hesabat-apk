@@ -19,7 +19,7 @@
     "electron-builder": "^26.18.0"
   },
   "build": {
-    "appId": "az.usta.hesab.pc",
+    "appId": "com.emin.myfinance.pc",
     "productName": "My Finance",
     "executableName": "MyFinance",
     "copyright": "© Emin",

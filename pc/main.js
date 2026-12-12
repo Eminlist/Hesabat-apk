@@ -12,11 +12,12 @@ const { execFile } = require('child_process');
 const T = require('./tr');
 const G = require('./google');
 
-const APP_ID = 'az.usta.hesab.pc';
+const APP_ID = 'com.emin.myfinance.pc';
 const ICON = path.join(__dirname, 'app', 'icon.png');
 const hiddenStart = process.argv.includes('--hidden');
 
 if (!app.requestSingleInstanceLock()) { app.quit(); return; }
+app.disableHardwareAcceleration(); // no separate GPU process
 app.setAppUserModelId(APP_ID);
 
 let win = null, tray = null, quitting = false;
