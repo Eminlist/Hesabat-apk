@@ -131,12 +131,19 @@
 :root.vio[data-theme="violet-dark"] .sheet { background: linear-gradient(180deg, #1B0F47 0%, #100830 100%); border-top: 1px solid rgba(200,170,255,.32); }
 :root.vio .cfm { background: #FBF9FF; border: 1px solid #fff; }
 :root.vio[data-theme="violet-dark"] .cfm { background: #1B0F47; border: 1px solid rgba(200,170,255,.3); }
-:root.vio .pinpage { background: linear-gradient(180deg, var(--band-a) 0%, var(--band-b) 34%, var(--bg) 62%); }
-:root.vio .pinpage h1 { color: #fff; }
-:root.vio .pinpage h2 { color: rgba(226,214,255,.85); }
-:root.vio[data-theme="violet"] .pinpage .pinlink { color: var(--brand); }
-:root.vio .pad button { background-color: var(--card); border: 1px solid var(--glass-b); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
-:root.vio .pad button.ic { background: none; border: 0; }
+/* lock screen: deep purple in both modes */
+:root.vio .pinpage { --brand: #CDB8FF; --brand-soft: rgba(205,184,255,.22); --text: #FFFFFF; --muted: rgba(226,214,255,.82); --line: rgba(220,200,255,.28); --card: rgba(255,255,255,.10);
+  color: #fff; background: radial-gradient(80% 50% at 85% 0%, rgba(176,116,255,.45), transparent 65%), linear-gradient(180deg, #1C0B4A 0%, #2A1270 55%, #160A40 100%); }
+:root.vio .pinpage::before { background: none; }
+:root.vio .pinpage .logo { box-shadow: 0 0 22px rgba(170,120,255,.6), 0 12px 26px rgba(10,0,40,.5); }
+:root.vio .pad button { color: #fff; background: rgba(255,255,255,.10); border: 1px solid rgba(220,200,255,.32);
+  background-image: radial-gradient(circle at 35% 25%, rgba(255,255,255,.22), rgba(255,255,255,0) 60%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 6px 14px rgba(10,0,40,.35); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+:root.vio .pad button:active { background-color: rgba(205,184,255,.28); }
+:root.vio .pad button.ic { background: none; border: 0; box-shadow: none; color: #CDB8FF; }
+:root.vio .pinpage .seg { background: rgba(255,255,255,.08); border-color: rgba(220,200,255,.3); }
+:root.vio .pinpage .seg button { color: #fff; }
+:root.vio[data-theme] .pinpage .pinowner { background: rgba(255,255,255,.10); border: 1px solid rgba(220,200,255,.3); color: rgba(235,225,255,.9); }
 
 /* the add menu: glass tiles, two dark and two light like the design */
 :root.vio .addgrid .addopt { border-radius: 24px; min-height: 76px; }
