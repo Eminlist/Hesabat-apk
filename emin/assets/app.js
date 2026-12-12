@@ -724,6 +724,8 @@ function vCoin(cls) {
   for (let z = -4; z <= 4; z++) layers += `<i class="l" style="transform:translateZ(${z}px)"></i>`;
   return `<span class="vcoin ${cls}" aria-hidden="true"><span class="spin">${layers}<span class="f" style="transform:translateZ(4.5px)"><span>₼</span></span><span class="f b"><span>₼</span></span></span></span>`;
 }
+// amounts never get cut: longer sums get a smaller font
+const vfz = (v, max) => { const n = money(v).length; return n <= 8 ? max : n <= 10 ? max - 3 : n <= 12 ? max - 5 : max - 6; };
 function vioCard(B) {
   const t = money(B.total), fs = Math.max(20, Math.min(38, Math.floor(6000 / (21.7 * String(t).length + 7)))); // long sums shrink so they never run under the wallet
   return `<button class="vcard" data-a="openKassa">
@@ -746,15 +748,15 @@ function vioCard(B) {
       <span class="vc-chip"><i>💵</i>${esc(L('Kassada cəmi pul'))}</span>
       <b class="vc-big num ${B.total < 0 ? 'neg-hero' : ''}" style="font-size:${fs}px">${t}</b>
       <span class="vc-sub">
-        <span class="vc-st"><i class="g">💵</i><span><small>${esc(L('Kassada nağd'))}</small><b class="num">${money(B.cash)}</b></span></span>
+        <span class="vc-st"><i class="g">💵</i><span><small>${esc(L('Kassada nağd'))}</small><b class="num" style="font-size:${vfz(B.cash, 18)}px">${money(B.cash)}</b></span></span>
         <span class="sep"></span>
-        <span class="vc-st"><i class="b">💳</i><span><small>${esc(L('Kartda'))}</small><b class="num">${money(B.card)}</b></span></span>
+        <span class="vc-st"><i class="b">💳</i><span><small>${esc(L('Kartda'))}</small><b class="num" style="font-size:${vfz(B.card, 18)}px">${money(B.card)}</b></span></span>
       </span>
     </button>`;
 }
 function vioToday(f, td) {
   const [, m, d] = td.split('-'), mon = MONTHS()[+m - 1];
-  const fz = v => { const n = money(v).length; return n <= 7 ? 17 : n <= 9 ? 15 : n <= 11 ? 13 : 12; };
+  const fz = v => vfz(v, 16);
   const cell = (cls, ic, lbl, v) => `<div class="vt-c"><span class="vt-l ${cls}"><i>${ic}</i>${esc(lbl)}</span><b class="num" style="font-size:${fz(v)}px">${money(v)}</b></div>`;
   return `<div class="hm-card vtoday">
       <span class="vcal" aria-hidden="true"><span class="vcal-back"></span><span class="vcal-pg p3"></span><span class="vcal-pg p2"></span><span class="vcal-pg p1"><b>${+d}</b><em>${esc(mon)}</em></span><span class="vcal-ring r1"></span><span class="vcal-ring r2"></span><span class="vcal-ring r3"></span></span>

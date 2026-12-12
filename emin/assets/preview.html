@@ -497,7 +497,7 @@
 <div id="app"></div>
 <script>
 (function(){
-  var q = new URLSearchParams(location.search), d = new Date(), p = n => String(n).padStart(2,'0');
+  var q = new URLSearchParams(location.hash.slice(1)), d = new Date(), p = n => String(n).padStart(2,'0');
   var td = d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
   var m1 = d.getFullYear()+'-'+p(d.getMonth()+1)+'-01';
   var u = Date.now();
@@ -521,7 +521,7 @@
 <script src="app.js"></script>
 <script>
 (function(){
-  var q = new URLSearchParams(location.search), list = (q.get('c') || '').split(',').filter(Boolean), i = 0;
+  var q = new URLSearchParams(location.hash.slice(1)), list = (q.get('c') || '').split(',').filter(Boolean), i = 0;
   function step(){ if (i >= list.length) { document.title = 'READY'; return; } var parts = list[i++].split(':');
     var el = document.querySelector('[data-a="'+parts[0]+'"]' + (parts[1] ? '[data-v="'+parts[1]+'"]' : ''));
     if (el) el.click(); setTimeout(step, 400); }
