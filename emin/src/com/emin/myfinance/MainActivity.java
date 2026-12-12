@@ -1292,6 +1292,29 @@ public class MainActivity extends Activity {
             });
         }
 
+        /** Violet theme: own colours for the status bar (always light icons), the navigation bar and the page behind. */
+        @JavascriptInterface
+        public void setBars(final String status, final String nav, final String page, final boolean darkNav) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        Window w = getWindow();
+                        w.setStatusBarColor(Color.parseColor(status));
+                        w.setNavigationBarColor(Color.parseColor(nav));
+                        if (Build.VERSION.SDK_INT >= 26) {
+                            w.getDecorView().setSystemUiVisibility(darkNav ? 0 : View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+                        } else if (Build.VERSION.SDK_INT >= 23) {
+                            w.getDecorView().setSystemUiVisibility(0);
+                        }
+                        web.setBackgroundColor(Color.parseColor(page));
+                    } catch (IllegalArgumentException e) {
+                        // a wrong colour string must never crash the app
+                    }
+                }
+            });
+        }
+
         /** Long-press menu on the app icon: today's income and the starred section's spending. */
         @JavascriptInterface
         public void updateShortcuts(String income, String spent, String catId) {
