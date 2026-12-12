@@ -1,6 +1,6 @@
 'use strict';
 // My Finance™ — Kassa, Nisyə Dəftəri və Borclar
-const APP_VERSION = '3.1.3 Rev 017';
+const APP_VERSION = '3.1.3 Rev 018';
 const APP_NAME = 'My Finance™';
 const hasNative = typeof window.Android !== 'undefined';
 const C = window.MF;
@@ -523,18 +523,29 @@ function pushNative() {
 }
 
 // ---------- tema ----------
-const THEMES = ['light', 'dark', 'purple'];
-const THEME_NAMES = { light: 'İşıqlı', dark: 'Qaranlıq', purple: 'Bənövşəyi' };
+// two looks (green, violet glass), each in a light and a dark mode
+const THEMES = ['light', 'dark', 'violet', 'violet-dark'];
+const THEME_STYLE = { light: 'green', dark: 'green', violet: 'violet', 'violet-dark': 'violet' };
+const THEME_BY = { green: { light: 'light', dark: 'dark' }, violet: { light: 'violet', dark: 'violet-dark' } };
+const STYLE_NAMES = { green: 'Yaşıl', violet: 'Bənövşəyi' };
+const isDarkTheme = t => t === 'dark' || t === 'violet-dark';
+const themeLabel = t => L(STYLE_NAMES[THEME_STYLE[t]]) + ' · ' + L(isDarkTheme(t) ? 'Qaranlıq' : 'İşıqlı');
+const isVio = () => THEME_STYLE[theme] === 'violet';
 let theme = 'light';
 try { theme = localStorage.getItem('mfTheme') || 'light'; } catch (e) {}
 let hideNums = false; // göz düyməsi: məbləğlər ••• kimi gizlənir
 try { hideNums = localStorage.getItem('mfHide') === '1'; } catch (e) {}
 function applyTheme() {
+  if (theme === 'purple') theme = 'violet'; // the old purple theme was replaced by the violet glass theme
   if (!THEMES.includes(theme)) theme = 'light'; // removed themes saved earlier fall back to the light theme
   document.documentElement.dataset.theme = theme;
+  document.documentElement.classList.toggle('vio', isVio());
   document.documentElement.classList.toggle('hidenum', hideNums);
   document.documentElement.lang = lang;
-  if (hasNative && Android.setDarkBars) Android.setDarkBars(theme === 'dark');
+  if (!hasNative) return;
+  // violet: deep purple status bar with light icons; the bottom bar follows the page colour
+  if (isVio() && Android.setBars) Android.setBars(theme === 'violet' ? '#1E0F4E' : '#0F0828', theme === 'violet' ? '#EAE2F8' : '#0C0722', theme === 'violet' ? '#EAE2F8' : '#0C0722', theme !== 'violet');
+  else if (Android.setDarkBars) Android.setDarkBars(isDarkTheme(theme));
 }
 applyTheme();
 
@@ -665,7 +676,8 @@ function renderHome() {
   const recs = C.recStatus(db, td).filter(x => !x.paid && x.days <= 3);
   const debts = ['lend', 'borrow'].flatMap(side => C.parties(db, side, td).filter(g => g.soon).map(g => ({ g, side })));
   const ops = sortDesc(viewOps().filter(o => o.date === td));
-  return `<div class="topbar"><div style="flex:1;min-width:0"><span class="sub">${esc(fmtDay(td))}</span><h1>${esc(APP_NAME)}</h1></div>
+  const vio = isVio();
+  return `<div class="topbar">${vio ? '<span class="tlogo"><img src="icon.png" alt=""></span>' : ''}<div class="ttl" style="flex:1;min-width:0"><span class="sub">${esc(fmtDay(td))}</span><h1>${esc(APP_NAME)}</h1></div>
     <button class="tbtn" data-a="eye">${hideNums ? I.eyeOff : I.eye}</button><button class="tbtn" data-a="openAll">${I.search}</button><button class="tbtn" data-a="settings">${I.gear}</button></div>
   <main style="padding-top:6px">
     ${loadBroken ? `<div class="bad-box" style="margin-bottom:12px">⚠️ ${esc(L('Telefondakı məlumat faylı zədələnib. Köhnə məlumat itməsin deyə proqram heç nə yazmır. Bərpa üçün: Ayarlar → «Google hesabından ayır», sonra yenidən «Google Drive-a qoş» (Google-dakı baza telefona gəlir) və ya Ayarlar → «Ehtiyat nüsxə faylı» → «Bərpa et».'))}</div>` : ''}
@@ -674,16 +686,16 @@ function renderHome() {
       ${due.length > 5 ? `<button class="duemore" data-a="tab" data-v="remind">${esc(L('və daha {0} nəfər', due.length - 5))} ›</button>` : ''}</div>` : ''}
     ${debts.map(({ g, side }) => `<button class="odban ${g.overdue ? '' : 'soon'}" data-a="openParty" data-v="${side}|${esc(g.key)}"><span>${side === 'lend' ? '🤝' : '📥'} ${esc(g.name)} — ${money(g.left)} · ${esc(side === 'lend' ? L('verdiyim borc') : L('aldığım borc'))} · ${esc(partyDue(g))}</span></button>`).join('')}
     ${recs.map(x => `<div class="odban soon"><span style="flex:1">📌 ${esc(x.r.name)}${x.month !== td.slice(0, 7) ? ' (' + esc(x.month) + ')' : ''} — ${money(x.r.amount)} · ${esc(x.days < 0 ? L('{0} gün keçib', Math.abs(x.days)) : x.days === 0 ? L('bu gün') : L('{0} gün qalıb', x.days))}</span><button class="mini" data-a="recPay" data-v="${x.r.id}|${x.month}">${esc(L('Ödədim'))}</button></div>`).join('')}
-    ${kassaCard(B)}
-    <div class="hm-card"><div class="hm-title"><span>${esc(L('Bu gün'))}</span><span class="hm-link" data-a="openKassa">${esc(L('Kassa'))} ›</span></div>
-      <div class="hm-3"><div><small>${esc(L('Gəlir'))}</small><b class="num pay">${money(f.income)}</b></div><div><small>${esc(L('Xərc'))}</small><b class="num exp">${money(f.expense)}</b></div><div><small>${esc(L('Nisyə'))}</small><b class="num debt">${money(f.nisye)}</b></div></div></div>
-    ${(() => { const M = C.flow(db, td.slice(0, 7) + '-01', td); return `<button class="hm-card" data-a="openReport" style="display:flex;width:100%;align-items:center;gap:8px;padding:10px 14px;font-size:13px;color:var(--text)"><b style="flex:none">${esc(L('Bu ay'))}:</b><span class="grow" style="text-align:left;min-width:0">${esc(L('Gəlir'))} <b class="num pay">${money(M.income)}</b> · ${esc(L('Xərc'))} <b class="num exp">${money(M.expense)}</b> · ${esc(L('Nəticə'))} <b class="num ${M.net < 0 ? 'neg' : 'pay'}">${money(M.net)}</b></span><span class="chev">›</span></button>`; })()}
+    ${vio ? vioCard(B) : kassaCard(B)}
+    ${vio ? vioToday(f, td) : `<div class="hm-card"><div class="hm-title"><span>${esc(L('Bu gün'))}</span><span class="hm-link" data-a="openKassa">${esc(L('Kassa'))} ›</span></div>
+      <div class="hm-3"><div><small>${esc(L('Gəlir'))}</small><b class="num pay">${money(f.income)}</b></div><div><small>${esc(L('Xərc'))}</small><b class="num exp">${money(f.expense)}</b></div><div><small>${esc(L('Nisyə'))}</small><b class="num debt">${money(f.nisye)}</b></div></div></div>`}
+    ${(() => { const M = C.flow(db, td.slice(0, 7) + '-01', td); return `<button class="hm-card hm-month" data-a="openReport" style="display:flex;width:100%;align-items:center;gap:8px;padding:10px 14px;font-size:13px;color:var(--text)">${vio ? '<span class="vmi">📈</span>' : ''}<b style="flex:none">${esc(L('Bu ay'))}:</b><span class="grow" style="text-align:left;min-width:0">${esc(L('Gəlir'))} <b class="num pay">${money(M.income)}</b> · ${esc(L('Xərc'))} <b class="num exp">${money(M.expense)}</b> · ${esc(L('Nəticə'))} <b class="num ${M.net < 0 ? 'neg' : 'pay'}">${money(M.net)}</b></span><span class="chev">›</span></button>`; })()}
     <div class="sec"><b>${esc(L('Bu günün əməliyyatları'))}</b>${ops.length ? `<button data-a="openKassa">${esc(L('Hamısı'))}</button>` : ''}</div>
     ${ops.length ? `<div class="list">${ops.slice(0, 8).map(o => opRow(o)).join('')}</div>` : `<div class="empty">${esc(L('Bu gün hələ heç nə yazılmayıb.'))}<br>${esc(L('Aşağıdakı «+» ilə əlavə edin.'))}</div>`}
   </main>`;
 }
 
-// 3D kassa card: green (purple in the purple theme) card with a turning manat coin on a stand
+// 3D kassa card (green theme): green card with a turning manat coin on a stand
 const KC_PATH = 'M22 0 H178 Q196 0 206 14 L218 32 Q226 44 242 44 H332 Q354 44 354 66 V192 Q354 214 332 214 H22 Q0 214 0 192 V22 Q0 0 22 0Z';
 function kassaCard(B) {
   const t = money(B.total), fs = Math.max(20, Math.min(40, Math.floor(6400 / (21.7 * String(t).length + 7)))); // long sums shrink so they never run under the coin
@@ -705,7 +717,58 @@ function kassaCard(B) {
       </span>
     </button>`;
 }
+// violet glass look: dark glass card with a wavy top edge, the wallet artwork, a gold orbit and a gold manat coin that turns over every 9 s
+const VC_PATH = 'M24 0 H166 C194 0 204 12 218 30 C234 52 252 76 290 76 H330 Q354 76 354 100 V190 Q354 214 330 214 H24 Q0 214 0 190 V24 Q0 0 24 0Z';
+function vCoin(cls) {
+  let layers = '';
+  for (let z = -4; z <= 4; z++) layers += `<i class="l" style="transform:translateZ(${z}px)"></i>`;
+  return `<span class="vcoin ${cls}" aria-hidden="true"><span class="spin">${layers}<span class="f" style="transform:translateZ(4.5px)"><span>₼</span></span><span class="f b"><span>₼</span></span></span></span>`;
+}
+// amounts never get cut: longer sums get a smaller font
+const vfz = (v, max) => { const n = money(v).length; return n <= 8 ? max : n <= 10 ? max - 3 : n <= 12 ? max - 5 : max - 6; };
+function vioCard(B) {
+  const t = money(B.total), fs = Math.max(20, Math.min(38, Math.floor(6000 / (21.7 * String(t).length + 7)))); // long sums shrink so they never run under the wallet
+  return `<button class="vcard" data-a="openKassa">
+      <svg class="vc-bg" viewBox="0 0 354 214" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="vc-fill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3A1C8E"/><stop offset=".55" stop-color="#26116A"/><stop offset="1" stop-color="#1A0B4C"/></linearGradient>
+          <radialGradient id="vc-glow" cx=".82" cy=".1" r=".7"><stop offset="0" stop-color="#B57CFF" stop-opacity=".55"/><stop offset="1" stop-color="#B57CFF" stop-opacity="0"/></radialGradient>
+          <linearGradient id="vc-sheen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/></linearGradient>
+          <linearGradient id="vc-rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E6D9FF"/><stop offset=".45" stop-color="#9C7BFF"/><stop offset=".75" stop-color="#F2C8FF"/><stop offset="1" stop-color="#8E6CFF"/></linearGradient>
+        </defs>
+        <path d="${VC_PATH}" fill="url(#vc-fill)"/><path d="${VC_PATH}" fill="url(#vc-glow)"/><path d="${VC_PATH}" fill="url(#vc-sheen)"/>
+        <path d="${VC_PATH}" fill="none" stroke="url(#vc-rim)" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg>
+      <span class="vc-art" aria-hidden="true">
+        <span class="vc-halo"></span>
+        <svg class="vc-orbit back" viewBox="0 0 200 120"><ellipse cx="100" cy="64" rx="94" ry="30" transform="rotate(-10 100 64)"/></svg>
+        <img class="vc-wallet" src="vio/wallet.webp" alt="" draggable="false">
+        <svg class="vc-orbit front" viewBox="0 0 200 120"><path d="M8 82 A94 30 -10 0 0 192 46"/></svg>
+        ${vCoin('top')}${vCoin('front')}
+      </span>
+      <span class="vc-chip"><i>💵</i>${esc(L('Kassada cəmi pul'))}</span>
+      <b class="vc-big num ${B.total < 0 ? 'neg-hero' : ''}" style="font-size:${fs}px">${t}</b>
+      <span class="vc-sub">
+        <span class="vc-st"><i class="g">💵</i><span><small>${esc(L('Kassada nağd'))}</small><b class="num" style="font-size:${vfz(B.cash, 18)}px">${money(B.cash)}</b></span></span>
+        <span class="sep"></span>
+        <span class="vc-st"><i class="b">💳</i><span><small>${esc(L('Kartda'))}</small><b class="num" style="font-size:${vfz(B.card, 18)}px">${money(B.card)}</b></span></span>
+      </span>
+    </button>`;
+}
+function vioToday(f, td) {
+  const [, m, d] = td.split('-'), mon = MONTHS()[+m - 1];
+  const fz = v => vfz(v, 16);
+  const cell = (cls, ic, lbl, v) => `<div class="vt-c"><span class="vt-l ${cls}"><i>${ic}</i>${esc(lbl)}</span><b class="num" style="font-size:${fz(v)}px">${money(v)}</b></div>`;
+  return `<div class="hm-card vtoday">
+      <span class="vcal" aria-hidden="true"><span class="vcal-back"></span><span class="vcal-pg p3"></span><span class="vcal-pg p2"></span><span class="vcal-pg p1"><b>${+d}</b><em>${esc(mon)}</em></span><span class="vcal-ring r1"></span><span class="vcal-ring r2"></span><span class="vcal-ring r3"></span></span>
+      <div class="vt-main">
+        <div class="vt-head"><b>${esc(L('Bu gün'))} • ${+d} ${esc(mon)}</b><span class="hm-link" data-a="openKassa">${esc(L('Kassa'))} ›</span></div>
+        <div class="vt-row">${cell('pay', '⬇', L('Gəlir'), f.income)}${cell('exp', '⬆', L('Xərc'), f.expense)}${cell('debt', '📝', L('Nisyə'), f.nisye)}</div>
+      </div>
+    </div>`;
+}
 const I3 = id => `<svg class="i3d" viewBox="0 0 64 64" aria-hidden="true"><use href="#mf-${id}"/></svg>`;
+// bottom menu icons: blue-gold 3D icons; plain white glyphs in the violet glass look
+const NI = id => isVio() ? `<svg class="ivio" viewBox="0 0 24 24" aria-hidden="true"><use href="#nv-${id}"/></svg>` : I3(id);
 
 // ---------- MÜŞTƏRİLƏR ----------
 function renderCustomers() {
@@ -1056,7 +1119,7 @@ function renderSettings() {
     <div class="sgroup">
       ${srow('openSecurity', null, '🔒', '#E5484D', L('Təhlükəsizlik'), '')}
       ${srow('langPick', null, '🌐', '#0E9384', L('Dil'), `<em>${esc((LANGS.find(l => l[0] === lang) || LANGS[0])[1])}</em>`)}
-      ${srow('theme', null, '🌓', '#6E56CF', L('Tema'), `<em>${esc(L(THEME_NAMES[theme]))}</em>`)}
+      ${srow('theme', null, '🌓', '#6E56CF', L('Tema'), `<em>${esc(themeLabel(theme))}</em>`)}
       ${srow('openTrash', null, '🗑', '#8B8D98', L('Zibil qutusu (30 gün)'), `<em>${db.trash.length || ''}</em>`)}
       ${srow('openPrivacy', null, '🛡', '#30A46C', L('Məxfilik siyasəti'), '')}
       ${srow('checkUpdate', null, '🔄', '#3E63DD', L('Yeniləməni yoxla'), `<em>${esc(APP_VERSION)}</em>`)}
@@ -1413,7 +1476,10 @@ function renderSheet(s) {
     case 'owner': return `<h2>📞 ${esc(L('Kilid ekranında yazı'))}</h2><div class="note">${esc(L('Telefon itəndə tapan görsün deyə kilid ekranında göstərilir. Məsələn: «Tapan zəng etsin: 050 000 00 00». Boş qoysanız, heç nə göstərilmir.'))}</div>
       <input class="field" id="f_owner" maxlength="80" value="${esc(db.cfg.owner || '')}">
       ${saveBtn('saveOwner')}`;
-    case 'theme': return `<h2>🌓 ${esc(L('Tema'))}</h2><div class="thpick">${THEMES.map(k => `<button class="${k === theme ? 'on' : ''}" data-a="setTheme" data-v="${k}"><span class="sw" style="background:${({ light: 'linear-gradient(135deg,#F4EEE8 50%,#2E7A5E 50%)', dark: 'linear-gradient(135deg,#0A0A0A 50%,#2E7A5E 50%)', purple: 'linear-gradient(135deg,#EEE8F5 50%,#554A9E 50%)' })[k]}"></span><b>${esc(L(THEME_NAMES[k]))}</b>${k === theme ? '<em>✓</em>' : ''}</button>`).join('')}</div>`;
+    case 'theme': { const st = THEME_STYLE[theme], md = isDarkTheme(theme) ? 'dark' : 'light';
+      return `<h2>🌓 ${esc(L('Tema'))}</h2>
+      <div class="seg thmode"><button class="${md === 'light' ? 'on' : ''}" data-a="setTheme" data-v="${THEME_BY[st].light}">☀️ ${esc(L('İşıqlı'))}</button><button class="${md === 'dark' ? 'on' : ''}" data-a="setTheme" data-v="${THEME_BY[st].dark}">🌙 ${esc(L('Qaranlıq'))}</button></div>
+      <div class="thpick">${['green', 'violet'].map(k => `<button class="${k === st ? 'on' : ''}" data-a="setTheme" data-v="${THEME_BY[k][md]}"><span class="sw sw-${k}-${md}"></span><b>${esc(L(STYLE_NAMES[k]))}</b>${k === st ? '<em>✓</em>' : ''}</button>`).join('')}</div>`; }
     case 'lang': return `<h2>🌐 ${esc(L('Dil'))}</h2><div class="sgroup">${LANGS.map(([k, n, f]) => `<button class="srow" data-a="setLang" data-v="${k}"><span class="si" style="background:#0E9384;font-size:24px">${f}</span><span class="st"><span>${esc(n)}</span>${k === lang ? '<em>✓</em>' : ''}</span></button>`).join('')}</div>`;
     case 'lockType': return `<h2>🔒 ${esc(L('Giriş kilidi'))}</h2><div class="note">${esc(L('Kilidin növünü seçin:'))}</div>
       <div class="addgrid" style="margin-top:12px">${opt('lockSet', 'pin', 'var(--brand-soft)', 'var(--brand)', '🔢', L('PIN kod'), L('4 və ya 6 rəqəm'))}${opt('lockSet', 'pattern', 'var(--brand-soft)', 'var(--brand)', '⠿', L('Naxış'), L('Barmaqla çəkilən kod'))}</div>`;
@@ -1612,11 +1678,11 @@ function render() {
   else { state.tab = 'home'; h = renderHome(); }
   const dueN = dueCustomers().length + dueLends().length;
   h += `<nav>${isPc() ? `<div class="nbrand"><img src="icon.png" alt=""><b>${esc(APP_NAME)}</b></div>` : ''}
-    <button class="${state.tab === 'home' ? 'on' : ''}" data-a="tab" data-v="home">${I3('home')}${esc(L('Ana'))}</button>
-    <button class="${state.tab === 'people' ? 'on' : ''}" data-a="tab" data-v="people">${I3('users')}${esc(L('Müştərilər'))}</button>
+    <button class="${state.tab === 'home' ? 'on' : ''}" data-a="tab" data-v="home">${NI('home')}${esc(L('Ana'))}</button>
+    <button class="${state.tab === 'people' ? 'on' : ''}" data-a="tab" data-v="people">${NI('users')}${esc(L('Müştərilər'))}</button>
     <button class="navplus" data-a="addMenu"><span>${I.plus}${isPc() ? esc(L('Yeni əməliyyat')) : ''}</span></button>
-    <button class="${state.tab === 'debts' ? 'on' : ''}" data-a="tab" data-v="debts">${I3('debt')}${esc(L('Borclar'))}</button>
-    <button class="${state.tab === 'remind' ? 'on' : ''}" data-a="tab" data-v="remind" style="position:relative">${I3('bell')}${esc(L('Xatırlat'))}${dueN ? `<i class="navbadge">${dueN}</i>` : ''}</button>${isPc() ? `<button class="nset ${setPage() ? 'on' : ''}" data-a="mfMenu" data-v="settings">${I3('gear')}${esc(L('Ayarlar'))}</button><div class="nver">${esc(APP_VERSION)}</div>` : ''}</nav>`;
+    <button class="${state.tab === 'debts' ? 'on' : ''}" data-a="tab" data-v="debts">${NI('debt')}${esc(L('Borclar'))}</button>
+    <button class="${state.tab === 'remind' ? 'on' : ''}" data-a="tab" data-v="remind" style="position:relative">${NI('bell')}${esc(L('Xatırlat'))}${dueN ? `<i class="navbadge">${dueN}</i>` : ''}</button>${isPc() ? `<button class="nset ${setPage() ? 'on' : ''}" data-a="mfMenu" data-v="settings">${NI('gear')}${esc(L('Ayarlar'))}</button><div class="nver">${esc(APP_VERSION)}</div>` : ''}</nav>`;
   const pg = topPage();
   if (pg) h += ({ cust: renderCustomer, party: renderParty, kassa: renderKassa, all: renderAll, settings: renderSettings, sync: renderSync, security: renderSecurity, devs: renderDevs, trash: renderTrash, privacy: renderPrivacy, recs: renderRecs, report: renderReport })[pg.kind](pg) || '';
   const key = state.sheet ? JSON.stringify(Object.assign({}, state.sheet, { draft: null })) : '';
@@ -1626,6 +1692,7 @@ function render() {
   lastKey = key;
   const y = window.scrollY, py = (app.querySelector('.page') || {}).scrollTop || 0;
   const q = val('q');
+  app.dataset.tab = state.tab;
   app.innerHTML = h;
   window.scrollTo(0, y);
   const p2 = app.querySelector('.page'); if (p2 && pg && pg === state.lastPage) p2.scrollTop = py;
@@ -2280,7 +2347,7 @@ const actions = {
   },
   importFile() { state.sheet = null; render(); if (hasNative) Android.importFile(); },
   theme() { openSheet({ kind: 'theme' }); },
-  setTheme(v) { if (!THEMES.includes(v)) return; theme = v; try { localStorage.setItem('mfTheme', theme); } catch (e) {} applyTheme(); state.sheet = null; setCfg('theme', theme); save(); render(); },
+  setTheme(v) { if (!THEMES.includes(v)) return; theme = v; try { localStorage.setItem('mfTheme', theme); } catch (e) {} applyTheme(); setCfg('theme', theme); save(); render(); }, // the sheet stays open: mode and look are picked in it
   langPick() { openSheet({ kind: 'lang' }); },
   setLang(v) { lang = v; try { localStorage.setItem('mfLang', v); } catch (e) {} if (hasNative && Android.setLang) Android.setLang(v); applyTheme(); state.sheet = null; setCfg('lang', v); save(); render(); },
   secure() { Android.setSecure(!Android.secureOn()); setCfg('secure', !!Android.secureOn()); save(); render(); },
