@@ -1,0 +1,272 @@
+/* ===== Violet glass theme (Rev 018): light and dark mode. Applies only when <html> has class "vio". ===== */
+
+/* theme picker swatches (shown in every theme) */
+.thmode { margin-bottom: 12px; }
+.sw-green-light { background: linear-gradient(135deg, #F4EEE8 50%, #2E7A5E 50%); }
+.sw-green-dark { background: linear-gradient(135deg, #0A0A0A 50%, #2E7A5E 50%); }
+.sw-violet-light { background: linear-gradient(135deg, #EEE7FA 50%, #4A24B8 50%); }
+.sw-violet-dark { background: linear-gradient(135deg, #0D0726 50%, #6A3CF0 50%); }
+
+/* ---------- colours ---------- */
+:root.vio[data-theme="violet"] {
+  --bg: #EEE7FA; --card: rgba(255,255,255,.64); --text: #22144E; --muted: #776C9C; --line: rgba(70,40,150,.13); --line2: rgba(70,40,150,.065);
+  --brand: #5B2ED6; --brand-2: #3A1A9C; --brand-soft: #E7DEFC; --on-brand: #FFFFFF;
+  --debt: #E2590C; --debt-soft: #FFEEDF; --pay: #13924A; --pay-soft: #DFF5E8; --exp: #DC2848; --exp-soft: #FDE5EA;
+  --red: #D92340; --red-soft: #FDE7EB; --amber: #C47604; --amber-soft: #FCF0D7;
+  --hero: linear-gradient(140deg, #4C25BC 0%, #2F137C 55%, #1C0B4E 100%);
+  --hero-ink: #FFFFFF; --hero-sub: rgba(236,228,255,.84); --hero-chip: rgba(255,255,255,.12); --hero-line: rgba(220,200,255,.26);
+  --btn: linear-gradient(150deg, #9A6CFF 0%, #6434E6 50%, #3F1BA8 100%); --btn-ink: #FFFFFF;
+  --shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 10px 26px rgba(70,40,150,.15);
+  --shadow-hero: 0 18px 36px rgba(40,15,110,.38);
+  --glass: rgba(255,255,255,.55); --glass-b: rgba(255,255,255,.96); --glass-hi: #FFFFFF; --glass-sheen: rgba(255,255,255,.78);
+  --nav: rgba(30,14,80,.88); --shade: rgba(20,8,60,.46);
+  --band-a: #1C0B4A; --band-b: #2E1476; --band-c: #4B27AE;
+  --mist: radial-gradient(520px 420px at 105% 52%, rgba(255,190,235,.38), transparent 62%), radial-gradient(560px 460px at -15% 78%, rgba(176,150,255,.32), transparent 62%);
+}
+:root.vio[data-theme="violet-dark"] {
+  --bg: #0D0726; --card: rgba(62,36,146,.30); --text: #F2EDFF; --muted: #A89CD4; --line: rgba(190,165,255,.17); --line2: rgba(190,165,255,.085);
+  --brand: #BCA2FF; --brand-2: #8B66FF; --brand-soft: rgba(150,110,255,.18); --on-brand: #FFFFFF;
+  --debt: #FF9A57; --debt-soft: rgba(255,140,70,.15); --pay: #4ADE80; --pay-soft: rgba(74,222,128,.14); --exp: #FF6E88; --exp-soft: rgba(255,90,120,.15);
+  --red: #FF6B7A; --red-soft: rgba(255,90,110,.15); --amber: #F7C14E; --amber-soft: rgba(247,193,78,.14);
+  --hero: linear-gradient(140deg, #5329CC 0%, #34178E 55%, #1E0C58 100%);
+  --hero-ink: #FFFFFF; --hero-sub: rgba(230,220,255,.80); --hero-chip: rgba(255,255,255,.11); --hero-line: rgba(210,190,255,.24);
+  --btn: linear-gradient(150deg, #9A6CFF 0%, #6434E6 50%, #3F1BA8 100%); --btn-ink: #FFFFFF;
+  --shadow: inset 0 1px 0 rgba(220,200,255,.16), 0 12px 30px rgba(0,0,0,.5);
+  --shadow-hero: 0 18px 40px rgba(0,0,0,.6);
+  --glass: rgba(150,120,255,.13); --glass-b: rgba(200,180,255,.26); --glass-hi: rgba(230,215,255,.34); --glass-sheen: rgba(255,255,255,.10);
+  --nav: rgba(28,14,74,.86); --shade: rgba(4,0,16,.66);
+  --band-a: #1A0B48; --band-b: #241063; --band-c: #2C1474;
+  --mist: radial-gradient(560px 460px at 108% 40%, rgba(200,90,255,.20), transparent 62%), radial-gradient(620px 520px at -18% 82%, rgba(90,60,255,.22), transparent 62%), radial-gradient(500px 400px at 50% 120%, rgba(150,80,255,.16), transparent 60%);
+}
+
+/* ---------- page background: deep purple band behind the top, lavender (or night) below ---------- */
+:root.vio body { background: var(--bg); }
+:root.vio[data-theme="violet"] body { background: linear-gradient(180deg, #F2ECFC 0%, #E9E0F8 100%) fixed; background-color: #EEE7FA; }
+:root.vio[data-theme="violet-dark"] body { background: linear-gradient(180deg, #120A33 0%, #0B0620 100%) fixed; background-color: #0D0726; }
+:root.vio #app { --band: 116px; }
+:root.vio #app[data-tab="home"] { --band: 318px; }
+:root.vio #app::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: var(--band); z-index: -1; pointer-events: none;
+  border-radius: 0 0 46% 46% / 0 0 38px 38px;
+  background:
+    radial-gradient(70% 90% at 92% -12%, rgba(176,116,255,.62), transparent 62%),
+    linear-gradient(118deg, transparent 52%, rgba(160,110,255,.20) 60%, transparent 70%),
+    radial-gradient(60% 70% at 0% 100%, rgba(120,70,255,.35), transparent 70%),
+    linear-gradient(180deg, var(--band-a) 0%, var(--band-b) 62%, var(--band-c) 100%);
+  box-shadow: 0 10px 30px rgba(40,15,110,.18); }
+:root.vio[data-theme="violet-dark"] #app::before { box-shadow: none; }
+
+/* ---------- top bar ---------- */
+:root.vio .topbar { padding-top: 18px; }
+:root.vio .topbar .ttl { display: flex; flex-direction: column-reverse; }
+:root.vio .topbar h1 { color: #FFFFFF; font-size: 27px; text-shadow: 0 2px 10px rgba(10,0,40,.35); }
+:root.vio .topbar .sub { color: rgba(226,214,255,.82); margin: 1px 0 0; font-size: 12.5px; }
+:root.vio .tlogo { width: 52px; height: 52px; border-radius: 17px; flex: none; display: grid; place-items: center;
+  background: linear-gradient(160deg, rgba(150,110,255,.55), rgba(70,30,180,.55)); border: 1px solid rgba(220,200,255,.55);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.5), inset 0 -4px 10px rgba(20,0,70,.35), 0 0 16px rgba(160,110,255,.45), 0 8px 18px rgba(10,0,40,.35); }
+:root.vio .tlogo img { width: 40px; height: 40px; object-fit: contain; filter: drop-shadow(0 2px 3px rgba(0,0,0,.35)); }
+:root.vio[data-theme] .topbar .tbtn, :root.vio[data-theme] .page > header button {
+  border-radius: 50%; color: #E6DAFF; background: rgba(255,255,255,.10) !important;
+  background-image: radial-gradient(circle at 35% 25%, rgba(255,255,255,.32), rgba(255,255,255,0) 58%) !important;
+  border: 1px solid rgba(220,200,255,.42);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 -4px 9px rgba(10,0,50,.35), 0 0 12px rgba(150,100,255,.35), 0 6px 14px rgba(10,0,40,.35) !important; }
+:root.vio[data-theme] .topbar .tbtn:active, :root.vio[data-theme] .page > header button:active { transform: scale(.93) !important; }
+
+/* full-screen pages: the same band behind their header */
+:root.vio[data-theme] .page { background-color: var(--bg);
+  background-image: linear-gradient(180deg, var(--band-a) 0, var(--band-b) 58px, var(--band-c) 82px, transparent 124px); background-attachment: local; }
+:root.vio[data-theme="violet"] .page { background-image: linear-gradient(180deg, var(--band-a) 0, var(--band-b) 58px, var(--band-c) 82px, rgba(238,231,250,0) 124px), linear-gradient(180deg, #F2ECFC, #E9E0F8); }
+:root.vio .page > header h1 { color: #FFFFFF; text-shadow: 0 2px 10px rgba(10,0,40,.35); }
+:root.vio .page > header { padding-bottom: 14px; }
+
+/* ---------- glass cards and rows ---------- */
+:root.vio[data-theme] .hm-card, :root.vio[data-theme] .card, :root.vio[data-theme] .list, :root.vio[data-theme] .sgroup, :root.vio[data-theme] .tile,
+:root.vio[data-theme] .outcard, :root.vio[data-theme] .tplbox, :root.vio[data-theme] .acts button, :root.vio[data-theme] .sortbtn, :root.vio[data-theme] .whorow,
+:root.vio[data-theme] .pinowner, :root.vio[data-theme] .addopt {
+  background-color: var(--card); border: 1px solid var(--glass-b);
+  background-image: linear-gradient(180deg, var(--glass-sheen), rgba(255,255,255,0) 48%);
+  -webkit-backdrop-filter: blur(16px) saturate(1.35); backdrop-filter: blur(16px) saturate(1.35); box-shadow: var(--shadow); }
+:root.vio .hm-card, :root.vio .card, :root.vio .list, :root.vio .sgroup { border-radius: 24px; }
+:root.vio[data-theme] .search { border-radius: 26px; background-color: var(--card); border: 1px solid var(--glass-b); box-shadow: var(--shadow); }
+:root.vio[data-theme] .search:focus { border-color: var(--brand); }
+:root.vio .hm-3 > div + div { border-left-color: var(--line); }
+:root.vio .hm-month { border-radius: 22px !important; padding: 9px 12px !important; }
+:root.vio .vmi { width: 40px; height: 40px; border-radius: 13px; flex: none; display: grid; place-items: center; background: var(--pay-soft);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.7), 0 3px 8px rgba(20,120,60,.15); }
+:root.vio .vmi img.emo { width: 24px; height: 24px; vertical-align: 0; }
+:root.vio[data-theme="violet-dark"] .vmi { box-shadow: inset 0 1px 0 rgba(255,255,255,.12); }
+:root.vio .row:active, :root.vio .srow:active { background: var(--line2); }
+:root.vio .avatar { background: linear-gradient(160deg, #EFE8FF, #DCCDFD); color: var(--brand); box-shadow: inset 0 1px 0 #fff, 0 3px 8px rgba(80,40,180,.15); }
+:root.vio[data-theme="violet-dark"] .avatar { background: linear-gradient(160deg, rgba(160,120,255,.30), rgba(90,50,220,.22)); color: #E4D8FF; box-shadow: inset 0 1px 0 rgba(255,255,255,.15); }
+:root.vio .sec b { color: var(--text); }
+:root.vio .duerow { background: var(--card); }
+
+/* big hero cards on the pages: dark glass with a light rim */
+:root.vio .hero { border: 1px solid rgba(210,190,255,.45); box-shadow: var(--shadow-hero), inset 0 1px 0 rgba(255,255,255,.22), 0 0 18px rgba(150,100,255,.30); }
+:root.vio .hero::after { background: radial-gradient(circle, rgba(190,140,255,.35), transparent 70%); }
+
+/* ---------- buttons: glass ---------- */
+:root.vio[data-theme] .btn.primary { background: var(--btn); color: #fff;
+  box-shadow: inset 0 2px 1px rgba(255,255,255,.55), inset 0 -5px 9px rgba(20,0,70,.35), 0 4px 0 #2A0F7A, 0 12px 24px rgba(80,40,200,.38) !important; }
+:root.vio[data-theme] .btn.ghost { background-color: var(--card); border: 1px solid var(--glass-b); color: var(--text);
+  background-image: linear-gradient(180deg, var(--glass-sheen), rgba(255,255,255,0) 52%);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  box-shadow: inset 0 2px 1px rgba(255,255,255,.5), inset 0 -4px 7px rgba(60,30,140,.10), 0 4px 0 rgba(70,40,150,.16), 0 10px 18px rgba(70,40,150,.14) !important; }
+:root.vio[data-theme="violet-dark"] .btn.ghost { box-shadow: inset 0 1px 0 rgba(255,255,255,.14), inset 0 -4px 7px rgba(0,0,0,.25), 0 4px 0 rgba(0,0,0,.4), 0 10px 18px rgba(0,0,0,.35) !important; }
+:root.vio[data-theme] .btn:active { transform: translateY(4px) !important; box-shadow: inset 0 3px 8px rgba(20,0,60,.35), 0 1px 0 rgba(20,0,60,.3) !important; }
+:root.vio .seg { background: rgba(255,255,255,.42); border: 1px solid var(--glass-b); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+:root.vio[data-theme="violet-dark"] .seg { background: rgba(255,255,255,.05); }
+:root.vio .seg button.on { background: var(--btn); color: #fff; }
+:root.vio .chip { background-color: var(--card); border-color: var(--glass-b); }
+:root.vio .chip.on { background: var(--btn); color: #fff; border-color: transparent; box-shadow: 0 4px 12px rgba(90,46,214,.35); }
+:root.vio .mini { background: var(--brand-soft); color: var(--brand); border: 1px solid var(--glass-b); }
+:root.vio .calcbar button { background-color: var(--card); border-color: var(--glass-b); }
+:root.vio .sortmenu { background: #FBF9FF; }
+:root.vio[data-theme="violet-dark"] .sortmenu { background: #1D1048; }
+:root.vio .switch.on { background: linear-gradient(150deg, #8C5CFF, #5B2ED6); }
+
+/* ---------- sheets, dialogs, lock screen ---------- */
+:root.vio[data-theme] .sheet { background: linear-gradient(180deg, #F8F4FF 0%, #EEE7FA 100%); }
+:root.vio[data-theme="violet-dark"] .sheet { background: linear-gradient(180deg, #1B0F47 0%, #100830 100%); border-top: 1px solid rgba(200,170,255,.32); }
+:root.vio .cfm { background: #FBF9FF; border: 1px solid #fff; }
+:root.vio[data-theme="violet-dark"] .cfm { background: #1B0F47; border: 1px solid rgba(200,170,255,.3); }
+:root.vio .pinpage { background: linear-gradient(180deg, var(--band-a) 0%, var(--band-b) 34%, var(--bg) 62%); }
+:root.vio .pinpage h1 { color: #fff; }
+:root.vio .pinpage h2 { color: rgba(226,214,255,.85); }
+:root.vio[data-theme="violet"] .pinpage .pinlink { color: var(--brand); }
+:root.vio .pad button { background-color: var(--card); border: 1px solid var(--glass-b); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+:root.vio .pad button.ic { background: none; border: 0; }
+
+/* the add menu: glass tiles, two dark and two light like the design */
+:root.vio .addgrid .addopt { border-radius: 24px; min-height: 76px; }
+:root.vio[data-theme] .addgrid .addopt:nth-child(1), :root.vio[data-theme] .addgrid .addopt:nth-child(4) { color: #fff; border-color: rgba(200,175,255,.55);
+  background-color: #2E1478; background-image: radial-gradient(120% 120% at 100% 0%, rgba(170,120,255,.45), transparent 60%), linear-gradient(160deg, #4A25B6, #24105E) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 0 14px rgba(150,100,255,.3), 0 4px 0 #1A0A4C, 0 12px 22px rgba(40,15,110,.35) !important; }
+:root.vio .addgrid .addopt:nth-child(1) small, :root.vio .addgrid .addopt:nth-child(4) small { color: rgba(230,220,255,.8); }
+
+/* dark mode details (same as the gold dark theme had) */
+:root.vio[data-theme="violet-dark"] .field { color-scheme: dark; }
+:root.vio[data-theme="violet-dark"] .btn.payb, :root.vio[data-theme="violet-dark"] .seg button.on.pay { color: #052E14; }
+:root.vio[data-theme="violet-dark"] .btn.debtb { color: #2B1206; }
+:root.vio[data-theme="violet-dark"] .btn.expb { color: #3A0612; }
+:root.vio[data-theme="violet-dark"] .agebar.age1b { background: #2A2508; color: #FACC15; }
+:root.vio[data-theme="violet-dark"] .agebar.age2b { background: #2B1708; color: #FB923C; }
+:root.vio[data-theme="violet-dark"] .pp-num, :root.vio[data-theme="violet-dark"] .pp-item[open] .pp-chev { color: #111; }
+:root.vio[data-theme="violet-dark"] .lc-tip { fill: #2C1474; }
+:root.vio[data-theme="violet-dark"] .srow .si { box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 4px 10px rgba(0,0,0,.35); }
+
+/* ---------- bottom menu: dark glass pill, the open section sits on a lighter pill ---------- */
+:root.vio nav { color-scheme: dark; }
+:root.vio:not(.pc) nav { left: 12px; right: 12px; border-radius: 34px; padding: 6px 6px; border: 1px solid rgba(205,180,255,.55);
+  background: linear-gradient(180deg, rgba(74,40,176,.94), rgba(34,15,92,.95)) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 -6px 14px rgba(10,0,40,.35), 0 0 22px rgba(150,100,255,.38), 0 16px 30px rgba(20,5,70,.35) !important; }
+:root.vio nav button { position: relative; isolation: isolate; color: rgba(230,220,255,.74); }
+:root.vio:not(.pc) nav button { padding: 8px 0 9px; font-size: 11.5px; }
+:root.vio nav button.on { color: #FFFFFF; }
+:root.vio:not(.pc) nav button.on::before { content: ''; position: absolute; inset: 0 1px; border-radius: 28px; z-index: -1;
+  background: linear-gradient(180deg, rgba(168,128,255,.85), rgba(100,52,230,.80));
+  border: 1px solid rgba(225,205,255,.6); box-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 0 -4px 8px rgba(30,0,90,.3), 0 6px 14px rgba(15,0,60,.45); }
+:root.vio nav button svg.ivio { width: 26px; height: 26px; filter: drop-shadow(0 2px 3px rgba(10,0,40,.4)); }
+:root.vio[data-theme] nav .navplus span { width: 58px; height: 58px; color: #fff;
+  border: 2px solid rgba(235,220,255,.75) !important;
+  background: radial-gradient(circle at 34% 24%, rgba(255,255,255,.85), rgba(255,255,255,.12) 38%, rgba(255,255,255,0) 58%), linear-gradient(150deg, #A27AFF, #6434E6 55%, #3C18A4) !important;
+  box-shadow: inset 0 -6px 10px rgba(20,0,70,.4), 0 0 18px rgba(170,120,255,.7), 0 10px 22px rgba(20,5,70,.45) !important; }
+:root.vio:not(.pc) nav .navplus span { margin-top: -30px; }
+:root.vio nav .navbadge { box-shadow: 0 0 0 2px rgba(40,18,110,.9); }
+/* computer: the side menu is a tall dark glass panel */
+:root.vio.pc nav { background: linear-gradient(180deg, #2B1472 0%, #1A0B4C 100%) !important; border-right: 1px solid rgba(200,175,255,.28);
+  box-shadow: inset -1px 0 0 rgba(255,255,255,.06), 6px 0 24px rgba(20,5,70,.25) !important; }
+:root.vio.pc nav .nbrand, :root.vio.pc nav .nbrand b { color: #FFFFFF; }
+:root.vio.pc nav .nver { color: rgba(220,205,255,.6); }
+:root.vio.pc nav button:hover { background: rgba(255,255,255,.07); }
+:root.vio.pc nav button.on { background: linear-gradient(180deg, rgba(168,128,255,.55), rgba(100,52,230,.5)); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 4px 12px rgba(10,0,40,.35); }
+:root.vio.pc nav .navplus span { width: 100%; height: 46px; border-radius: 16px; }
+:root.vio.pc nav .navplus:hover { background: none; }
+
+/* ---------- main screen: dark glass card with the wallet ---------- */
+.vcard { position: relative; display: block; width: 100%; max-width: 560px; height: 214px; margin: 30px 0 16px; text-align: left; color: #fff; }
+.vcard .vc-bg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible;
+  filter: drop-shadow(0 0 8px rgba(176,130,255,.55)) drop-shadow(0 16px 20px rgba(25,8,80,.42)); }
+.vcard .vc-chip { position: absolute; left: 13px; top: 13px; display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 13px 0 4px; max-width: 54%;
+  border-radius: 17px; background: rgba(255,255,255,.10); border: 1px solid rgba(220,205,255,.30); box-shadow: inset 0 1px 0 rgba(255,255,255,.22);
+  font-size: 13px; font-weight: 750; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #fff; }
+.vcard .vc-chip i { width: 26px; height: 26px; flex: none; border-radius: 9px; display: grid; place-items: center; font-style: normal;
+  background: linear-gradient(160deg, rgba(255,255,255,.34), rgba(255,255,255,.06)); box-shadow: inset 0 1px 0 rgba(255,255,255,.35); }
+.vcard .vc-chip img.emo { width: 19px; height: 19px; vertical-align: 0; }
+.vcard .vc-big { position: absolute; left: 17px; top: 60px; right: 150px; font-weight: 800; letter-spacing: -1px; line-height: 1.15; white-space: nowrap; color: #fff;
+  text-shadow: 0 2px 10px rgba(20,0,60,.45); }
+.vcard .vc-big.neg-hero { color: #FFD9E0 !important; }
+.vcard .vc-sub { position: absolute; left: 11px; right: 11px; bottom: 11px; height: 70px; border-radius: 20px; display: grid; grid-template-columns: 1fr 1px 1fr; align-items: center;
+  background: linear-gradient(180deg, rgba(255,255,255,.11), rgba(255,255,255,.03)); border: 1px solid rgba(215,195,255,.30);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.2), inset 0 -8px 16px rgba(10,0,40,.28); }
+.vcard .vc-sub .sep { height: 40px; background: rgba(220,205,255,.24); }
+.vcard .vc-st { display: flex; align-items: center; gap: 10px; padding: 0 8px 0 11px; min-width: 0; }
+.vcard .vc-st > span { min-width: 0; }
+.vcard .vc-st i { width: 40px; height: 40px; border-radius: 50%; flex: none; display: grid; place-items: center; font-style: normal;
+  box-shadow: inset 0 2px 2px rgba(255,255,255,.5), inset 0 -3px 6px rgba(0,0,0,.25), 0 4px 10px rgba(0,0,0,.35); }
+.vcard .vc-st i.g { background: radial-gradient(circle at 35% 28%, #7DF2AA, #18A84E 58%, #0B6A2F); }
+.vcard .vc-st i.b { background: radial-gradient(circle at 35% 28%, #8DB6FF, #3462F2 58%, #1A2FA0); }
+.vcard .vc-st img.emo { width: 24px; height: 24px; vertical-align: 0; filter: drop-shadow(0 2px 2px rgba(0,0,0,.3)); }
+.vcard .vc-st small { display: block; font-size: 12.5px; font-weight: 600; color: rgba(232,222,255,.82); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vcard .vc-st b { display: block; font-size: 18px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vcard:active { transform: scale(.985); }
+/* artwork: halo, gold orbit (behind and in front of the wallet), the wallet and two gold coins */
+.vcard .vc-art { position: absolute; right: 4px; top: -30px; width: 172px; height: 150px; pointer-events: none; }
+.vcard .vc-halo { position: absolute; left: 10px; top: 18px; width: 160px; height: 120px; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255,186,110,.55), rgba(220,120,255,.28) 55%, rgba(160,90,255,0)); filter: blur(6px); }
+.vcard .vc-orbit { position: absolute; left: -2px; top: 46px; width: 176px; height: 106px; overflow: visible; }
+.vcard .vc-orbit ellipse, .vcard .vc-orbit path { fill: none; stroke: #FFC66E; stroke-width: 2.4; stroke-linecap: round; filter: drop-shadow(0 0 3px rgba(255,170,60,.95)); }
+.vcard .vc-orbit.back { opacity: .5; }
+.vcard .vc-wallet { position: absolute; right: 24px; bottom: 2px; width: 116px; height: auto; filter: drop-shadow(0 10px 12px rgba(10,0,40,.55)); }
+.vcoin { position: absolute; perspective: 600px; pointer-events: none; }
+.vcoin .spin { display: block; position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transform: rotateY(-20deg) rotateX(8deg); }
+.vcoin .l { display: block; position: absolute; inset: 0; border-radius: 50%; background: linear-gradient(90deg, #7A4B03, #F2C24E 45%, #6E4303); }
+.vcoin .f { position: absolute; inset: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; overflow: hidden; backface-visibility: hidden;
+  background: radial-gradient(circle at 32% 26%, #FFF8D2 0, #FFDD6E 20%, #F4B828 48%, #C98510 76%, #8E5B08 100%);
+  box-shadow: inset 0 0 0 3px rgba(255,240,180,.35), inset 0 -6px 10px rgba(110,60,0,.45), inset 0 5px 8px rgba(255,255,255,.55); }
+.vcoin .f::before { content: ''; position: absolute; inset: 14%; border-radius: 50%; border: 2px solid rgba(255,236,170,.65); box-shadow: 0 1px 0 rgba(120,70,0,.4); }
+.vcoin .f span { font: 800 28px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #9A6205; margin-top: -1px;
+  text-shadow: 0 1px 0 #FFEBA8, 0 -1px 0 rgba(90,50,0,.45); }
+.vcoin .f::after { content: ''; position: absolute; top: -60%; left: -80%; width: 55%; height: 220%; transform: rotate(25deg);
+  background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.8), rgba(255,255,255,0)); }
+.vcoin .f.b { transform: rotateY(180deg) translateZ(4.5px); }
+.vcoin.front { left: 8px; bottom: 6px; width: 50px; height: 50px; filter: drop-shadow(0 6px 6px rgba(10,0,40,.5)); animation: vcBob 4.5s ease-in-out infinite; }
+.vcoin.front .spin { animation: vcSpin 9s cubic-bezier(.45,0,.2,1) infinite; }
+.vcoin.front .f::after { animation: vcShine 9s ease-in-out infinite; }
+.vcoin.top { right: 42px; top: -6px; width: 42px; height: 42px; filter: drop-shadow(0 4px 5px rgba(10,0,40,.45)); animation: vcBob 5s ease-in-out -2s infinite; }
+.vcoin.top .spin { transform: rotateY(24deg) rotateX(10deg) rotateZ(-8deg); }
+.vcoin.top .f span { font-size: 23px; }
+@keyframes vcSpin { 0%, 78% { transform: rotateY(-20deg) rotateX(8deg); } 100% { transform: rotateY(340deg) rotateX(8deg); } }
+@keyframes vcBob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
+@keyframes vcShine { 0%, 30% { left: -80%; } 46%, 100% { left: 140%; } }
+@media (prefers-reduced-motion: reduce) { .vcoin, .vcoin .spin, .vcoin .f::after { animation: none !important; } }
+
+/* ---------- main screen: today card with a 3D calendar ---------- */
+.vtoday { display: flex; align-items: center; gap: 10px; padding: 12px 12px 12px 8px !important; }
+.vcal { position: relative; width: 88px; height: 92px; flex: none; }
+.vcal-back { position: absolute; left: 2px; right: 4px; top: 14px; bottom: 4px; border-radius: 14px; transform: rotate(-9deg);
+  background: linear-gradient(160deg, #8A5CFF, #5126CC 58%, #35168F); box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 8px 14px rgba(60,20,160,.35); }
+.vcal-pg { position: absolute; left: 8px; right: 6px; top: 16px; bottom: 8px; border-radius: 12px; overflow: hidden;
+  background: linear-gradient(180deg, #FFFFFF, #ECE6F8); box-shadow: 0 2px 4px rgba(40,20,100,.18); }
+.vcal-pg.p3 { transform: rotate(-7deg) translate(3px, 4px); background: #DCD4EE; }
+.vcal-pg.p2 { transform: rotate(-4deg) translate(1px, 2px); background: #EAE4F6; }
+.vcal-pg.p1 { transform: rotate(-2deg); display: flex; flex-direction: column; align-items: center; justify-content: center; padding-top: 12px; }
+.vcal-pg.p1::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 15px; background: linear-gradient(180deg, #7C4DFF, #5126CC); }
+.vcal-pg.p1 b { font: 900 34px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #3A1BA6; letter-spacing: -1px;
+  text-shadow: 0 1px 0 #fff, 0 2px 4px rgba(58,27,166,.25); }
+.vcal-pg.p1 em { font-style: normal; font-weight: 800; font-size: 12px; color: #2A1A5E; transform: rotate(-4deg); margin-top: 2px; max-width: 92%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vcal-ring { position: absolute; top: 6px; width: 8px; height: 19px; border-radius: 5px; z-index: 2;
+  background: linear-gradient(90deg, #8A5A05, #FFE08A 45%, #B57A0A); box-shadow: 0 2px 3px rgba(40,20,0,.35); }
+.vcal-ring.r1 { left: 22px; transform: rotate(-3deg); } .vcal-ring.r2 { left: 41px; transform: rotate(-2deg); } .vcal-ring.r3 { left: 60px; transform: rotate(-1deg); }
+.vt-main { flex: 1; min-width: 0; border-left: 1px solid var(--line); padding-left: 10px; }
+.vt-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 0 0 8px 2px; }
+.vt-head b { font-size: 15.5px; font-weight: 800; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.vt-head .hm-link { font-size: 13px; flex: none; }
+.vt-row { display: grid; grid-template-columns: repeat(3, 1fr); }
+.vt-c { text-align: center; padding: 0 2px; min-width: 0; }
+.vt-c + .vt-c { border-left: 1px solid var(--line); }
+.vt-l { display: inline-flex; align-items: center; gap: 3px; padding: 4px 7px 4px 5px; border-radius: 12px; font-size: 12px; font-weight: 750; max-width: 100%; white-space: nowrap; overflow: hidden; }
+.vt-l i { font-style: normal; }
+.vt-l img.emo { width: 16px; height: 16px; vertical-align: 0; }
+.vt-l.pay { background: var(--pay-soft); } .vt-l.exp { background: var(--exp-soft); } .vt-l.debt { background: var(--debt-soft); }
+.vt-c b { display: block; margin-top: 6px; font-weight: 800; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+:root.vio[data-theme="violet-dark"] .vcal-back { box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 8px 16px rgba(0,0,0,.5); }

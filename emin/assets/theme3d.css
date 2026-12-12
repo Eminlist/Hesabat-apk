@@ -1,4 +1,4 @@
-/* ===== Rev 016 look: three themes (light / dark / purple), glass buttons and cards, 3D kassa card with a turning manat coin ===== */
+/* ===== Rev 016 look: green theme (light / dark), glass buttons and cards, 3D kassa card with a turning manat coin. Violet theme: violet.css ===== */
 :root {
   --bg: #F1EAE2; --card: rgba(255,255,255,.66); --text: #13372C; --muted: #7D7368; --line: rgba(70,50,30,.11); --line2: rgba(70,50,30,.06);
   --brand: #1F6B50; --brand-2: #174D3B; --brand-soft: #DCEBE3; --on-brand: #FFFFFF;
@@ -22,17 +22,6 @@
   --glass: rgba(255,255,255,.07); --glass-b: rgba(255,255,255,.14); --glass-hi: rgba(255,255,255,.22); --glass-sheen: rgba(255,255,255,.13);
   --nav: rgba(22,21,19,.72); --shade: rgba(0,0,0,.66);
   --mist: radial-gradient(800px 500px at 85% -10%, rgba(217,180,90,.10), transparent 60%), radial-gradient(700px 500px at -10% 45%, rgba(46,122,94,.10), transparent 60%);
-}
-:root[data-theme="purple"] {
-  --bg: #EEE8F5; --card: rgba(255,255,255,.66); --text: #2C2357; --muted: #7F7795; --line: rgba(60,40,110,.11); --line2: rgba(60,40,110,.06);
-  --brand: #4A3C96; --brand-2: #2F2770; --brand-soft: #E6E1F6; --on-brand: #FFFFFF;
-  --kc1: #554A9E; --kc2: #2A2463; --kc-sh: rgba(42,36,99,.42);
-  --hero: linear-gradient(140deg, #554A9E 0%, #3D3484 50%, #2A2463 100%);
-  --btn: linear-gradient(150deg, #7064C6, #4A3C96 55%, #2F2770);
-  --shadow: 0 1px 0 rgba(255,255,255,.9) inset, 0 8px 22px rgba(80,60,130,.14);
-  --shadow-hero: 0 16px 30px rgba(42,36,99,.32);
-  --nav: rgba(255,255,255,.62); --shade: rgba(30,20,60,.42);
-  --mist: radial-gradient(700px 480px at 90% -10%, rgba(255,255,255,.8), transparent 60%), radial-gradient(600px 500px at -10% 40%, rgba(190,170,230,.35), transparent 60%);
 }
 body { background: linear-gradient(180deg, var(--bg), color-mix(in srgb, var(--bg) 88%, #000 12%)) fixed; background-color: var(--bg); }
 :root[data-theme="dark"] body { background: linear-gradient(180deg, #141414, #050505) fixed; }
