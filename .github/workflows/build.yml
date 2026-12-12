@@ -58,7 +58,7 @@ jobs:
             fi
             rm -rf "$W" && mkdir -p "$W/gen" "$W/classes" "$W/dex" && cp -r "$SRC/res" "$W/res"
             cp "$SRC/AndroidManifest.xml" "$W/AndroidManifest.xml"
-            aapt package -f -M "$W/AndroidManifest.xml" -S "$W/res" -A "$SRC/assets" -I $AJAR --custom-package az.usta.hesab -J "$W/gen" -F "$W/u.apk"
+            aapt package -f -M "$W/AndroidManifest.xml" -S "$W/res" -A "$SRC/assets" -I $AJAR --custom-package com.emin.myfinance -J "$W/gen" -F "$W/u.apk"
             javac -Xlint:-options -source 8 -target 8 -bootclasspath $AJAR -d "$W/classes" $(find "$SRC/src" "$W/gen" -name "*.java")
             d8 --min-api 24 --lib $AJAR --output "$W/dex" $(find "$W/classes" -name "*.class")
             (cd "$W/dex" && zip -q ../u.apk classes.dex)
@@ -72,7 +72,7 @@ jobs:
             echo "$C|$V|$OUT" >> out/list.txt
           }
 
-          # My Finance™ (az.usta.hesab) — emin/ qovluğundakı kod
+          # My Finance™ (com.emin.myfinance) — emin/ qovluğundakı kod
           app emin Hesabat
           rm -f /tmp/release.p12
           touch out/list.txt

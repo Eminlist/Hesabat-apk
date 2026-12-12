@@ -1,4 +1,4 @@
-package az.usta.hesab;
+package com.emin.myfinance;
 
 import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;

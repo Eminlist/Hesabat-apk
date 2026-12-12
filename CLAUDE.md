@@ -23,7 +23,7 @@
 - Never send messages, make purchases or delete data for him without a clear yes in chat.
 
 ## This project: My Finance™ (Android APK + Windows PC app)
-- The app is in `emin/`: `emin/assets/` (index.html, app.js UI, calc.js money logic, i18n.js az/ru/tr/en, theme3d.css, emo/ 3D icons), `emin/src/az/usta/hesab/` (Android Java). `pc/` is the Windows (Electron) app and reuses `emin/assets`.
+- The app is in `emin/`: `emin/assets/` (index.html, app.js UI, calc.js money logic, i18n.js az/ru/tr/en, theme3d.css, emo/ 3D icons), `emin/src/com/emin/myfinance/` (Android Java). `pc/` is the Windows (Electron) app and reuses `emin/assets`.
 - Never delete or move `emin/`: CI builds the APK and the PC app from it.
 - Tests: `node emin/tests/calc.test.js` (CI refuses to build if one fails). Calculations must never change unless he asks.
 - UI check: open `emin/assets/index.html` in a browser (it runs without Android) and look at it in every theme.

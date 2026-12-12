@@ -1,4 +1,4 @@
-package az.usta.hesab;
+package com.emin.myfinance;
 
 import android.app.AlarmManager;
 import android.app.Notification;
@@ -24,7 +24,7 @@ import java.util.Locale;
  */
 public class SummaryReceiver extends BroadcastReceiver {
 
-    static final String ACTION = "az.usta.hesab.SUMMARY";
+    static final String ACTION = "com.emin.myfinance.SUMMARY";
     private static final String CHANNEL = "summary";
 
     static SharedPreferences prefs(Context c) {

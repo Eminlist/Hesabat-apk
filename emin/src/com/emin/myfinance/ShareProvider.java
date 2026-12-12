@@ -1,4 +1,4 @@
-package az.usta.hesab;
+package com.emin.myfinance;
 
 import android.content.ContentProvider;
 import android.content.ContentValues;
@@ -14,7 +14,7 @@ import java.io.FileNotFoundException;
 /** Serves backup files from cache/share so other apps (Google Drive, Gmail...) can read them. */
 public class ShareProvider extends ContentProvider {
 
-    public static final String AUTHORITY = "az.usta.hesab.share";
+    public static final String AUTHORITY = "com.emin.myfinance.share";
 
     private File fileFor(Uri uri) throws FileNotFoundException {
         String name = new File(uri.getLastPathSegment()).getName();

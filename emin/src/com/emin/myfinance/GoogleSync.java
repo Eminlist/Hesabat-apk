@@ -1,4 +1,4 @@
-package az.usta.hesab;
+package com.emin.myfinance;
 
 import android.accounts.Account;
 import android.accounts.AccountManager;
