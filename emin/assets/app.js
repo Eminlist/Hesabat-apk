@@ -751,7 +751,7 @@ function vioCard(B) {
 function vioQuick() {
   return `<div class="vquick">
       <button class="vq vq-dark" data-a="add" data-v="out"><span class="vq-ic"><img src="vio/wallet.webp" alt="" draggable="false"></span><b>${esc(L('Xərc əlavə et'))}</b><i class="vq-go">›</i></button>
-      <button class="vq vq-light" data-a="newCust"><span class="vq-ic">👤</span><b>${esc(L('Müştəri əlavə et'))}</b><i class="vq-go">›</i></button>
+      <button class="vq vq-light" data-a="newCust"><span class="vq-ic"><svg class="vq-users" viewBox="0 0 64 64" aria-hidden="true"><use href="#mf-users"/></svg></span><b>${esc(L('Müştəri əlavə et'))}</b><i class="vq-go">›</i></button>
     </div>
     <div class="vsearch"><button class="vs-in" data-a="openAll">${I.search}<span>${esc(L('Axtar...'))}</span></button><button class="vs-f" data-a="openAll" aria-label="${esc(L('Axtar...'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5z"/></svg></button></div>`;
 }

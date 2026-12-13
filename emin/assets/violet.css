@@ -259,13 +259,13 @@
 
 /* ---------- main screen: «Xərc əlavə et» / «Müştəri əlavə et» cards and the search row ---------- */
 .vquick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 12px; }
-.vq { position: relative; display: flex; align-items: center; gap: 8px; min-height: 92px; padding: 10px 30px 10px 8px; border-radius: 24px; text-align: left; overflow: hidden;
+.vq { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 118px; padding: 12px 10px 12px; border-radius: 24px; text-align: center; overflow: hidden;
   -webkit-backdrop-filter: blur(16px) saturate(1.35); backdrop-filter: blur(16px) saturate(1.35); transition: transform .08s ease; }
 .vq:active { transform: scale(.97); }
-.vq b { font-size: 15px; font-weight: 800; line-height: 1.25; min-width: 0; }
-.vq-ic { width: 66px; height: 66px; flex: none; display: grid; place-items: center; }
-.vq-ic img { width: 64px; height: auto; filter: drop-shadow(0 6px 8px rgba(20,0,60,.35)); }
-.vq-ic img.emo { width: 54px; height: 54px; vertical-align: 0; }
+.vq b { font-size: 15px; font-weight: 800; line-height: 1.25; max-width: 100%; }
+.vq-ic { width: 64px; height: 64px; flex: none; display: grid; place-items: center; }
+.vq-ic img { width: 58px; height: auto; filter: drop-shadow(0 6px 8px rgba(20,0,60,.35)); }
+.vq-ic .vq-users { width: 60px; height: 60px; filter: drop-shadow(0 6px 8px rgba(20,0,60,.3)); }
 .vq-go { position: absolute; right: 8px; top: 10px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 18px; font-weight: 800; line-height: 1; padding-bottom: 2px; }
 .vq-dark { color: #fff; border: 1px solid rgba(200,175,255,.55);
   background: radial-gradient(120% 120% at 100% 0%, rgba(170,120,255,.45), transparent 60%), linear-gradient(160deg, #4A25B6, #24105E);
