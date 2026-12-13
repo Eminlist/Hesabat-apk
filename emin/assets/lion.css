@@ -242,3 +242,114 @@
 .lrow .chev { font-size: 22px; font-weight: 700; color: var(--text); }
 :root.lion.vio[data-theme] .sec b { text-shadow: 0 0 8px var(--bg); }
 @media (max-width: 359px) { .lq b { font-size: 13.5px; } .lq img { width: 36px; } }
+
+
+/* ===== NEXT GEN GOLD LION — refined premium depth pass =====
+   Shared finish for Android and desktop; both light and dark palettes remain supported. */
+:root.lion.vio[data-theme] {
+  --lion-gold-hi: #FFF0B8;
+  --lion-gold-mid: #D9A230;
+  --lion-gold-deep: #80500A;
+}
+:root.lion.vio[data-theme="lion"] {
+  --shadow: inset 0 1px 0 rgba(255,255,255,.96), inset 0 -1px 0 rgba(160,105,15,.12),
+    0 1px 2px rgba(80,54,10,.08), 0 8px 18px rgba(91,63,14,.14), 0 18px 34px rgba(91,63,14,.08);
+  --shadow-hero: 0 18px 36px rgba(63,43,9,.24), 0 4px 10px rgba(63,43,9,.12);
+}
+:root.lion.vio[data-theme="lion-dark"] {
+  --shadow: inset 0 1px 0 rgba(255,235,190,.16), inset 0 -1px 0 rgba(0,0,0,.4),
+    0 2px 5px rgba(0,0,0,.38), 0 12px 24px rgba(0,0,0,.42), 0 20px 38px rgba(0,0,0,.24);
+  --shadow-hero: 0 22px 44px rgba(0,0,0,.62), 0 4px 12px rgba(0,0,0,.38);
+}
+:root.lion.vio[data-theme] .lhead {
+  isolation: isolate;
+  overflow: visible;
+}
+:root.lion.vio[data-theme] .lhalo {
+  border-width: 1px;
+  background: radial-gradient(circle, rgba(255,224,145,.16) 0%, rgba(255,190,70,.07) 48%, transparent 70%);
+  box-shadow: 0 0 8px 1px rgba(255,225,150,.75), 0 0 24px 7px rgba(232,164,48,.34),
+    0 0 54px 12px rgba(232,164,48,.16), inset 0 0 18px rgba(255,226,160,.34);
+}
+:root.lion.vio[data-theme="lion-dark"] .lhalo {
+  box-shadow: 0 0 10px 2px rgba(255,204,112,.8), 0 0 30px 8px rgba(232,145,35,.42),
+    0 0 64px 16px rgba(232,145,35,.18), inset 0 0 20px rgba(255,210,120,.4);
+}
+:root.lion.vio[data-theme] .llion {
+  transform-origin: 72% 48%;
+  filter: drop-shadow(0 5px 4px rgba(45,28,4,.34))
+    drop-shadow(0 13px 17px rgba(111,72,8,.28))
+    drop-shadow(0 0 18px rgba(255,183,55,.32));
+}
+:root.lion.vio[data-theme="lion-dark"] .llion {
+  filter: drop-shadow(0 6px 5px rgba(0,0,0,.62))
+    drop-shadow(0 14px 20px rgba(0,0,0,.48))
+    drop-shadow(0 0 22px rgba(255,166,48,.38));
+}
+:root.lion.vio[data-theme] .hm-card,
+:root.lion.vio[data-theme] .card,
+:root.lion.vio[data-theme] .list,
+:root.lion.vio[data-theme] .sgroup,
+:root.lion.vio[data-theme] .tile,
+:root.lion.vio[data-theme] .outcard,
+:root.lion.vio[data-theme] .tplbox,
+:root.lion.vio[data-theme] .search,
+:root.lion.vio[data-theme] .duerow,
+:root.lion.vio[data-theme] .lq,
+:root.lion.vio[data-theme] .lrow {
+  -webkit-backdrop-filter: blur(16px) saturate(1.18);
+  backdrop-filter: blur(16px) saturate(1.18);
+  position: relative;
+  overflow: hidden;
+}
+:root.lion.vio[data-theme] .hm-card::before,
+:root.lion.vio[data-theme] .card::before,
+:root.lion.vio[data-theme] .lq::before,
+:root.lion.vio[data-theme] .lrow::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 42%;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgba(255,255,255,.34), transparent);
+  opacity: .72;
+}
+:root.lion.vio[data-theme="lion-dark"] .hm-card::before,
+:root.lion.vio[data-theme="lion-dark"] .card::before,
+:root.lion.vio[data-theme="lion-dark"] .lq::before,
+:root.lion.vio[data-theme="lion-dark"] .lrow::before {
+  background: linear-gradient(180deg, rgba(255,226,165,.12), transparent);
+  opacity: .9;
+}
+:root.lion.vio[data-theme] .hero {
+  background-image: radial-gradient(120% 130% at 100% 0%, rgba(255,211,116,.20), transparent 55%),
+    linear-gradient(145deg, rgba(255,255,255,.08), transparent 44%), var(--hero);
+}
+:root.lion.vio[data-theme] .btn.primary {
+  border: 1px solid rgba(255,239,184,.8);
+  text-shadow: 0 1px 0 rgba(255,255,255,.28);
+}
+:root.lion.vio[data-theme] .lcard .lc-bg {
+  filter: drop-shadow(0 2px 2px rgba(255,255,255,.42))
+    drop-shadow(0 12px 18px rgba(95,62,8,.28));
+}
+:root.lion.vio[data-theme="lion-dark"] .lcard .lc-bg {
+  filter: drop-shadow(0 2px 2px rgba(255,220,140,.12))
+    drop-shadow(0 14px 22px rgba(0,0,0,.62));
+}
+:root.lion.vio[data-theme] nav {
+  -webkit-backdrop-filter: blur(20px) saturate(1.2);
+  backdrop-filter: blur(20px) saturate(1.2);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root.lion.vio[data-theme] .lhalo { animation: lion-halo-breathe 7s ease-in-out infinite; }
+  @keyframes lion-halo-breathe {
+    0%, 100% { opacity: .82; transform: scale(.985); }
+    50% { opacity: 1; transform: scale(1.015); }
+  }
+}
+@media (max-width: 390px) {
+  :root.lion.vio[data-theme] .llion { width: 218px; right: -18px; }
+  :root.lion.vio[data-theme] .lhalo { width: 224px; height: 224px; right: -4px; }
+}
