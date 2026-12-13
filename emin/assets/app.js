@@ -1,6 +1,6 @@
 'use strict';
 // My Finance™ — Kassa, Nisyə Dəftəri və Borclar
-const APP_VERSION = '3.1.3 Rev 021';
+const APP_VERSION = '3.1.3 Rev 022';
 const APP_NAME = 'My Finance™';
 const hasNative = typeof window.Android !== 'undefined';
 const C = window.MF;
@@ -688,7 +688,7 @@ function renderHome() {
     ${debts.map(({ g, side }) => `<button class="odban ${g.overdue ? '' : 'soon'}" data-a="openParty" data-v="${side}|${esc(g.key)}"><span>${side === 'lend' ? '🤝' : '📥'} ${esc(g.name)} — ${money(g.left)} · ${esc(side === 'lend' ? L('verdiyim borc') : L('aldığım borc'))} · ${esc(partyDue(g))}</span></button>`).join('')}
     ${recs.map(x => `<div class="odban soon"><span style="flex:1">📌 ${esc(x.r.name)}${x.month !== td.slice(0, 7) ? ' (' + esc(x.month) + ')' : ''} — ${money(x.r.amount)} · ${esc(x.days < 0 ? L('{0} gün keçib', Math.abs(x.days)) : x.days === 0 ? L('bu gün') : L('{0} gün qalıb', x.days))}</span><button class="mini" data-a="recPay" data-v="${x.r.id}|${x.month}">${esc(L('Ödədim'))}</button></div>`).join('')}
     ${vio ? vioCard(B) : kassaCard(B)}
-    ${vio ? vioToday(f, td) : `<div class="hm-card"><div class="hm-title"><span>${esc(L('Bu gün'))}</span><span class="hm-link" data-a="openKassa">${esc(L('Kassa'))} ›</span></div>
+    ${vio ? vioToday(f, td) + vioQuick() : `<div class="hm-card"><div class="hm-title"><span>${esc(L('Bu gün'))}</span><span class="hm-link" data-a="openKassa">${esc(L('Kassa'))} ›</span></div>
       <div class="hm-3"><div><small>${esc(L('Gəlir'))}</small><b class="num pay">${money(f.income)}</b></div><div><small>${esc(L('Xərc'))}</small><b class="num exp">${money(f.expense)}</b></div><div><small>${esc(L('Nisyə'))}</small><b class="num debt">${money(f.nisye)}</b></div></div></div>`}
     ${(() => { const M = C.flow(db, td.slice(0, 7) + '-01', td); return `<button class="hm-card hm-month" data-a="openReport" style="display:flex;width:100%;align-items:center;gap:8px;padding:10px 14px;font-size:13px;color:var(--text)">${vio ? '<span class="vmi">📈</span>' : ''}<b style="flex:none">${esc(L('Bu ay'))}:</b><span class="grow" style="text-align:left;min-width:0">${esc(L('Gəlir'))} <b class="num pay">${money(M.income)}</b> · ${esc(L('Xərc'))} <b class="num exp">${money(M.expense)}</b> · ${esc(L('Nəticə'))} <b class="num ${M.net < 0 ? 'neg' : 'pay'}">${money(M.net)}</b></span><span class="chev">›</span></button>`; })()}
     <div class="sec"><b>${esc(L('Bu günün əməliyyatları'))}</b>${ops.length ? `<button data-a="openKassa">${esc(L('Hamısı'))}</button>` : ''}</div>
@@ -718,17 +718,14 @@ function kassaCard(B) {
       </span>
     </button>`;
 }
-// violet glass look: dark glass card with a wavy top edge, the wallet artwork, a gold orbit and a gold manat coin that turns over every 9 s
+// violet glass look: dark glass card with a wavy top edge; the manat coin turns over every 9 s on the same 3D metal stand as the green theme
 const VC_PATH = 'M24 0 H166 C194 0 204 12 218 30 C234 52 252 76 290 76 H330 Q354 76 354 100 V190 Q354 214 330 214 H24 Q0 214 0 190 V24 Q0 0 24 0Z';
-function vCoin(cls) {
-  let layers = '';
-  for (let z = -4; z <= 4; z++) layers += `<i class="l" style="transform:translateZ(${z}px)"></i>`;
-  return `<span class="vcoin ${cls}" aria-hidden="true"><span class="spin">${layers}<span class="f" style="transform:translateZ(4.5px)"><span>₼</span></span><span class="f b"><span>₼</span></span></span></span>`;
-}
 // amounts never get cut: longer sums get a smaller font
 const vfz = (v, max) => { const n = money(v).length; return n <= 8 ? max : n <= 10 ? max - 3 : n <= 12 ? max - 5 : max - 6; };
 function vioCard(B) {
-  const t = money(B.total), fs = Math.max(20, Math.min(38, Math.floor(6000 / (21.7 * String(t).length + 7)))); // long sums shrink so they never run under the wallet
+  const t = money(B.total), fs = Math.max(20, Math.min(38, Math.floor(6000 / (21.7 * String(t).length + 7)))); // long sums shrink so they never run under the coin
+  let layers = '';
+  for (let z = -6; z <= 6; z++) layers += `<div class="l" style="transform:translateZ(${z}px)"></div>`;
   return `<button class="vcard" data-a="openKassa">
       <svg class="vc-bg" viewBox="0 0 354 214" preserveAspectRatio="none" aria-hidden="true">
         <defs>
@@ -739,13 +736,8 @@ function vioCard(B) {
         </defs>
         <path d="${VC_PATH}" fill="url(#vc-fill)"/><path d="${VC_PATH}" fill="url(#vc-glow)"/><path d="${VC_PATH}" fill="url(#vc-sheen)"/>
         <path d="${VC_PATH}" fill="none" stroke="url(#vc-rim)" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg>
-      <span class="vc-art" aria-hidden="true">
-        <span class="vc-halo"></span>
-        <svg class="vc-orbit back" viewBox="0 0 200 120"><ellipse cx="100" cy="64" rx="94" ry="30" transform="rotate(-10 100 64)"/></svg>
-        <img class="vc-wallet" src="vio/wallet.webp" alt="" draggable="false">
-        <svg class="vc-orbit front" viewBox="0 0 200 120"><path d="M8 82 A94 30 -10 0 0 192 46"/></svg>
-        ${vCoin('top')}${vCoin('front')}
-      </span>
+      <svg class="kc-stand" viewBox="0 0 140 140" aria-hidden="true"><use href="#mf-stand"/></svg>
+      <span class="kcoin" aria-hidden="true"><span class="spin">${layers}<span class="f" style="transform:translateZ(6.5px)"><span>₼</span></span><span class="f b"><span>₼</span></span></span></span>
       <span class="vc-chip"><i>💵</i>${esc(L('Kassada cəmi pul'))}</span>
       <b class="vc-big num ${B.total < 0 ? 'neg-hero' : ''}" style="font-size:${fs}px">${t}</b>
       <span class="vc-sub">
@@ -754,6 +746,14 @@ function vioCard(B) {
         <span class="vc-st"><i class="b">💳</i><span><small>${esc(L('Kartda'))}</small><b class="num" style="font-size:${vfz(B.card, 18)}px">${money(B.card)}</b></span></span>
       </span>
     </button>`;
+}
+// main screen (violet): «Xərc əlavə et» and «Müştəri əlavə et» cards and the search row; they open the same sheets and page as the «+» menu and the search button
+function vioQuick() {
+  return `<div class="vquick">
+      <button class="vq vq-dark" data-a="add" data-v="out"><span class="vq-ic"><img src="vio/wallet.webp" alt="" draggable="false"></span><b>${esc(L('Xərc əlavə et'))}</b><i class="vq-go">›</i></button>
+      <button class="vq vq-light" data-a="newCust"><span class="vq-ic"><svg class="vq-users" viewBox="0 0 64 64" aria-hidden="true"><use href="#mf-users"/></svg></span><b>${esc(L('Müştəri əlavə et'))}</b><i class="vq-go">›</i></button>
+    </div>
+    <div class="vsearch"><button class="vs-in" data-a="openAll">${I.search}<span>${esc(L('Axtar...'))}</span></button><button class="vs-f" data-a="openAll" aria-label="${esc(L('Axtar...'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5z"/></svg></button></div>`;
 }
 function vioToday(f, td) {
   const [, m, d] = td.split('-'), mon = MONTHS()[+m - 1];
