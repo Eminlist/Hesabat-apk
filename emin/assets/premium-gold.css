@@ -1,0 +1,34 @@
+/* Premium Gold theme — additive overrides; existing themes remain unchanged. */
+:root[data-theme="gold"] {
+  color-scheme: dark;
+  --bg:#090806; --card:#15120D; --text:#F5EBD5; --muted:#A99A7E; --line:#332918; --line2:#241D12;
+  --brand:#E3BD68; --brand-2:#B88A35; --brand-soft:#302514; --on-brand:#171106;
+  --debt:#FF986D; --debt-soft:#321B12; --pay:#71D69A; --pay-soft:#13291B;
+  --exp:#D3B7FF; --exp-soft:#261C36; --red:#FF7777; --red-soft:#351616; --amber:#F2C66B; --amber-soft:#30230F;
+  --hero:radial-gradient(120% 140% at 100% 0%,rgba(239,199,111,.27),transparent 55%),linear-gradient(150deg,#302414 0%,#171108 58%,#090806 100%);
+  --hero-ink:#FFE9B3; --hero-sub:rgba(255,233,179,.75); --hero-chip:rgba(239,199,111,.13); --hero-line:rgba(239,199,111,.24);
+  --btn:linear-gradient(140deg,#F7D98E 0%,#D9B45A 48%,#A77B2B 100%); --btn-ink:#1A1306;
+  --shadow:0 1px 0 rgba(239,199,111,.07) inset,0 10px 30px rgba(0,0,0,.46);
+  --shadow-hero:0 18px 40px rgba(0,0,0,.56),0 0 0 1px rgba(239,199,111,.25) inset;
+  --nav:rgba(15,13,9,.9); --shade:rgba(0,0,0,.65);
+  --mist:radial-gradient(900px 520px at 85% -8%,rgba(217,180,90,.13),transparent 62%),radial-gradient(800px 600px at 60% 110%,rgba(217,180,90,.07),transparent 60%);
+}
+:root[data-theme="gold-light"] {
+  color-scheme: light;
+  --bg:#F7F3E9; --card:#FFFEFA; --text:#282114; --muted:#82765F; --line:#E8DFC9; --line2:#F1EBDD;
+  --brand:#A77B2B; --brand-2:#805B1D; --brand-soft:#F3E9D2; --on-brand:#FFFDF7;
+  --debt:#C45C2B; --debt-soft:#FBEADF; --pay:#27834A; --pay-soft:#E7F4E8;
+  --exp:#7251A8; --exp-soft:#F0EAF8; --red:#C83D3D; --red-soft:#FBEAEA; --amber:#A66B10; --amber-soft:#F9F0D9;
+  --hero:linear-gradient(140deg,#F1DDAE 0%,#D8B66C 52%,#A77B2B 100%);
+  --hero-ink:#241A0A; --hero-sub:rgba(36,26,10,.72); --hero-chip:rgba(255,255,255,.24); --hero-line:rgba(80,55,12,.2);
+  --btn:linear-gradient(140deg,#C69A45,#A77B2B 60%,#805B1D); --btn-ink:#FFFCF4;
+  --shadow:0 1px 2px rgba(55,40,15,.04),0 8px 24px rgba(55,40,15,.08);
+  --shadow-hero:0 14px 30px rgba(167,123,43,.23);
+  --nav:rgba(255,254,250,.94); --shade:rgba(30,22,10,.42); --mist:none;
+}
+:root[data-theme="gold"] .tbtn,:root[data-theme="gold"] .iconbtn {border:1px solid var(--line);color:var(--brand)}
+:root[data-theme="gold"] nav {border-top:1px solid var(--line);box-shadow:0 -10px 30px rgba(0,0,0,.55)}
+:root[data-theme="gold"] .list,:root[data-theme="gold"] .card,:root[data-theme="gold"] .hm-card,:root[data-theme="gold"] .hm-mini,:root[data-theme="gold"] .tile,:root[data-theme="gold"] .addopt {border:1px solid var(--line)}
+:root[data-theme="gold"] .hbal b,:root[data-theme="gold"] .bal b {background:linear-gradient(180deg,#FFF1C9 0%,#E9C46A 55%,#B88A2E 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.thpick .sw-gold-dark {background:linear-gradient(135deg,#302414,#D9B45A)}
+.thpick .sw-gold-light {background:linear-gradient(135deg,#F1DDAE,#A77B2B)}

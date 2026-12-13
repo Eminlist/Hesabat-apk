@@ -523,12 +523,12 @@ function pushNative() {
 }
 
 // ---------- tema ----------
-// two looks (green, violet glass), each in a light and a dark mode
-const THEMES = ['light', 'dark', 'violet', 'violet-dark'];
-const THEME_STYLE = { light: 'green', dark: 'green', violet: 'violet', 'violet-dark': 'violet' };
-const THEME_BY = { green: { light: 'light', dark: 'dark' }, violet: { light: 'violet', dark: 'violet-dark' } };
-const STYLE_NAMES = { green: 'Yaşıl', violet: 'Bənövşəyi' };
-const isDarkTheme = t => t === 'dark' || t === 'violet-dark';
+// Three looks (green, violet glass, premium gold), each in light/dark mode.
+const THEMES = ['light', 'dark', 'violet', 'violet-dark', 'gold-light', 'gold'];
+const THEME_STYLE = { light: 'green', dark: 'green', violet: 'violet', 'violet-dark': 'violet', 'gold-light': 'gold', gold: 'gold' };
+const THEME_BY = { green: { light: 'light', dark: 'dark' }, violet: { light: 'violet', dark: 'violet-dark' }, gold: { light: 'gold-light', dark: 'gold' } };
+const STYLE_NAMES = { green: 'Yaşıl', violet: 'Bənövşəyi', gold: 'Premium Qızılı' };
+const isDarkTheme = t => t === 'dark' || t === 'violet-dark' || t === 'gold';
 const themeLabel = t => L(STYLE_NAMES[THEME_STYLE[t]]) + ' · ' + L(isDarkTheme(t) ? 'Qaranlıq' : 'İşıqlı');
 const isVio = () => THEME_STYLE[theme] === 'violet';
 let theme = 'light';
@@ -543,8 +543,9 @@ function applyTheme() {
   document.documentElement.classList.toggle('hidenum', hideNums);
   document.documentElement.lang = lang;
   if (!hasNative) return;
-  // violet: deep purple status bar with light icons; the bottom bar follows the page colour
-  if (isVio() && Android.setBars) Android.setBars(theme === 'violet' ? '#1E0F4E' : '#0F0828', theme === 'violet' ? '#EAE2F8' : '#0C0722', theme === 'violet' ? '#EAE2F8' : '#0C0722', theme !== 'violet');
+  // Keep native system bars in sync with the selected palette.
+  if (THEME_STYLE[theme] === 'gold' && Android.setBars) Android.setBars(theme === 'gold' ? '#090806' : '#F7F3E9', theme === 'gold' ? '#090806' : '#F7F3E9', theme === 'gold' ? '#090806' : '#F7F3E9', theme === 'gold');
+  else if (isVio() && Android.setBars) Android.setBars(theme === 'violet' ? '#1E0F4E' : '#0F0828', theme === 'violet' ? '#EAE2F8' : '#0C0722', theme === 'violet' ? '#EAE2F8' : '#0C0722', theme !== 'violet');
   else if (Android.setDarkBars) Android.setDarkBars(isDarkTheme(theme));
 }
 applyTheme();
@@ -1479,7 +1480,7 @@ function renderSheet(s) {
     case 'theme': { const st = THEME_STYLE[theme], md = isDarkTheme(theme) ? 'dark' : 'light';
       return `<h2>🌓 ${esc(L('Tema'))}</h2>
       <div class="seg thmode"><button class="${md === 'light' ? 'on' : ''}" data-a="setTheme" data-v="${THEME_BY[st].light}">☀️ ${esc(L('İşıqlı'))}</button><button class="${md === 'dark' ? 'on' : ''}" data-a="setTheme" data-v="${THEME_BY[st].dark}">🌙 ${esc(L('Qaranlıq'))}</button></div>
-      <div class="thpick">${['green', 'violet'].map(k => `<button class="${k === st ? 'on' : ''}" data-a="setTheme" data-v="${THEME_BY[k][md]}"><span class="sw sw-${k}-${md}"></span><b>${esc(L(STYLE_NAMES[k]))}</b>${k === st ? '<em>✓</em>' : ''}</button>`).join('')}</div>`; }
+      <div class="thpick">${['green', 'violet', 'gold'].map(k => `<button class="${k === st ? 'on' : ''}" data-a="setTheme" data-v="${THEME_BY[k][md]}"><span class="sw sw-${k}-${md}"></span><b>${esc(L(STYLE_NAMES[k]))}</b>${k === st ? '<em>✓</em>' : ''}</button>`).join('')}</div>`; }
     case 'lang': return `<h2>🌐 ${esc(L('Dil'))}</h2><div class="sgroup">${LANGS.map(([k, n, f]) => `<button class="srow" data-a="setLang" data-v="${k}"><span class="si" style="background:#0E9384;font-size:24px">${f}</span><span class="st"><span>${esc(n)}</span>${k === lang ? '<em>✓</em>' : ''}</span></button>`).join('')}</div>`;
     case 'lockType': return `<h2>🔒 ${esc(L('Giriş kilidi'))}</h2><div class="note">${esc(L('Kilidin növünü seçin:'))}</div>
       <div class="addgrid" style="margin-top:12px">${opt('lockSet', 'pin', 'var(--brand-soft)', 'var(--brand)', '🔢', L('PIN kod'), L('4 və ya 6 rəqəm'))}${opt('lockSet', 'pattern', 'var(--brand-soft)', 'var(--brand)', '⠿', L('Naxış'), L('Barmaqla çəkilən kod'))}</div>`;
