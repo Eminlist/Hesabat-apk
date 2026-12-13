@@ -523,24 +523,23 @@ function pushNative() {
 }
 
 // ---------- tema ----------
-// Four looks (green, violet glass, premium gold, golden lion), each in light/dark mode.
-const THEMES = ['light', 'dark', 'violet', 'violet-dark', 'gold-light', 'gold', 'lion', 'lion-dark'];
-const THEME_STYLE = { light: 'green', dark: 'green', violet: 'violet', 'violet-dark': 'violet', 'gold-light': 'gold', gold: 'gold', lion: 'lion', 'lion-dark': 'lion' };
-const THEME_BY = { green: { light: 'light', dark: 'dark' }, violet: { light: 'violet', dark: 'violet-dark' }, gold: { light: 'gold-light', dark: 'gold' }, lion: { light: 'lion', dark: 'lion-dark' } };
-const STYLE_NAMES = { green: 'Yaşıl', violet: 'Bənövşəyi', gold: 'Premium Qızılı', lion: 'Qızıl Aslan' };
-const isDarkTheme = t => t === 'dark' || t === 'violet-dark' || t === 'gold' || t === 'lion-dark';
+// Only premium gold and golden lion themes are selectable; both support light/dark mode.
+const THEMES = ['gold-light', 'gold', 'lion', 'lion-dark'];
+const THEME_STYLE = { 'gold-light': 'gold', gold: 'gold', lion: 'lion', 'lion-dark': 'lion' };
+const THEME_BY = { gold: { light: 'gold-light', dark: 'gold' }, lion: { light: 'lion', dark: 'lion-dark' } };
+const STYLE_NAMES = { gold: 'Premium Qızılı', lion: 'NEXT GEN GOLD LION' };
+const isDarkTheme = t => t === 'gold' || t === 'lion-dark';
 const themeLabel = t => L(STYLE_NAMES[THEME_STYLE[t]]) + ' · ' + L(isDarkTheme(t) ? 'Qaranlıq' : 'İşıqlı');
 const isVio = () => THEME_STYLE[theme] === 'violet';
 // the golden lion look is built on the violet glass layout (html gets both classes "vio" and "lion"); lion.css recolours it
 const isLion = () => THEME_STYLE[theme] === 'lion';
 const isGlass = () => isVio() || isLion();
-let theme = 'light';
+let theme = 'gold-light';
 try { theme = localStorage.getItem('mfTheme') || 'light'; } catch (e) {}
 let hideNums = false; // göz düyməsi: məbləğlər ••• kimi gizlənir
 try { hideNums = localStorage.getItem('mfHide') === '1'; } catch (e) {}
 function applyTheme() {
-  if (theme === 'purple') theme = 'violet'; // the old purple theme was replaced by the violet glass theme
-  if (!THEMES.includes(theme)) theme = 'light'; // removed themes saved earlier fall back to the light theme
+  if (!THEMES.includes(theme)) theme = 'gold-light'; // removed green/violet themes fall back to premium gold
   document.documentElement.dataset.theme = theme;
   document.documentElement.classList.toggle('vio', isGlass());
   document.documentElement.classList.toggle('lion', isLion());
@@ -1546,7 +1545,7 @@ function renderSheet(s) {
     case 'theme': { const st = THEME_STYLE[theme], md = isDarkTheme(theme) ? 'dark' : 'light';
       return `<h2>🌓 ${esc(L('Tema'))}</h2>
       <div class="seg thmode"><button class="${md === 'light' ? 'on' : ''}" data-a="setTheme" data-v="${THEME_BY[st].light}">☀️ ${esc(L('İşıqlı'))}</button><button class="${md === 'dark' ? 'on' : ''}" data-a="setTheme" data-v="${THEME_BY[st].dark}">🌙 ${esc(L('Qaranlıq'))}</button></div>
-      <div class="thpick">${['green', 'violet', 'gold', 'lion'].map(k => `<button class="${k === st ? 'on' : ''}" data-a="setTheme" data-v="${THEME_BY[k][md]}"><span class="sw sw-${k}-${md}"></span><b>${esc(L(STYLE_NAMES[k]))}</b>${k === st ? '<em>✓</em>' : ''}</button>`).join('')}</div>`; }
+      <div class="thpick">${['gold', 'lion'].map(k => `<button class="${k === st ? 'on' : ''}" data-a="setTheme" data-v="${THEME_BY[k][md]}"><span class="sw sw-${k}-${md}"></span><b>${esc(L(STYLE_NAMES[k]))}</b>${k === st ? '<em>✓</em>' : ''}</button>`).join('')}</div>`; }
     case 'lang': return `<h2>🌐 ${esc(L('Dil'))}</h2><div class="sgroup">${LANGS.map(([k, n, f]) => `<button class="srow" data-a="setLang" data-v="${k}"><span class="si" style="background:#0E9384;font-size:24px">${f}</span><span class="st"><span>${esc(n)}</span>${k === lang ? '<em>✓</em>' : ''}</span></button>`).join('')}</div>`;
     case 'lockType': return `<h2>🔒 ${esc(L('Giriş kilidi'))}</h2><div class="note">${esc(L('Kilidin növünü seçin:'))}</div>
       <div class="addgrid" style="margin-top:12px">${opt('lockSet', 'pin', 'var(--brand-soft)', 'var(--brand)', '🔢', L('PIN kod'), L('4 və ya 6 rəqəm'))}${opt('lockSet', 'pattern', 'var(--brand-soft)', 'var(--brand)', '⠿', L('Naxış'), L('Barmaqla çəkilən kod'))}</div>`;
