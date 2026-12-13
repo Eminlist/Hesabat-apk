@@ -1,6 +1,6 @@
 'use strict';
 // My Finance™ — Kassa, Nisyə Dəftəri və Borclar
-const APP_VERSION = '3.1.3 Rev 021';
+const APP_VERSION = '3.1.3 Rev 022';
 const APP_NAME = 'My Finance™';
 const hasNative = typeof window.Android !== 'undefined';
 const C = window.MF;
@@ -523,14 +523,17 @@ function pushNative() {
 }
 
 // ---------- tema ----------
-// Three looks (green, violet glass, premium gold), each in light/dark mode.
-const THEMES = ['light', 'dark', 'violet', 'violet-dark', 'gold-light', 'gold'];
-const THEME_STYLE = { light: 'green', dark: 'green', violet: 'violet', 'violet-dark': 'violet', 'gold-light': 'gold', gold: 'gold' };
-const THEME_BY = { green: { light: 'light', dark: 'dark' }, violet: { light: 'violet', dark: 'violet-dark' }, gold: { light: 'gold-light', dark: 'gold' } };
-const STYLE_NAMES = { green: 'Yaşıl', violet: 'Bənövşəyi', gold: 'Premium Qızılı' };
-const isDarkTheme = t => t === 'dark' || t === 'violet-dark' || t === 'gold';
+// Four looks (green, violet glass, premium gold, golden lion), each in light/dark mode.
+const THEMES = ['light', 'dark', 'violet', 'violet-dark', 'gold-light', 'gold', 'lion', 'lion-dark'];
+const THEME_STYLE = { light: 'green', dark: 'green', violet: 'violet', 'violet-dark': 'violet', 'gold-light': 'gold', gold: 'gold', lion: 'lion', 'lion-dark': 'lion' };
+const THEME_BY = { green: { light: 'light', dark: 'dark' }, violet: { light: 'violet', dark: 'violet-dark' }, gold: { light: 'gold-light', dark: 'gold' }, lion: { light: 'lion', dark: 'lion-dark' } };
+const STYLE_NAMES = { green: 'Yaşıl', violet: 'Bənövşəyi', gold: 'Premium Qızılı', lion: 'Qızıl Aslan' };
+const isDarkTheme = t => t === 'dark' || t === 'violet-dark' || t === 'gold' || t === 'lion-dark';
 const themeLabel = t => L(STYLE_NAMES[THEME_STYLE[t]]) + ' · ' + L(isDarkTheme(t) ? 'Qaranlıq' : 'İşıqlı');
 const isVio = () => THEME_STYLE[theme] === 'violet';
+// the golden lion look is built on the violet glass layout (html gets both classes "vio" and "lion"); lion.css recolours it
+const isLion = () => THEME_STYLE[theme] === 'lion';
+const isGlass = () => isVio() || isLion();
 let theme = 'light';
 try { theme = localStorage.getItem('mfTheme') || 'light'; } catch (e) {}
 let hideNums = false; // göz düyməsi: məbləğlər ••• kimi gizlənir
@@ -539,12 +542,14 @@ function applyTheme() {
   if (theme === 'purple') theme = 'violet'; // the old purple theme was replaced by the violet glass theme
   if (!THEMES.includes(theme)) theme = 'light'; // removed themes saved earlier fall back to the light theme
   document.documentElement.dataset.theme = theme;
-  document.documentElement.classList.toggle('vio', isVio());
+  document.documentElement.classList.toggle('vio', isGlass());
+  document.documentElement.classList.toggle('lion', isLion());
   document.documentElement.classList.toggle('hidenum', hideNums);
   document.documentElement.lang = lang;
   if (!hasNative) return;
   // Keep native system bars in sync with the selected palette.
   if (THEME_STYLE[theme] === 'gold' && Android.setBars) Android.setBars(theme === 'gold' ? '#090806' : '#F7F3E9', theme === 'gold' ? '#090806' : '#F7F3E9', theme === 'gold' ? '#090806' : '#F7F3E9', theme === 'gold');
+  else if (isLion() && Android.setBars) Android.setBars(theme === 'lion' ? '#6B5226' : '#0B0907', theme === 'lion' ? '#F6EEDD' : '#0B0907', theme === 'lion' ? '#F6EEDD' : '#0B0907', theme !== 'lion');
   else if (isVio() && Android.setBars) Android.setBars(theme === 'violet' ? '#1E0F4E' : '#0F0828', theme === 'violet' ? '#EAE2F8' : '#0C0722', theme === 'violet' ? '#EAE2F8' : '#0C0722', theme !== 'violet');
   else if (Android.setDarkBars) Android.setDarkBars(isDarkTheme(theme));
 }
@@ -678,15 +683,11 @@ function renderHome() {
   const debts = ['lend', 'borrow'].flatMap(side => C.parties(db, side, td).filter(g => g.soon).map(g => ({ g, side })));
   const ops = sortDesc(viewOps().filter(o => o.date === td));
   const vio = isVio();
+  if (isLion()) return lionHome(td, f, B, due, recs, debts, ops);
   return `<div class="topbar">${vio ? '<span class="tlogo"><img src="icon.png" alt=""></span>' : ''}<div class="ttl" style="flex:1;min-width:0"><span class="sub">${esc(fmtDay(td))}</span><h1>${esc(APP_NAME)}</h1></div>
     <button class="tbtn" data-a="eye">${hideNums ? I.eyeOff : I.eye}</button><button class="tbtn" data-a="openAll">${I.search}</button><button class="tbtn" data-a="settings">${I.gear}</button></div>
   <main style="padding-top:6px">
-    ${loadBroken ? `<div class="bad-box" style="margin-bottom:12px">⚠️ ${esc(L('Telefondakı məlumat faylı zədələnib. Köhnə məlumat itməsin deyə proqram heç nə yazmır. Bərpa üçün: Ayarlar → «Google hesabından ayır», sonra yenidən «Google Drive-a qoş» (Google-dakı baza telefona gəlir) və ya Ayarlar → «Ehtiyat nüsxə faylı» → «Bərpa et».'))}</div>` : ''}
-    ${due.length ? `<div class="duebox"><div class="duehead"><b>⏰ ${esc(L('Ödəmə vaxtı çatanlar ({0})', due.length))}</b><button data-a="tab" data-v="remind">${esc(L('Xatırlat'))} ›</button></div>
-      ${due.slice(0, 5).map(({ c, s }) => `<button class="duerow" data-a="openCust" data-v="${c.id}"><span class="grow"><b>${esc(c.name)}</b><small>${esc(lateTxt(s))}</small></span><em class="num">${money(s.debt)}</em></button>`).join('')}
-      ${due.length > 5 ? `<button class="duemore" data-a="tab" data-v="remind">${esc(L('və daha {0} nəfər', due.length - 5))} ›</button>` : ''}</div>` : ''}
-    ${debts.map(({ g, side }) => `<button class="odban ${g.overdue ? '' : 'soon'}" data-a="openParty" data-v="${side}|${esc(g.key)}"><span>${side === 'lend' ? '🤝' : '📥'} ${esc(g.name)} — ${money(g.left)} · ${esc(side === 'lend' ? L('verdiyim borc') : L('aldığım borc'))} · ${esc(partyDue(g))}</span></button>`).join('')}
-    ${recs.map(x => `<div class="odban soon"><span style="flex:1">📌 ${esc(x.r.name)}${x.month !== td.slice(0, 7) ? ' (' + esc(x.month) + ')' : ''} — ${money(x.r.amount)} · ${esc(x.days < 0 ? L('{0} gün keçib', Math.abs(x.days)) : x.days === 0 ? L('bu gün') : L('{0} gün qalıb', x.days))}</span><button class="mini" data-a="recPay" data-v="${x.r.id}|${x.month}">${esc(L('Ödədim'))}</button></div>`).join('')}
+    ${homeAlerts(td, due, debts, recs)}
     ${vio ? vioCard(B) : kassaCard(B)}
     ${vio ? vioToday(f, td) + vioQuick() : `<div class="hm-card"><div class="hm-title"><span>${esc(L('Bu gün'))}</span><span class="hm-link" data-a="openKassa">${esc(L('Kassa'))} ›</span></div>
       <div class="hm-3"><div><small>${esc(L('Gəlir'))}</small><b class="num pay">${money(f.income)}</b></div><div><small>${esc(L('Xərc'))}</small><b class="num exp">${money(f.expense)}</b></div><div><small>${esc(L('Nisyə'))}</small><b class="num debt">${money(f.nisye)}</b></div></div></div>`}
@@ -696,6 +697,15 @@ function renderHome() {
   </main>`;
 }
 
+// warnings at the top of the main screen (broken data file, due payments, debts, monthly payments): the same in every look
+function homeAlerts(td, due, debts, recs) {
+  return `${loadBroken ? `<div class="bad-box" style="margin-bottom:12px">⚠️ ${esc(L('Telefondakı məlumat faylı zədələnib. Köhnə məlumat itməsin deyə proqram heç nə yazmır. Bərpa üçün: Ayarlar → «Google hesabından ayır», sonra yenidən «Google Drive-a qoş» (Google-dakı baza telefona gəlir) və ya Ayarlar → «Ehtiyat nüsxə faylı» → «Bərpa et».'))}</div>` : ''}
+    ${due.length ? `<div class="duebox"><div class="duehead"><b>⏰ ${esc(L('Ödəmə vaxtı çatanlar ({0})', due.length))}</b><button data-a="tab" data-v="remind">${esc(L('Xatırlat'))} ›</button></div>
+      ${due.slice(0, 5).map(({ c, s }) => `<button class="duerow" data-a="openCust" data-v="${c.id}"><span class="grow"><b>${esc(c.name)}</b><small>${esc(lateTxt(s))}</small></span><em class="num">${money(s.debt)}</em></button>`).join('')}
+      ${due.length > 5 ? `<button class="duemore" data-a="tab" data-v="remind">${esc(L('və daha {0} nəfər', due.length - 5))} ›</button>` : ''}</div>` : ''}
+    ${debts.map(({ g, side }) => `<button class="odban ${g.overdue ? '' : 'soon'}" data-a="openParty" data-v="${side}|${esc(g.key)}"><span>${side === 'lend' ? '🤝' : '📥'} ${esc(g.name)} — ${money(g.left)} · ${esc(side === 'lend' ? L('verdiyim borc') : L('aldığım borc'))} · ${esc(partyDue(g))}</span></button>`).join('')}
+    ${recs.map(x => `<div class="odban soon"><span style="flex:1">📌 ${esc(x.r.name)}${x.month !== td.slice(0, 7) ? ' (' + esc(x.month) + ')' : ''} — ${money(x.r.amount)} · ${esc(x.days < 0 ? L('{0} gün keçib', Math.abs(x.days)) : x.days === 0 ? L('bu gün') : L('{0} gün qalıb', x.days))}</span><button class="mini" data-a="recPay" data-v="${x.r.id}|${x.month}">${esc(L('Ödədim'))}</button></div>`).join('')}`;
+}
 // 3D kassa card (green theme): green card with a turning manat coin on a stand
 const KC_PATH = 'M22 0 H178 Q196 0 206 14 L218 32 Q226 44 242 44 H332 Q354 44 354 66 V192 Q354 214 332 214 H22 Q0 214 0 192 V22 Q0 0 22 0Z';
 function kassaCard(B) {
@@ -767,9 +777,65 @@ function vioToday(f, td) {
       </div>
     </div>`;
 }
+// ---------- golden lion look (Rev 023): main screen built like the sample — lion with a halo at the top, glass card with a gold rim,
+// the glass manat coin on a gold stand, today card, search row, two quick buttons and the month row. Same data and actions as the other looks.
+const LC_PATH = 'M22 0 H184 C206 0 214 8 226 20 C238 32 250 40 276 40 H332 Q354 40 354 62 V156 Q354 178 332 178 H22 Q0 178 0 156 V22 Q0 0 22 0Z';
+function lionCard(B) {
+  const t = money(B.total), fs = Math.max(20, Math.min(34, Math.floor(5600 / (21.7 * String(t).length + 7))));
+  let layers = '';
+  for (let z = -6; z <= 6; z++) layers += `<div class="l" style="transform:translateZ(${z}px)"></div>`;
+  return `<div class="lcard" data-a="openKassa" role="button" tabindex="0">
+      <svg class="lc-bg" viewBox="0 0 354 178" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="lc-fill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--lc-a)"/><stop offset="1" stop-color="var(--lc-b)"/></linearGradient>
+          <linearGradient id="lc-sheen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="var(--lc-sheen)"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/></linearGradient>
+          <linearGradient id="lc-rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE7A3"/><stop offset=".35" stop-color="#E0A21E"/><stop offset=".6" stop-color="#FFF1C4"/><stop offset="1" stop-color="#C98A10"/></linearGradient>
+        </defs>
+        <path d="${LC_PATH}" fill="url(#lc-fill)"/><path d="${LC_PATH}" fill="url(#lc-sheen)"/>
+        <path d="${LC_PATH}" fill="none" stroke="url(#lc-rim)" stroke-width="2.6" vector-effect="non-scaling-stroke"/></svg>
+      <svg class="kc-stand" viewBox="0 0 140 140" aria-hidden="true"><use href="#lion-stand"/></svg>
+      <span class="kcoin" aria-hidden="true"><span class="spin">${layers}<span class="f" style="transform:translateZ(6.5px)"><span>₼</span></span><span class="f b"><span>₼</span></span></span></span>
+      <svg class="kc-stand lc-front" viewBox="0 0 140 140" aria-hidden="true"><use href="#lion-stand-f"/></svg>
+      <b class="lc-ttl">${esc(L('Kassada cəmi pul'))}</b>
+      <span class="lc-amt"><b class="num ${B.total < 0 ? 'neg' : ''}" style="font-size:${fs}px">${t}</b><button class="lc-eye" data-a="eye" aria-label="eye">${hideNums ? I.eyeOff : I.eye}</button></span>
+      <span class="lc-sub">
+        <span class="lc-st"><small>${esc(L('Kassada nağd'))}</small><b class="num" style="font-size:${vfz(B.cash, 19)}px">${money(B.cash)}</b></span>
+        <span class="sep"></span>
+        <span class="lc-st"><small>${esc(L('Kartda'))}</small><b class="num" style="font-size:${vfz(B.card, 19)}px">${money(B.card)}</b></span>
+      </span>
+    </div>`;
+}
+function lionToday(f, td) {
+  const [y, m, d] = td.split('-'), mon = MONTHS()[+m - 1];
+  const cell = (lbl, v) => `<div class="lt-c"><small>${esc(lbl)}</small><b class="num" style="font-size:${vfz(v, 21)}px">${money(v)}</b></div>`;
+  return `<div class="hm-card ltoday" data-a="openKassa" role="button" tabindex="0">
+      <div class="lt-head"><svg class="lt-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+        <span><small>${esc(L('Bu gün'))}</small><b>${+d} ${esc(mon)} ${y}</b></span></div>
+      <div class="lt-row">${cell(L('Gəlir'), f.income)}${cell(L('Xərc'), f.expense)}${cell(L('Nisyə'), f.nisye)}</div>
+    </div>`;
+}
+function lionHome(td, f, B, due, recs, debts, ops) {
+  const M = C.flow(db, td.slice(0, 7) + '-01', td);
+  return `<div class="lhead"><span class="lhalo" aria-hidden="true"></span><img class="llion" src="lion/lion.webp" alt="" aria-hidden="true" draggable="false">
+  <div class="topbar ltop"><div class="ttl" style="flex:1;min-width:0"><h1>${esc(APP_NAME)}</h1></div><button class="tbtn" data-a="settings">${I.gear}</button></div></div>
+  <main style="padding-top:6px">
+    ${homeAlerts(td, due, debts, recs)}
+    ${lionCard(B)}
+    ${lionToday(f, td)}
+    <div class="vsearch"><button class="vs-in" data-a="openAll">${I.search}<span>${esc(L('Axtar...'))}</span></button><button class="vs-f" data-a="openAll" aria-label="${esc(L('Axtar...'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5z"/></svg></button></div>
+    <div class="lquick">
+      <button class="lq" data-a="add" data-v="out"><img src="lion/wallet.webp" alt="" draggable="false"><b>${esc(L('Xərc əlavə et'))}</b></button>
+      <button class="lq" data-a="newCust"><img src="lion/user-add.webp" alt="" draggable="false"><b>${esc(L('Müştəri əlavə et'))}</b></button>
+    </div>
+    <button class="lrow" data-a="openReport"><svg class="lr-ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="12" width="3" height="8" rx="1.2"/><rect x="10.5" y="6" width="3" height="14" rx="1.2"/><rect x="17" y="9" width="3" height="11" rx="1.2"/></svg>
+      <span class="grow"><b>${esc(L('Bu ay'))}</b><small>${esc(L('Gəlir'))} <b class="num">${money(M.income)}</b> · ${esc(L('Xərc'))} <b class="num">${money(M.expense)}</b> · ${esc(L('Nəticə'))} <b class="num ${M.net < 0 ? 'neg' : ''}">${money(M.net)}</b></small></span><span class="chev">›</span></button>
+    <div class="sec"><b>${esc(L('Bu günün əməliyyatları'))}</b>${ops.length ? `<button data-a="openKassa">${esc(L('Hamısı'))}</button>` : ''}</div>
+    ${ops.length ? `<div class="list">${ops.slice(0, 8).map(o => opRow(o)).join('')}</div>` : `<div class="empty">${esc(L('Bu gün hələ heç nə yazılmayıb.'))}<br>${esc(L('Aşağıdakı «+» ilə əlavə edin.'))}</div>`}
+  </main>`;
+}
 const I3 = id => `<svg class="i3d" viewBox="0 0 64 64" aria-hidden="true"><use href="#mf-${id}"/></svg>`;
 // bottom menu icons: blue-gold 3D icons; plain white glyphs in the violet glass look
-const NI = id => isVio() ? `<svg class="ivio" viewBox="0 0 24 24" aria-hidden="true"><use href="#nv-${id}"/></svg>` : I3(id);
+const NI = id => isGlass() ? `<svg class="ivio" viewBox="0 0 24 24" aria-hidden="true"><use href="#nv-${id}"/></svg>` : I3(id);
 
 // ---------- MÜŞTƏRİLƏR ----------
 function renderCustomers() {
@@ -1480,7 +1546,7 @@ function renderSheet(s) {
     case 'theme': { const st = THEME_STYLE[theme], md = isDarkTheme(theme) ? 'dark' : 'light';
       return `<h2>🌓 ${esc(L('Tema'))}</h2>
       <div class="seg thmode"><button class="${md === 'light' ? 'on' : ''}" data-a="setTheme" data-v="${THEME_BY[st].light}">☀️ ${esc(L('İşıqlı'))}</button><button class="${md === 'dark' ? 'on' : ''}" data-a="setTheme" data-v="${THEME_BY[st].dark}">🌙 ${esc(L('Qaranlıq'))}</button></div>
-      <div class="thpick">${['green', 'violet', 'gold'].map(k => `<button class="${k === st ? 'on' : ''}" data-a="setTheme" data-v="${THEME_BY[k][md]}"><span class="sw sw-${k}-${md}"></span><b>${esc(L(STYLE_NAMES[k]))}</b>${k === st ? '<em>✓</em>' : ''}</button>`).join('')}</div>`; }
+      <div class="thpick">${['green', 'violet', 'gold', 'lion'].map(k => `<button class="${k === st ? 'on' : ''}" data-a="setTheme" data-v="${THEME_BY[k][md]}"><span class="sw sw-${k}-${md}"></span><b>${esc(L(STYLE_NAMES[k]))}</b>${k === st ? '<em>✓</em>' : ''}</button>`).join('')}</div>`; }
     case 'lang': return `<h2>🌐 ${esc(L('Dil'))}</h2><div class="sgroup">${LANGS.map(([k, n, f]) => `<button class="srow" data-a="setLang" data-v="${k}"><span class="si" style="background:#0E9384;font-size:24px">${f}</span><span class="st"><span>${esc(n)}</span>${k === lang ? '<em>✓</em>' : ''}</span></button>`).join('')}</div>`;
     case 'lockType': return `<h2>🔒 ${esc(L('Giriş kilidi'))}</h2><div class="note">${esc(L('Kilidin növünü seçin:'))}</div>
       <div class="addgrid" style="margin-top:12px">${opt('lockSet', 'pin', 'var(--brand-soft)', 'var(--brand)', '🔢', L('PIN kod'), L('4 və ya 6 rəqəm'))}${opt('lockSet', 'pattern', 'var(--brand-soft)', 'var(--brand)', '⠿', L('Naxış'), L('Barmaqla çəkilən kod'))}</div>`;
