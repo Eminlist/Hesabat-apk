@@ -32,3 +32,17 @@
 :root[data-theme="gold"] .hbal b,:root[data-theme="gold"] .bal b {background:linear-gradient(180deg,#FFF1C9 0%,#E9C46A 55%,#B88A2E 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .thpick .sw-gold-dark {background:linear-gradient(135deg,#302414,#D9B45A)}
 .thpick .sw-gold-light {background:linear-gradient(135deg,#F1DDAE,#A77B2B)}
+
+/* Aslan nişanı — yalnız Premium Qızılı mövzusunda görünür. */
+:root[data-theme="gold"] header::before,
+:root[data-theme="gold"] .hero::before {
+  content:"🦁"; position:absolute; z-index:1; right:13px; top:5px;
+  font-size:72px; line-height:1; opacity:.20; filter:saturate(.72);
+  pointer-events:none; transform:rotate(-8deg);
+}
+:root[data-theme="gold-light"] header::before,
+:root[data-theme="gold-light"] .hero::before {
+  content:"🦁"; position:absolute; z-index:1; right:13px; top:5px;
+  font-size:72px; line-height:1; opacity:.18; filter:saturate(.72);
+  pointer-events:none; transform:rotate(-8deg);
+}
