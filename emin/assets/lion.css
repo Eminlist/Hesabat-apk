@@ -1,0 +1,244 @@
+/* ===== Golden lion theme (Rev 023): light and dark mode.
+   <html> gets both classes "vio" and "lion", so the violet glass layout is reused and only recoloured here.
+   Every rule starts with :root.lion.vio[data-theme] so it wins over violet.css. ===== */
+
+.sw-lion-light { background: url(lion/lion.webp) 70% 30% / 150% auto no-repeat, linear-gradient(135deg, #FFF6E2, #E9C46A); }
+.sw-lion-dark { background: url(lion/lion.webp) 70% 30% / 150% auto no-repeat, linear-gradient(135deg, #1A140A, #050403); }
+
+/* ---------- colours ---------- */
+:root.lion.vio[data-theme="lion"] {
+  color-scheme: light;
+  --bg: #F6EEDD; --card: rgba(255,253,247,.80); --text: #17110A; --muted: #7A6A4E; --line: rgba(160,115,25,.22); --line2: rgba(160,115,25,.10);
+  --brand: #B57A0C; --brand-2: #8A5A06; --brand-soft: #FBEFD2; --on-brand: #1E1503;
+  --debt: #D0560C; --debt-soft: #FFEEDF; --pay: #13924A; --pay-soft: #DFF5E8; --exp: #DC2848; --exp-soft: #FDE5EA;
+  --red: #D92340; --red-soft: #FDE7EB; --amber: #C47604; --amber-soft: #FCF0D7;
+  --hero: radial-gradient(120% 140% at 100% 0%, rgba(240,190,80,.30), transparent 55%), linear-gradient(150deg, #33260F 0%, #1A1308 58%, #0C0904 100%);
+  --hero-ink: #FFF3D6; --hero-sub: rgba(255,236,190,.80); --hero-chip: rgba(240,190,80,.14); --hero-line: rgba(240,190,80,.30);
+  --btn: linear-gradient(160deg, #FFF0BC 0%, #F0C14E 35%, #D29A1E 65%, #9C6608 100%); --btn-ink: #1E1503;
+  --shadow: inset 0 1px 0 #FFFFFF, 0 0 0 1px rgba(255,236,170,.55), 0 0 12px rgba(240,180,50,.40), 0 8px 18px rgba(120,80,10,.16);
+  --shadow-hero: 0 16px 32px rgba(60,40,5,.35);
+  --glass: rgba(255,255,255,.62); --glass-b: #E2AA36; --glass-hi: #FFFFFF; --glass-sheen: rgba(255,255,255,.85);
+  --nav: rgba(255,250,238,.9); --shade: rgba(40,28,6,.45);
+  --lc-a: rgba(255,255,255,.94); --lc-b: rgba(246,236,214,.90); --lc-sheen: .7;
+}
+:root.lion.vio[data-theme="lion-dark"] {
+  color-scheme: dark;
+  --bg: #0B0907; --card: rgba(16,13,8,.82); --text: #FFF8E8; --muted: #C2AE86; --line: rgba(240,190,80,.24); --line2: rgba(240,190,80,.10);
+  --brand: #F5C24A; --brand-2: #D9A22C; --brand-soft: rgba(245,194,74,.15); --on-brand: #1E1503;
+  --debt: #FF9A57; --debt-soft: rgba(255,140,70,.15); --pay: #4ADE80; --pay-soft: rgba(74,222,128,.14); --exp: #FF6E88; --exp-soft: rgba(255,90,120,.15);
+  --red: #FF6B7A; --red-soft: rgba(255,90,110,.15); --amber: #F7C14E; --amber-soft: rgba(247,193,78,.14);
+  --hero: radial-gradient(120% 140% at 100% 0%, rgba(240,190,80,.28), transparent 55%), linear-gradient(150deg, #2C2210 0%, #151007 58%, #080604 100%);
+  --hero-ink: #FFF3D6; --hero-sub: rgba(255,236,190,.78); --hero-chip: rgba(240,190,80,.13); --hero-line: rgba(240,190,80,.28);
+  --btn: linear-gradient(160deg, #FFF0BC 0%, #F0C14E 35%, #D29A1E 65%, #9C6608 100%); --btn-ink: #1E1503;
+  --shadow: inset 0 1px 0 rgba(255,225,150,.22), 0 0 0 1px rgba(255,210,110,.25), 0 0 14px rgba(240,170,40,.45), 0 10px 22px rgba(0,0,0,.55);
+  --shadow-hero: 0 18px 40px rgba(0,0,0,.6);
+  --glass: rgba(255,200,90,.08); --glass-b: #D9A230; --glass-hi: rgba(255,230,170,.30); --glass-sheen: rgba(255,235,190,.10);
+  --nav: rgba(14,11,7,.92); --shade: rgba(0,0,0,.66);
+  --lc-a: rgba(26,21,13,.94); --lc-b: rgba(6,5,3,.94); --lc-sheen: .12;
+}
+
+/* ---------- page background: golden clouds (light) or night smoke with embers (dark); a gold wave at the bottom ---------- */
+:root.lion.vio[data-theme] body { background: var(--bg); }
+:root.lion.vio[data-theme] body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+:root.lion.vio[data-theme="lion"] body::before {
+  background: radial-gradient(70% 38% at 80% 10%, rgba(255,196,80,.70), transparent 72%), radial-gradient(60% 30% at 10% 20%, rgba(255,255,255,.55), transparent 70%), linear-gradient(180deg, rgba(255,240,205,.30) 0%, rgba(255,247,230,.58) 45%, rgba(252,243,224,.80) 100%), url(lion/sky-light.webp) center top / cover no-repeat, #F3E6CC; }
+:root.lion.vio[data-theme="lion-dark"] body::before {
+  background: radial-gradient(60% 40% at 85% 8%, rgba(255,150,40,.22), transparent 70%), linear-gradient(180deg, rgba(0,0,0,.05), rgba(0,0,0,.35)), url(lion/sky-dark.webp) center top / cover no-repeat, #070604; }
+:root.lion.vio[data-theme] body::after { content: ''; position: fixed; left: 0; right: 0; bottom: 0; height: 150px; z-index: 0; pointer-events: none;
+  background: url(lion/wave.webp) 30% 100% / 190% auto no-repeat; filter: drop-shadow(0 -4px 10px rgba(240,170,40,.35)); }
+:root.lion.vio.pc[data-theme] body::after { left: var(--side); background-size: 110% auto; }
+:root.lion.vio[data-theme] #app::before { content: none; }
+
+/* ---------- top of the main screen: lion with a glowing halo behind the title and the gear ---------- */
+.lhead { position: relative; max-width: 592px; }
+.lhalo { position: absolute; right: -2px; top: 8px; width: 250px; height: 250px; border-radius: 50%; pointer-events: none;
+  border: 2px solid rgba(255,255,255,.95); box-shadow: 0 0 10px 2px rgba(255,214,120,.85), 0 0 26px 6px rgba(255,190,70,.45), inset 0 0 10px 1px rgba(255,214,120,.7); }
+:root.lion.vio[data-theme="lion-dark"] .lhalo { border-color: #FFD27A; box-shadow: 0 0 10px 2px rgba(255,180,60,.9), 0 0 30px 8px rgba(255,150,30,.45), inset 0 0 12px 2px rgba(255,180,60,.6); }
+.llion { position: absolute; right: -14px; top: -4px; width: 238px; height: auto; pointer-events: none; user-select: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent 100%); mask-image: linear-gradient(180deg, #000 72%, transparent 100%);
+  filter: drop-shadow(0 0 14px rgba(255,150,30,.35)); }
+:root.lion.vio[data-theme] .ltop { position: relative; z-index: 1; padding: 98px 16px 8px 20px; gap: 10px; }
+:root.lion.vio[data-theme] .ltop h1 { font-size: clamp(24px, 7.6vw, 32px); font-weight: 900; letter-spacing: -.3px; overflow: visible; }
+
+/* titles: black with a soft glow (light), gold (dark) */
+:root.lion.vio[data-theme="lion"] .topbar h1, :root.lion.vio[data-theme="lion"] .page > header h1 { color: #120D05; text-shadow: 0 0 10px rgba(255,255,255,.95), 0 0 2px #fff; }
+:root.lion.vio[data-theme="lion-dark"] .topbar h1, :root.lion.vio[data-theme="lion-dark"] .page > header h1 { color: #F2C14E;
+  background: linear-gradient(180deg, #FFF3C8 0%, #F5C84E 45%, #C98A12 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; text-shadow: none;
+  filter: drop-shadow(0 0 8px rgba(255,170,40,.45)); }
+:root.lion.vio[data-theme] .topbar .sub { color: var(--muted); }
+
+/* round top buttons become gold-rimmed glass squares */
+:root.lion.vio[data-theme] .topbar .tbtn, :root.lion.vio[data-theme] .page > header button {
+  border-radius: 16px; color: #1A1206; background: rgba(255,252,244,.86) !important;
+  background-image: linear-gradient(180deg, rgba(255,255,255,.95), rgba(255,255,255,0) 60%) !important;
+  border: 1.5px solid #E2AA36;
+  box-shadow: inset 0 1px 0 #fff, 0 0 12px rgba(240,180,50,.55), 0 6px 14px rgba(120,80,10,.2) !important; }
+:root.lion.vio[data-theme="lion-dark"] .topbar .tbtn, :root.lion.vio[data-theme="lion-dark"] .page > header button {
+  color: #F5C24A; background: rgba(14,11,7,.86) !important; background-image: linear-gradient(180deg, rgba(255,230,170,.16), rgba(255,230,170,0) 60%) !important;
+  border-color: #D9A230; box-shadow: inset 0 1px 0 rgba(255,230,170,.25), 0 0 12px rgba(240,170,40,.55), 0 6px 14px rgba(0,0,0,.5) !important; }
+:root.lion.vio[data-theme] .ltop .tbtn { width: 54px; height: 54px; border-radius: 17px; }
+:root.lion.vio[data-theme] .ltop .tbtn svg { width: 28px; height: 28px; }
+
+/* full-screen pages: the same sky, no purple band */
+:root.lion.vio[data-theme="lion"] .page { background: linear-gradient(180deg, rgba(255,250,238,.25), rgba(252,243,224,.82) 60%), url(lion/sky-light.webp) center top / cover no-repeat, #F3E6CC; background-attachment: scroll; }
+:root.lion.vio[data-theme="lion-dark"] .page { background: linear-gradient(180deg, rgba(0,0,0,.05), rgba(0,0,0,.4)), url(lion/sky-dark.webp) center top / cover no-repeat, #070604; background-attachment: scroll; }
+
+/* ---------- glass cards: gold rim with a soft glow ---------- */
+:root.lion.vio[data-theme] .hm-card, :root.lion.vio[data-theme] .card, :root.lion.vio[data-theme] .list, :root.lion.vio[data-theme] .sgroup, :root.lion.vio[data-theme] .tile,
+:root.lion.vio[data-theme] .outcard, :root.lion.vio[data-theme] .tplbox, :root.lion.vio[data-theme] .acts button, :root.lion.vio[data-theme] .sortbtn, :root.lion.vio[data-theme] .whorow,
+:root.lion.vio[data-theme] .pinowner, :root.lion.vio[data-theme] .addopt, :root.lion.vio[data-theme] .search, :root.lion.vio[data-theme] .duerow {
+  border: 1.5px solid var(--glass-b); box-shadow: var(--shadow); }
+:root.lion.vio[data-theme] .avatar { background: linear-gradient(160deg, #FFF3D0, #F0CB6E); color: #5A3A04; box-shadow: inset 0 1px 0 #fff, 0 3px 8px rgba(140,90,10,.2); }
+:root.lion.vio[data-theme="lion-dark"] .avatar { background: linear-gradient(160deg, rgba(245,194,74,.32), rgba(180,120,20,.20)); color: #FFE3A0; box-shadow: inset 0 1px 0 rgba(255,255,255,.15); }
+:root.lion.vio[data-theme] .hero { border: 1.5px solid #D9A230; box-shadow: var(--shadow-hero), inset 0 1px 0 rgba(255,230,170,.25), 0 0 16px rgba(240,170,40,.40); }
+:root.lion.vio[data-theme] .hero::after { background: radial-gradient(circle, rgba(255,190,70,.30), transparent 70%); }
+:root.lion.vio[data-theme] .vmi { background: var(--brand-soft); }
+
+/* ---------- buttons: gold ---------- */
+:root.lion.vio[data-theme] .btn.primary { background: var(--btn); color: #1E1503;
+  box-shadow: inset 0 2px 1px rgba(255,255,255,.7), inset 0 -5px 9px rgba(120,70,0,.35), 0 4px 0 #8A5A06, 0 0 12px rgba(240,170,40,.45), 0 12px 22px rgba(120,80,10,.30) !important; }
+:root.lion.vio[data-theme] .btn.ghost { border: 1.5px solid var(--glass-b);
+  box-shadow: inset 0 2px 1px rgba(255,255,255,.5), 0 4px 0 rgba(160,110,20,.25), 0 0 10px rgba(240,170,40,.30), 0 10px 18px rgba(120,80,10,.14) !important; }
+:root.lion.vio[data-theme="lion-dark"] .btn.ghost { box-shadow: inset 0 1px 0 rgba(255,230,170,.16), 0 4px 0 rgba(0,0,0,.45), 0 0 10px rgba(240,170,40,.30), 0 10px 18px rgba(0,0,0,.4) !important; }
+:root.lion.vio[data-theme] .btn:active { box-shadow: inset 0 3px 8px rgba(60,40,0,.35), 0 1px 0 rgba(60,40,0,.3) !important; }
+:root.lion.vio[data-theme] .seg { border: 1.5px solid var(--glass-b); }
+:root.lion.vio[data-theme] .seg button.on, :root.lion.vio[data-theme] .chip.on { background: var(--btn); color: #1E1503; }
+:root.lion.vio[data-theme] .chip.on { box-shadow: 0 4px 12px rgba(200,140,20,.4); }
+:root.lion.vio[data-theme] .sortmenu { background: #FFFBF1; }
+:root.lion.vio[data-theme="lion-dark"] .sortmenu { background: #17120A; }
+:root.lion.vio[data-theme] .switch.on { background: linear-gradient(150deg, #F0C14E, #B57A0C); }
+:root.lion.vio[data-theme] .mini { border: 1px solid var(--glass-b); }
+
+/* ---------- sheets, dialogs, lock screen ---------- */
+:root.lion.vio[data-theme="lion"] .sheet { background: linear-gradient(180deg, #FFFBF1 0%, #F6EEDD 100%); border-top: 2px solid #E2AA36; }
+:root.lion.vio[data-theme="lion-dark"] .sheet { background: linear-gradient(180deg, #1A140B 0%, #0B0907 100%); border-top: 2px solid #D9A230; }
+:root.lion.vio[data-theme="lion"] .cfm { background: #FFFBF1; border: 1.5px solid #E2AA36; }
+:root.lion.vio[data-theme="lion-dark"] .cfm { background: #17120A; border: 1.5px solid #D9A230; }
+/* lock screen: black and gold in both modes */
+:root.lion.vio[data-theme] .pinpage { --brand: #F5C24A; --brand-soft: rgba(245,194,74,.2); --text: #FFFFFF; --muted: rgba(255,236,190,.8); --line: rgba(240,190,80,.3); --card: rgba(255,255,255,.07);
+  color: #fff; background: radial-gradient(80% 50% at 85% 0%, rgba(255,170,40,.35), transparent 65%), linear-gradient(180deg, #17120A 0%, #0B0907 60%, #050403 100%); }
+:root.lion.vio[data-theme] .pinpage .logo { box-shadow: 0 0 22px rgba(255,180,50,.6), 0 12px 26px rgba(0,0,0,.5); }
+:root.lion.vio[data-theme] .pad button { border: 1.5px solid rgba(217,162,48,.75); box-shadow: inset 0 1px 0 rgba(255,230,170,.25), 0 0 10px rgba(240,170,40,.25), 0 6px 14px rgba(0,0,0,.4); }
+:root.lion.vio[data-theme] .pad button:active { background-color: rgba(245,194,74,.28); }
+:root.lion.vio[data-theme] .pad button.ic { border: 0; box-shadow: none; color: #F5C24A; }
+:root.lion.vio[data-theme] .pinpage .seg { border-color: rgba(240,190,80,.4); }
+:root.lion.vio[data-theme] .pinpage .pinowner { border: 1px solid rgba(240,190,80,.4); color: rgba(255,240,210,.9); }
+
+/* the add menu: two black-and-gold tiles, two glass tiles */
+:root.lion.vio[data-theme] .addgrid .addopt:nth-child(1), :root.lion.vio[data-theme] .addgrid .addopt:nth-child(4) { color: #FFF3D6; border-color: #D9A230;
+  background-color: #17120A; background-image: radial-gradient(120% 120% at 100% 0%, rgba(255,180,50,.30), transparent 60%), linear-gradient(160deg, #2C2210, #0C0904) !important;
+  box-shadow: inset 0 1px 0 rgba(255,230,170,.25), 0 0 14px rgba(240,170,40,.35), 0 4px 0 #050403, 0 12px 22px rgba(0,0,0,.3) !important; }
+:root.lion.vio[data-theme] .addgrid .addopt:nth-child(1) small, :root.lion.vio[data-theme] .addgrid .addopt:nth-child(4) small { color: rgba(255,236,190,.8); }
+
+/* dark mode details */
+:root.lion.vio[data-theme="lion-dark"] .field { color-scheme: dark; }
+:root.lion.vio[data-theme="lion-dark"] .btn.payb, :root.lion.vio[data-theme="lion-dark"] .seg button.on.pay { color: #052E14; }
+:root.lion.vio[data-theme="lion-dark"] .btn.debtb { color: #2B1206; }
+:root.lion.vio[data-theme="lion-dark"] .btn.expb { color: #3A0612; }
+:root.lion.vio[data-theme="lion-dark"] .agebar.age1b { background: #2A2508; color: #FACC15; }
+:root.lion.vio[data-theme="lion-dark"] .agebar.age2b { background: #2B1708; color: #FB923C; }
+:root.lion.vio[data-theme="lion-dark"] .pp-num, :root.lion.vio[data-theme="lion-dark"] .pp-item[open] .pp-chev { color: #111; }
+:root.lion.vio[data-theme="lion-dark"] .lc-tip { fill: #2C2210; }
+:root.lion.vio[data-theme="lion-dark"] .srow .si { box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 4px 10px rgba(0,0,0,.35); }
+
+/* ---------- bottom menu: glass pill with a gold rim; the open section sits on gold ---------- */
+:root.lion.vio[data-theme]:not(.pc) nav { border: 1.5px solid #E2AA36;
+  background: linear-gradient(180deg, rgba(255,255,255,.94), rgba(250,241,220,.94)) !important;
+  box-shadow: inset 0 1px 0 #fff, 0 0 16px rgba(240,170,40,.45), 0 14px 28px rgba(90,60,5,.25) !important; }
+:root.lion.vio[data-theme="lion-dark"]:not(.pc) nav { border-color: #D9A230;
+  background: linear-gradient(180deg, rgba(30,24,14,.95), rgba(8,6,4,.96)) !important;
+  box-shadow: inset 0 1px 0 rgba(255,230,170,.2), 0 0 18px rgba(240,170,40,.40), 0 14px 28px rgba(0,0,0,.5) !important; }
+:root.lion.vio[data-theme="lion"] nav { color-scheme: light; }
+:root.lion.vio[data-theme="lion"] nav button { color: #6E5B38; }
+:root.lion.vio[data-theme="lion-dark"] nav button { color: rgba(255,236,200,.68); }
+:root.lion.vio[data-theme] nav button.on { color: #1E1503; }
+:root.lion.vio[data-theme]:not(.pc) nav button.on::before { background: var(--btn); border: 1px solid rgba(255,240,190,.8);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.7), inset 0 -4px 8px rgba(120,70,0,.3), 0 0 10px rgba(240,170,40,.5), 0 6px 12px rgba(90,60,5,.3); }
+:root.lion.vio[data-theme="lion"] nav button svg.ivio { filter: none; }
+:root.lion.vio[data-theme] nav .navplus span { color: #1E1503; border: 2px solid rgba(255,244,205,.9) !important;
+  background: radial-gradient(circle at 34% 24%, rgba(255,255,255,.9), rgba(255,255,255,.15) 38%, rgba(255,255,255,0) 58%), linear-gradient(150deg, #FFE08A, #E3A82B 55%, #9C6608) !important;
+  box-shadow: inset 0 -6px 10px rgba(120,70,0,.4), 0 0 18px rgba(255,180,50,.7), 0 10px 22px rgba(60,40,5,.4) !important; }
+:root.lion.vio[data-theme] nav .navbadge { box-shadow: 0 0 0 2px #F6EEDD; }
+:root.lion.vio[data-theme="lion-dark"] nav .navbadge { box-shadow: 0 0 0 2px #0B0907; }
+/* computer: the side menu */
+:root.lion.vio.pc[data-theme="lion"] nav { background: linear-gradient(180deg, #FFFBF1 0%, #F3E6CC 100%) !important; border-right: 1.5px solid #E2AA36; box-shadow: 4px 0 20px rgba(120,80,10,.18) !important; }
+:root.lion.vio.pc[data-theme="lion-dark"] nav { background: linear-gradient(180deg, #1A140B 0%, #070604 100%) !important; border-right: 1.5px solid #D9A230; box-shadow: 4px 0 20px rgba(0,0,0,.5) !important; }
+:root.lion.vio.pc[data-theme="lion"] nav .nbrand, :root.lion.vio.pc[data-theme="lion"] nav .nbrand b { color: #17110A; }
+:root.lion.vio.pc[data-theme="lion-dark"] nav .nbrand, :root.lion.vio.pc[data-theme="lion-dark"] nav .nbrand b { color: #F5C24A; }
+:root.lion.vio.pc[data-theme] nav .nver { color: var(--muted); }
+:root.lion.vio.pc[data-theme] nav button:hover { background: var(--brand-soft); }
+:root.lion.vio.pc[data-theme] nav button.on { background: var(--btn); color: #1E1503; box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 0 10px rgba(240,170,40,.4); }
+
+/* ---------- main screen: kassa card with the glass coin on a gold stand ---------- */
+.lcard { position: relative; display: block; width: 100%; max-width: 560px; height: 178px; margin: 8px 0 14px; text-align: left; color: var(--text); cursor: pointer; }
+.lcard .lc-bg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible;
+  filter: drop-shadow(0 0 7px rgba(245,180,50,.75)) drop-shadow(0 10px 16px rgba(110,70,5,.22)); }
+:root.lion.vio[data-theme="lion-dark"] .lcard .lc-bg { filter: drop-shadow(0 0 8px rgba(245,160,30,.75)) drop-shadow(0 12px 18px rgba(0,0,0,.55)); }
+.lcard .lc-ttl { position: absolute; left: 18px; top: 16px; right: 118px; font-size: 19px; font-weight: 850; letter-spacing: -.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lcard .lc-amt { position: absolute; left: 18px; top: 48px; right: 140px; display: flex; align-items: center; gap: 10px; min-width: 0; }
+.lcard .lc-amt b { font-weight: 850; letter-spacing: -.8px; line-height: 1.15; white-space: nowrap; }
+.lcard .lc-amt b.neg { color: var(--red); }
+.lcard .lc-eye { flex: none; width: 46px; height: 32px; border-radius: 12px; display: grid; place-items: center; color: #F5C24A;
+  background: linear-gradient(180deg, #2A2112, #0A0805); border: 1.5px solid #D9A230; box-shadow: inset 0 1px 0 rgba(255,230,170,.3), 0 0 8px rgba(240,170,40,.45); }
+.lcard .lc-eye svg { width: 21px; height: 21px; }
+.lcard .lc-sub { position: absolute; left: 9px; right: 9px; bottom: 9px; height: 66px; border-radius: 18px; display: grid; grid-template-columns: 1fr 1px 1fr; align-items: center;
+  border-top: 1px solid rgba(226,170,54,.55); background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.15)); }
+:root.lion.vio[data-theme="lion-dark"] .lcard .lc-sub { background: linear-gradient(180deg, rgba(255,230,170,.07), rgba(255,230,170,.02)); }
+.lcard .lc-sub .sep { height: 40px; background: rgba(200,150,40,.45); }
+.lcard .lc-st { padding: 0 8px 0 12px; min-width: 0; }
+.lcard .lc-st small { display: block; font-size: 13px; font-weight: 650; color: var(--text); opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lcard .lc-st b { display: block; font-weight: 850; letter-spacing: -.3px; white-space: nowrap; }
+.lcard:active { transform: scale(.985); }
+.lcard .kc-stand { position: absolute; right: -12px; top: -53px; width: 160px; height: 160px; pointer-events: none; }
+.lcard .kcoin { right: 27px; top: -12px; width: 82px; height: 82px; }
+.lcard .kcoin .spin { animation-duration: 9s; }
+.lcard .kcoin .f::after { animation-duration: 9s; }
+/* glass coin with a gold manat sign */
+.lcard .kcoin .l { background: linear-gradient(90deg, rgba(255,255,255,.03), rgba(255,255,255,.10) 45%, rgba(200,200,200,.03)); }
+.lcard .kcoin .f { background: radial-gradient(circle at 30% 24%, rgba(255,255,255,.85) 0, rgba(255,255,255,.22) 22%, rgba(255,255,255,.05) 55%, rgba(255,255,255,.30) 100%);
+  box-shadow: inset 0 0 0 3px rgba(255,255,255,.85), inset 0 -6px 12px rgba(120,90,30,.25), inset 0 6px 10px rgba(255,255,255,.7), 0 0 10px rgba(255,255,255,.45); }
+.lcard .kcoin .f::before { border-color: rgba(255,255,255,.7); box-shadow: none; }
+.lcard .kcoin .f span { font-size: 44px; color: #E9A817; background: linear-gradient(180deg, #FFE48A, #E9A817 55%, #A86A06); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  text-shadow: none; filter: drop-shadow(0 2px 1px rgba(110,70,0,.55)); }
+
+/* ---------- main screen: today card ---------- */
+.ltoday { padding: 12px 10px 14px !important; cursor: pointer; }
+.lt-head { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 10px; }
+.lt-cal { width: 30px; height: 30px; flex: none; color: #B57A0C; }
+:root.lion.vio[data-theme="lion-dark"] .lt-cal { color: #F5C24A; }
+.lt-head small { display: block; font-size: 13px; color: var(--text); opacity: .85; line-height: 1.2; }
+.lt-head b { display: block; font-size: 17px; font-weight: 850; color: var(--text); line-height: 1.2; }
+.lt-row { display: grid; grid-template-columns: repeat(3, 1fr); }
+.lt-c { text-align: center; padding: 0 4px; min-width: 0; }
+.lt-c + .lt-c { border-left: 1.5px solid rgba(200,150,40,.5); }
+.lt-c small { display: block; font-size: 14px; color: var(--text); opacity: .9; }
+.lt-c b { display: block; margin-top: 2px; font-weight: 850; letter-spacing: -.3px; color: var(--text); white-space: nowrap; }
+.ltoday:active { transform: scale(.985); }
+
+/* ---------- main screen: search row, two quick buttons, month row ---------- */
+:root.lion.vio[data-theme] .vs-in { height: 48px; border: 1.5px solid var(--glass-b); box-shadow: var(--shadow); color: var(--muted); }
+:root.lion.vio[data-theme] .vs-in svg { color: var(--text); }
+:root.lion.vio[data-theme] .vs-f { width: 58px; height: 48px; border-radius: 16px; color: #1E1503; border: 1.5px solid rgba(255,240,190,.9);
+  background: radial-gradient(circle at 35% 22%, rgba(255,255,255,.7), rgba(255,255,255,0) 50%), linear-gradient(160deg, #FFE48A, #E3A82B 55%, #A86E0A);
+  box-shadow: inset 0 -4px 8px rgba(120,70,0,.35), 0 0 12px rgba(245,180,50,.55), 0 6px 12px rgba(110,70,5,.25); }
+:root.lion.vio[data-theme="lion-dark"] .vs-f { color: #F5C24A; border-color: #D9A230; background: linear-gradient(180deg, #2A2112, #0A0805); box-shadow: inset 0 1px 0 rgba(255,230,170,.3), 0 0 12px rgba(240,170,40,.5); }
+.lquick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 12px; }
+.lq { display: flex; align-items: center; gap: 8px; min-height: 58px; padding: 6px 10px 6px 8px; border-radius: 22px; text-align: left; color: var(--text);
+  background-color: var(--card); background-image: linear-gradient(180deg, var(--glass-sheen), rgba(255,255,255,0) 55%); border: 1.5px solid var(--glass-b); box-shadow: var(--shadow);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); transition: transform .08s ease; }
+.lq img { width: 44px; height: 40px; object-fit: contain; flex: none; filter: drop-shadow(0 3px 4px rgba(60,40,5,.35)); }
+.lq b { font-size: 15px; font-weight: 800; line-height: 1.2; min-width: 0; }
+.lq:active, .lrow:active { transform: scale(.97); }
+.lrow { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 54px; padding: 8px 14px; border-radius: 22px; text-align: left; color: var(--text);
+  background-color: var(--card); background-image: linear-gradient(180deg, var(--glass-sheen), rgba(255,255,255,0) 55%); border: 1.5px solid var(--glass-b); box-shadow: var(--shadow);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.lrow .lr-ic { width: 26px; height: 26px; flex: none; color: #B57A0C; }
+:root.lion.vio[data-theme="lion-dark"] .lrow .lr-ic { color: #F5C24A; }
+.lrow .grow { min-width: 0; }
+.lrow .grow > b { display: block; font-size: 15px; font-weight: 800; }
+.lrow small { display: block; font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lrow small b { color: var(--text); }
+.lrow small b.neg { color: var(--red); }
+.lrow .chev { font-size: 22px; font-weight: 700; color: var(--text); }
+:root.lion.vio[data-theme] .sec b { text-shadow: 0 0 8px var(--bg); }
+@media (max-width: 359px) { .lq b { font-size: 13.5px; } .lq img { width: 36px; } }
