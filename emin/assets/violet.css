@@ -192,7 +192,7 @@
 :root.vio.pc nav .navplus:hover { background: none; }
 
 /* ---------- main screen: dark glass card with the wallet ---------- */
-.vcard { position: relative; display: block; width: 100%; max-width: 560px; height: 214px; margin: 30px 0 16px; text-align: left; color: #fff; }
+.vcard { position: relative; display: block; width: 100%; max-width: 560px; height: 214px; margin: 8px 0 16px; text-align: left; color: #fff; }
 .vcard .vc-bg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible;
   filter: drop-shadow(0 0 8px rgba(176,130,255,.55)) drop-shadow(0 16px 20px rgba(25,8,80,.42)); }
 .vcard .vc-chip { position: absolute; left: 13px; top: 13px; display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 13px 0 4px; max-width: 54%;
@@ -218,36 +218,11 @@
 .vcard .vc-st small { display: block; font-size: 12px; font-weight: 600; color: rgba(232,222,255,.82); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .vcard .vc-st b { display: block; font-weight: 800; letter-spacing: -.2px; color: #fff; white-space: nowrap; }
 .vcard:active { transform: scale(.985); }
-/* artwork: halo, gold orbit (behind and in front of the wallet), the wallet and two gold coins */
-.vcard .vc-art { position: absolute; right: 4px; top: -30px; width: 172px; height: 150px; pointer-events: none; }
-.vcard .vc-halo { position: absolute; left: 10px; top: 18px; width: 160px; height: 120px; border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(255,186,110,.55), rgba(220,120,255,.28) 55%, rgba(160,90,255,0)); filter: blur(6px); }
-.vcard .vc-orbit { position: absolute; left: -2px; top: 46px; width: 176px; height: 106px; overflow: visible; }
-.vcard .vc-orbit ellipse, .vcard .vc-orbit path { fill: none; stroke: #FFC66E; stroke-width: 2.4; stroke-linecap: round; filter: drop-shadow(0 0 3px rgba(255,170,60,.95)); }
-.vcard .vc-orbit.back { opacity: .5; }
-.vcard .vc-wallet { position: absolute; right: 24px; bottom: 2px; width: 116px; height: auto; filter: drop-shadow(0 10px 12px rgba(10,0,40,.55)); }
-.vcoin { position: absolute; perspective: 600px; pointer-events: none; }
-.vcoin .spin { display: block; position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transform: rotateY(-20deg) rotateX(8deg); }
-.vcoin .l { display: block; position: absolute; inset: 0; border-radius: 50%; background: linear-gradient(90deg, #7A4B03, #F2C24E 45%, #6E4303); }
-.vcoin .f { position: absolute; inset: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; overflow: hidden; backface-visibility: hidden;
-  background: radial-gradient(circle at 32% 26%, #FFF8D2 0, #FFDD6E 20%, #F4B828 48%, #C98510 76%, #8E5B08 100%);
-  box-shadow: inset 0 0 0 3px rgba(255,240,180,.35), inset 0 -6px 10px rgba(110,60,0,.45), inset 0 5px 8px rgba(255,255,255,.55); }
-.vcoin .f::before { content: ''; position: absolute; inset: 14%; border-radius: 50%; border: 2px solid rgba(255,236,170,.65); box-shadow: 0 1px 0 rgba(120,70,0,.4); }
-.vcoin .f span { font: 800 28px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #9A6205; margin-top: -1px;
-  text-shadow: 0 1px 0 #FFEBA8, 0 -1px 0 rgba(90,50,0,.45); }
-.vcoin .f::after { content: ''; position: absolute; top: -60%; left: -80%; width: 55%; height: 220%; transform: rotate(25deg);
-  background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.8), rgba(255,255,255,0)); }
-.vcoin .f.b { transform: rotateY(180deg) translateZ(4.5px); }
-.vcoin.front { left: 22px; bottom: 4px; width: 50px; height: 50px; filter: drop-shadow(0 6px 6px rgba(10,0,40,.5)); animation: vcBob 4.5s ease-in-out infinite; }
-.vcoin.front .spin { animation: vcSpin 9s cubic-bezier(.45,0,.2,1) infinite; }
-.vcoin.front .f::after { animation: vcShine 9s ease-in-out infinite; }
-.vcoin.top { right: 42px; top: -6px; width: 42px; height: 42px; filter: drop-shadow(0 4px 5px rgba(10,0,40,.45)); animation: vcBob 5s ease-in-out -2s infinite; }
-.vcoin.top .spin { transform: rotateY(24deg) rotateX(10deg) rotateZ(-8deg); }
-.vcoin.top .f span { font-size: 23px; }
-@keyframes vcSpin { 0%, 78% { transform: rotateY(-20deg) rotateX(8deg); } 100% { transform: rotateY(340deg) rotateX(8deg); } }
-@keyframes vcBob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
-@keyframes vcShine { 0%, 30% { left: -80%; } 46%, 100% { left: 140%; } }
-@media (prefers-reduced-motion: reduce) { .vcoin, .vcoin .spin, .vcoin .f::after { animation: none !important; } }
+/* the 3D metal stand (same as the green theme) with the glass manat coin; the coin turns over every 9 s */
+.vcard .kc-stand { position: absolute; right: 14px; top: 8px; width: 132px; height: 132px; pointer-events: none; }
+.vcard .kcoin { top: 14px; }
+.vcard .kcoin .spin { animation-duration: 9s; }
+.vcard .kcoin .f::after { animation-duration: 9s; }
 
 /* ---------- main screen: today card with a 3D calendar ---------- */
 .vtoday { display: flex; align-items: center; gap: 8px; padding: 12px 10px 12px 6px !important; }
@@ -281,3 +256,33 @@
 :root.vio[data-theme="violet-dark"] .vcal-back { box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 8px 16px rgba(0,0,0,.5); }
 /* small phones: the logo tile gives its room to the title */
 @media (max-width: 379px) { :root.vio .tlogo { display: none; } }
+
+/* ---------- main screen: «Xərc əlavə et» / «Müştəri əlavə et» cards and the search row ---------- */
+.vquick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 12px; }
+.vq { position: relative; display: flex; align-items: center; gap: 8px; min-height: 92px; padding: 10px 30px 10px 8px; border-radius: 24px; text-align: left; overflow: hidden;
+  -webkit-backdrop-filter: blur(16px) saturate(1.35); backdrop-filter: blur(16px) saturate(1.35); transition: transform .08s ease; }
+.vq:active { transform: scale(.97); }
+.vq b { font-size: 15px; font-weight: 800; line-height: 1.25; min-width: 0; }
+.vq-ic { width: 66px; height: 66px; flex: none; display: grid; place-items: center; }
+.vq-ic img { width: 64px; height: auto; filter: drop-shadow(0 6px 8px rgba(20,0,60,.35)); }
+.vq-ic img.emo { width: 54px; height: 54px; vertical-align: 0; }
+.vq-go { position: absolute; right: 8px; top: 10px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 18px; font-weight: 800; line-height: 1; padding-bottom: 2px; }
+.vq-dark { color: #fff; border: 1px solid rgba(200,175,255,.55);
+  background: radial-gradient(120% 120% at 100% 0%, rgba(170,120,255,.45), transparent 60%), linear-gradient(160deg, #4A25B6, #24105E);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 0 14px rgba(150,100,255,.3), 0 4px 0 #1A0A4C, 0 12px 22px rgba(40,15,110,.3); }
+.vq-dark .vq-go { background: rgba(255,255,255,.14); border: 1px solid rgba(220,200,255,.45); color: #fff; }
+.vq-light { color: var(--text); border: 1px solid var(--glass-b); background-color: var(--card);
+  background-image: linear-gradient(180deg, var(--glass-sheen), rgba(255,255,255,0) 52%), radial-gradient(120% 120% at 0% 100%, rgba(255,214,140,.30), transparent 60%);
+  box-shadow: inset 0 1px 0 var(--glass-hi), 0 4px 0 rgba(70,40,150,.14), 0 12px 22px rgba(70,40,150,.14); }
+:root.vio[data-theme="violet-dark"] .vq-light { box-shadow: inset 0 1px 0 var(--glass-hi), 0 4px 0 rgba(0,0,0,.4), 0 12px 22px rgba(0,0,0,.35); }
+.vq-light .vq-go { background: var(--brand-soft); border: 1px solid var(--glass-b); color: var(--brand); }
+.vsearch { display: flex; gap: 10px; align-items: center; margin: 0 0 12px; }
+.vs-in { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; height: 50px; padding: 0 16px; border-radius: 26px; text-align: left; color: var(--muted); font-size: 15px;
+  background-color: var(--card); border: 1px solid var(--glass-b); background-image: linear-gradient(180deg, var(--glass-sheen), rgba(255,255,255,0) 55%);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: var(--shadow); }
+.vs-in svg { width: 22px; height: 22px; color: var(--brand); flex: none; }
+.vs-f { width: 60px; height: 50px; flex: none; border-radius: 22px; display: grid; place-items: center; color: #fff; border: 1px solid rgba(220,200,255,.55);
+  background: radial-gradient(circle at 35% 22%, rgba(255,255,255,.55), rgba(255,255,255,0) 50%), linear-gradient(150deg, #8C5CFF, #5B2ED6 55%, #3A1A9C);
+  box-shadow: inset 0 -4px 8px rgba(20,0,70,.35), 0 0 12px rgba(150,100,255,.4), 0 4px 0 #2A0F7A, 0 10px 18px rgba(60,25,160,.3); }
+.vs-f svg { width: 24px; height: 24px; }
+.vs-in:active, .vs-f:active { transform: scale(.97); }
