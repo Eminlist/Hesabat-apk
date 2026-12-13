@@ -1,0 +1,47 @@
+name: Build Windows EXE
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'emin/**'
+      - 'pc/**'
+      - '.github/workflows/build-windows.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: pc/package-lock.json
+
+      - name: Test calculations
+        run: node emin/tests/calc.test.js
+
+      - name: Install Windows app dependencies
+        working-directory: pc
+        run: npm ci
+
+      - name: Build Windows installer
+        working-directory: pc
+        run: npm run dist
+
+      - name: Upload EXE installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: MyFinance-Windows-Installer
+          path: pc/dist/*.exe
+          if-no-files-found: error
+          retention-days: 30
