@@ -842,30 +842,30 @@ function greenHome(td, f, B, due, recs, debts, ops) {
   const dark = theme === 'dark';
   const tx = (x, y0, w, h, fs, cls, html, extra) => `<span class="lt ${cls}" style="${LP(x, y0, w, h)};${LF(fs)}${extra || ''}">${html}</span>`;
   const hit = (x, y0, w, h, r, a, v, lbl, extra) => `<button class="lhit" style="${LP(x, y0, w, h)};border-radius:calc(${r}*var(--u))${extra || ''}" data-a="${a}"${v != null ? ` data-v="${v}"` : ''} aria-label="${esc(lbl)}"></button>`;
-  const cell = (cx, w, lbl, v) => tx(cx - w / 2, 604, w, 34, 30, 'lt-c g-cl', esc(lbl)) + tx(cx - w / 2, 638, w, 48, lfz(v, 40, w), 'lt-c g-cv num' + (v < 0 ? ' neg' : ''), lmoney(v));
+  const cell = (cx, w, lbl, v) => tx(cx - w / 2, 604, w, 34, 30, 'lt-c g-cl', esc(lbl)) + tx(cx - w / 2, 638, w, 48, lfz(v, 38, w), 'lt-c g-cv num' + (v < 0 ? ' neg' : ''), lmoney(v));
   return `<div class="gstage" aria-label="${esc(APP_NAME)}">
     <span class="lcoin" style="${dark ? LP(480, 129, 160, 156) : LP(480, 130, 154, 154)}" aria-hidden="true"><img src="${dark ? 'green/coin-dark.webp' : 'green/coin-light.webp'}" alt="" draggable="false"></span>
     ${tx(84, 36, 300, 68, 52, 'lt-title', 'Hesabat', ';width:max-content')}
     ${hit(612, 25, 95, 93, 26, 'settings', null, L('Ayarlar'))}
     ${hit(34, 142, 670, 316, 36, 'openReport', null, L('Aylıq hesabat'))}
-    ${tx(88, 176, 330, 46, 37, 'lt-strong lt-val', `${esc(MONTHS()[+m - 1])} ${y} <i class="lt-arrow">▼</i>`)}
+    ${tx(88, 176, 330, 46, 35, 'lt-strong lt-val', `${esc(MONTHS()[+m - 1])} ${y} <i class="lt-arrow">▼</i>`)}
     ${tx(84, 226, 260, 36, 30, 'lt-sub', esc(L('Bu ayın gəliri')))}
     ${hideNums ? `<span class="ldots" style="${LP(86, 286, 126, 17)}"><i></i><i></i><i></i><i></i></span>`
-      : tx(84, 270, 152, 48, lfz(M.income, 40, 152), 'lt-strong lt-amt', lmoney(M.income))}
+      : tx(84, 270, 152, 48, lfz(M.income, 38, 152), 'lt-strong lt-amt', lmoney(M.income))}
     <button class="lhit leye" style="${LP(240, 272, 60, 56)};border-radius:calc(14*var(--u))" data-a="eye" aria-label="eye">${hideNums ? I.eyeOff : I.eye}</button>
-    ${tx(62, 336, 186, 34, 28, 'lt-lbl', esc(L('Ümumi borc')))}${tx(62, 366, 186, 48, lfz(debt, 40, 186), 'lt-val num', lmoney(debt))}
-    ${tx(292, 336, 178, 34, 28, 'lt-lbl', esc(L('Bu ayın xərci')))}${tx(292, 366, 178, 48, lfz(M.expense, 40, 178), 'lt-val num', lmoney(M.expense))}
-    ${tx(497, 336, 186, 34, 28, 'lt-lbl', esc(L('Bu ayın qalığı')))}${tx(497, 366, 186, 48, lfz(M.net, 40, 186), 'lt-val num' + (M.net < 0 ? ' neg' : ''), lmoney(M.net))}
+    ${tx(62, 336, 186, 34, 28, 'lt-lbl', esc(L('Ümumi borc')))}${tx(62, 366, 186, 48, lfz(debt, 38, 186), 'lt-val num', lmoney(debt))}
+    ${tx(292, 336, 178, 34, 28, 'lt-lbl', esc(L('Bu ayın xərci')))}${tx(292, 366, 178, 48, lfz(M.expense, 38, 178), 'lt-val num', lmoney(M.expense))}
+    ${tx(497, 336, 186, 34, 28, 'lt-lbl', esc(L('Bu ayın qalığı')))}${tx(497, 366, 186, 48, lfz(M.net, 38, 186), 'lt-val num' + (M.net < 0 ? ' neg' : ''), lmoney(M.net))}
     ${hit(130, 492, 476, 210, 30, 'openKassaDay', null, L('Kassa'))}
     ${hit(58, 505, 66, 84, 18, 'kday', -1, '‹')}${hit(614, 505, 68, 84, 18, 'kday', 1, '›', d >= td ? ';opacity:.45' : '')}
-    ${tx(303, 516, 240, 30, 22, 'g-dsub', esc(dayLbl))}${tx(303, 538, 300, 40, 34, 'g-day', `${+dd} ${esc(MONTHS()[+dm - 1])} ${dy}`)}
+    ${tx(303, 516, 240, 30, 22, 'g-dsub', esc(dayLbl))}${tx(303, 538, 300, 40, 31, 'g-day', `${+dd} ${esc(MONTHS()[+dm - 1])} ${dy}`)}
     ${cell(162, 190, L('Gəlir'), F.income)}${cell(370, 190, L('Xərc'), F.expense)}${cell(577, 190, L('Qalıq'), F.net)}
     ${hit(36, 738, 578, 88, 44, 'openAll', null, L('Axtar...'))}${tx(111, 762, 380, 42, 34, 'lt-ph', esc(L('Axtar...')))}
     ${hit(614, 736, 92, 92, 30, 'openAll', null, L('Axtar...'))}
-    ${hit(34, 853, 326, 108, 54, 'add', 'out', L('Xərc əlavə et'))}${tx(160, 880, 196, 52, 31, 'lt-btn', esc(L('Xərc əlavə et')))}
-    ${hit(378, 853, 326, 108, 54, 'newCust', null, L('Müştəri əlavə et'))}${tx(485, 880, 216, 52, 31, 'lt-btn', esc(L('Müştəri əlavə et')))}
-    ${hit(34, 983, 670, 96, 48, 'allIncome', null, L('Bütün dövrün gəliri'))}${tx(129, 1010, 480, 44, 32, 'lt-btn', esc(L('Bütün dövrün gəliri')))}
-    ${hit(34, 1103, 670, 118, 58, 'topCust', null, L('Ən çox iş verən müştərilər'))}${tx(150, 1147, 454, 46, 32, 'lt-btn lt-mid', esc(L('Ən çox iş verən müştərilər')))}
+    ${hit(34, 853, 326, 108, 54, 'add', 'out', L('Xərc əlavə et'))}${tx(160, 880, 196, 52, 29, 'lt-btn', esc(L('Xərc əlavə et')))}
+    ${hit(378, 853, 326, 108, 54, 'newCust', null, L('Müştəri əlavə et'))}${tx(485, 880, 216, 52, 28, 'lt-btn', esc(L('Müştəri əlavə et')))}
+    ${hit(34, 983, 670, 96, 48, 'allIncome', null, L('Bütün dövrün gəliri'))}${tx(129, 1010, 480, 44, 30, 'lt-btn', esc(L('Bütün dövrün gəliri')))}
+    ${hit(34, 1103, 670, 118, 58, 'topCust', null, L('Ən çox iş verən müştərilər'))}${tx(150, 1147, 454, 46, 30, 'lt-btn lt-mid', esc(L('Ən çox iş verən müştərilər')))}
   </div>
   <main style="padding-top:0">
     ${homeAlerts(td, due, debts, recs)}
