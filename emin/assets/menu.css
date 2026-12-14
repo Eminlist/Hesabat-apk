@@ -1,0 +1,37 @@
+/* ===== Rev 027: menus and pages, the same in Green Box and Gold Lion =====
+   1) every menu row (Ayarlar, Google Drive, Təhlükəsizlik and the menus that slide up) is its own glass button;
+   2) pages open faster: no costly background blur inside full-screen pages, and the main screen under an open
+      page is not drawn (its coin pauses) while the page covers it. */
+.sgroup { display: flex; flex-direction: column; gap: 9px; overflow: visible !important; border-radius: 0 !important;
+  background: none !important; border: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.srow { position: relative; border-radius: 20px; padding: 13px 15px; background-color: var(--card);
+  background-image: linear-gradient(180deg, var(--glass-sheen, rgba(255,255,255,.7)), rgba(255,255,255,0) 56%);
+  border: 1px solid var(--glass-b, rgba(255,255,255,.9));
+  box-shadow: inset 0 1px 0 var(--glass-hi, rgba(255,255,255,.9)), inset 0 -3px 8px rgba(0,0,0,.06), 0 6px 14px rgba(0,0,0,.10);
+  transition: transform .1s ease, box-shadow .1s ease; -webkit-tap-highlight-color: transparent; }
+.srow::after { content: ''; position: absolute; left: 10px; right: 10px; top: 1px; height: 45%; border-radius: 18px 18px 40% 40% / 18px 18px 12px 12px;
+  background: linear-gradient(180deg, rgba(255,255,255,.28), rgba(255,255,255,0)); pointer-events: none; }
+.srow:active { transform: scale(.975); background-color: var(--card); box-shadow: inset 0 2px 6px rgba(0,0,0,.12), 0 2px 6px rgba(0,0,0,.08); }
+.srow .st { border-bottom: 0 !important; margin: -13px 0; padding: 13px 0; }
+:root[data-theme="dark"] .srow, :root[data-theme="lion-dark"] .srow {
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.14), inset 0 -3px 8px rgba(0,0,0,.3), 0 6px 16px rgba(0,0,0,.45); }
+:root[data-theme="dark"] .srow::after, :root[data-theme="lion-dark"] .srow::after { background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,0)); }
+:root.lion[data-theme] .srow { border-color: rgba(214,168,72,.55); }
+html.pc .srow:hover { filter: brightness(1.03); }
+
+/* full-screen pages: the page background is plain, so background blur there only costs speed */
+.page *, .sheet * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+/* the main screen under an open page is hidden from drawing; its coin waits (it turns again when the page closes) */
+html:not(.pc) #app:has(> .page) > :not(.page, .shade, .cfm-shade) { visibility: hidden; }
+#app:has(> .page) .lcoin img, #app:has(> .page) .kcoin, #app:has(> .page) .kcoin * { animation-play-state: paused; }
+
+/* page transitions: quicker in, and a short slide when going back */
+#app[data-anim="page"] .page { animation: pageIn .2s cubic-bezier(.2,.8,.2,1); }
+@keyframes pageBack { from { transform: translateX(-22px); opacity: .55; } to { transform: none; opacity: 1; } }
+#app[data-anim="back"] .page { animation: pageBack .18s cubic-bezier(.2,.8,.2,1); }
+
+/* the day card's right arrow (Rev 027): a separate picture over the sample; grey when the next day can't be opened */
+.larw { position: absolute; pointer-events: none; }
+.larw img { display: block; width: 100%; height: 100%; }
+.larw.off img { filter: grayscale(1) contrast(.75) brightness(1.04); }
+:root[data-theme="dark"] .larw.off img, :root[data-theme="lion-dark"] .larw.off img { filter: grayscale(1) contrast(.8) brightness(.8); }

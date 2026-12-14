@@ -894,57 +894,6 @@ html:not(.pc) nav .navplus span { margin-top: -32px; }
 
 </style>
 <style>
-/* Premium Gold theme — additive overrides; existing themes remain unchanged. */
-:root[data-theme="gold"] {
-  color-scheme: dark;
-  --bg:#090806; --card:#15120D; --text:#F5EBD5; --muted:#A99A7E; --line:#332918; --line2:#241D12;
-  --brand:#E3BD68; --brand-2:#B88A35; --brand-soft:#302514; --on-brand:#171106;
-  --debt:#FF986D; --debt-soft:#321B12; --pay:#71D69A; --pay-soft:#13291B;
-  --exp:#D3B7FF; --exp-soft:#261C36; --red:#FF7777; --red-soft:#351616; --amber:#F2C66B; --amber-soft:#30230F;
-  --hero:radial-gradient(120% 140% at 100% 0%,rgba(239,199,111,.27),transparent 55%),linear-gradient(150deg,#302414 0%,#171108 58%,#090806 100%);
-  --hero-ink:#FFE9B3; --hero-sub:rgba(255,233,179,.75); --hero-chip:rgba(239,199,111,.13); --hero-line:rgba(239,199,111,.24);
-  --btn:linear-gradient(140deg,#F7D98E 0%,#D9B45A 48%,#A77B2B 100%); --btn-ink:#1A1306;
-  --shadow:0 1px 0 rgba(239,199,111,.07) inset,0 10px 30px rgba(0,0,0,.46);
-  --shadow-hero:0 18px 40px rgba(0,0,0,.56),0 0 0 1px rgba(239,199,111,.25) inset;
-  --nav:rgba(15,13,9,.9); --shade:rgba(0,0,0,.65);
-  --mist:radial-gradient(900px 520px at 85% -8%,rgba(217,180,90,.13),transparent 62%),radial-gradient(800px 600px at 60% 110%,rgba(217,180,90,.07),transparent 60%);
-}
-:root[data-theme="gold-light"] {
-  color-scheme: light;
-  --bg:#F7F3E9; --card:#FFFEFA; --text:#282114; --muted:#82765F; --line:#E8DFC9; --line2:#F1EBDD;
-  --brand:#A77B2B; --brand-2:#805B1D; --brand-soft:#F3E9D2; --on-brand:#FFFDF7;
-  --debt:#C45C2B; --debt-soft:#FBEADF; --pay:#27834A; --pay-soft:#E7F4E8;
-  --exp:#7251A8; --exp-soft:#F0EAF8; --red:#C83D3D; --red-soft:#FBEAEA; --amber:#A66B10; --amber-soft:#F9F0D9;
-  --hero:linear-gradient(140deg,#F1DDAE 0%,#D8B66C 52%,#A77B2B 100%);
-  --hero-ink:#241A0A; --hero-sub:rgba(36,26,10,.72); --hero-chip:rgba(255,255,255,.24); --hero-line:rgba(80,55,12,.2);
-  --btn:linear-gradient(140deg,#C69A45,#A77B2B 60%,#805B1D); --btn-ink:#FFFCF4;
-  --shadow:0 1px 2px rgba(55,40,15,.04),0 8px 24px rgba(55,40,15,.08);
-  --shadow-hero:0 14px 30px rgba(167,123,43,.23);
-  --nav:rgba(255,254,250,.94); --shade:rgba(30,22,10,.42); --mist:none;
-}
-:root[data-theme="gold"] .tbtn,:root[data-theme="gold"] .iconbtn {border:1px solid var(--line);color:var(--brand)}
-:root[data-theme="gold"] nav {border-top:1px solid var(--line);box-shadow:0 -10px 30px rgba(0,0,0,.55)}
-:root[data-theme="gold"] .list,:root[data-theme="gold"] .card,:root[data-theme="gold"] .hm-card,:root[data-theme="gold"] .hm-mini,:root[data-theme="gold"] .tile,:root[data-theme="gold"] .addopt {border:1px solid var(--line)}
-:root[data-theme="gold"] .hbal b,:root[data-theme="gold"] .bal b {background:linear-gradient(180deg,#FFF1C9 0%,#E9C46A 55%,#B88A2E 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
-.thpick .sw-gold-dark {background:linear-gradient(135deg,#302414,#D9B45A)}
-.thpick .sw-gold-light {background:linear-gradient(135deg,#F1DDAE,#A77B2B)}
-
-/* Aslan nişanı — yalnız Premium Qızılı mövzusunda görünür. */
-:root[data-theme="gold"] header::before,
-:root[data-theme="gold"] .hero::before {
-  content:"🦁"; position:absolute; z-index:1; right:13px; top:5px;
-  font-size:72px; line-height:1; opacity:.20; filter:saturate(.72);
-  pointer-events:none; transform:rotate(-8deg);
-}
-:root[data-theme="gold-light"] header::before,
-:root[data-theme="gold-light"] .hero::before {
-  content:"🦁"; position:absolute; z-index:1; right:13px; top:5px;
-  font-size:72px; line-height:1; opacity:.18; filter:saturate(.72);
-  pointer-events:none; transform:rotate(-8deg);
-}
-
-</style>
-<style>
 /* ===== Golden lion theme (Rev 023): light and dark mode.
    <html> gets both classes "vio" and "lion", so the violet glass layout is reused and only recoloured here.
    Every rule starts with :root.lion.vio[data-theme] so it wins over violet.css. ===== */
@@ -1388,6 +1337,46 @@ html:not(.pc) nav .navplus span { margin-top: -32px; }
 .hidenum .gstage .num:not(input)::after { font-size: calc(30 * var(--u)); }
 
 </style>
+<style>
+/* ===== Rev 027: menus and pages, the same in Green Box and Gold Lion =====
+   1) every menu row (Ayarlar, Google Drive, Təhlükəsizlik and the menus that slide up) is its own glass button;
+   2) pages open faster: no costly background blur inside full-screen pages, and the main screen under an open
+      page is not drawn (its coin pauses) while the page covers it. */
+.sgroup { display: flex; flex-direction: column; gap: 9px; overflow: visible !important; border-radius: 0 !important;
+  background: none !important; border: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.srow { position: relative; border-radius: 20px; padding: 13px 15px; background-color: var(--card);
+  background-image: linear-gradient(180deg, var(--glass-sheen, rgba(255,255,255,.7)), rgba(255,255,255,0) 56%);
+  border: 1px solid var(--glass-b, rgba(255,255,255,.9));
+  box-shadow: inset 0 1px 0 var(--glass-hi, rgba(255,255,255,.9)), inset 0 -3px 8px rgba(0,0,0,.06), 0 6px 14px rgba(0,0,0,.10);
+  transition: transform .1s ease, box-shadow .1s ease; -webkit-tap-highlight-color: transparent; }
+.srow::after { content: ''; position: absolute; left: 10px; right: 10px; top: 1px; height: 45%; border-radius: 18px 18px 40% 40% / 18px 18px 12px 12px;
+  background: linear-gradient(180deg, rgba(255,255,255,.28), rgba(255,255,255,0)); pointer-events: none; }
+.srow:active { transform: scale(.975); background-color: var(--card); box-shadow: inset 0 2px 6px rgba(0,0,0,.12), 0 2px 6px rgba(0,0,0,.08); }
+.srow .st { border-bottom: 0 !important; margin: -13px 0; padding: 13px 0; }
+:root[data-theme="dark"] .srow, :root[data-theme="lion-dark"] .srow {
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.14), inset 0 -3px 8px rgba(0,0,0,.3), 0 6px 16px rgba(0,0,0,.45); }
+:root[data-theme="dark"] .srow::after, :root[data-theme="lion-dark"] .srow::after { background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,0)); }
+:root.lion[data-theme] .srow { border-color: rgba(214,168,72,.55); }
+html.pc .srow:hover { filter: brightness(1.03); }
+
+/* full-screen pages: the page background is plain, so background blur there only costs speed */
+.page *, .sheet * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+/* the main screen under an open page is hidden from drawing; its coin waits (it turns again when the page closes) */
+html:not(.pc) #app:has(> .page) > :not(.page, .shade, .cfm-shade) { visibility: hidden; }
+#app:has(> .page) .lcoin img, #app:has(> .page) .kcoin, #app:has(> .page) .kcoin * { animation-play-state: paused; }
+
+/* page transitions: quicker in, and a short slide when going back */
+#app[data-anim="page"] .page { animation: pageIn .2s cubic-bezier(.2,.8,.2,1); }
+@keyframes pageBack { from { transform: translateX(-22px); opacity: .55; } to { transform: none; opacity: 1; } }
+#app[data-anim="back"] .page { animation: pageBack .18s cubic-bezier(.2,.8,.2,1); }
+
+/* the day card's right arrow (Rev 027): a separate picture over the sample; grey when the next day can't be opened */
+.larw { position: absolute; pointer-events: none; }
+.larw img { display: block; width: 100%; height: 100%; }
+.larw.off img { filter: grayscale(1) contrast(.75) brightness(1.04); }
+:root[data-theme="dark"] .larw.off img, :root[data-theme="lion-dark"] .larw.off img { filter: grayscale(1) contrast(.8) brightness(.8); }
+
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -1450,6 +1439,7 @@ window.I18N = {
   "Dünən": "Вчера",
   "Ümumi borc": "Общий долг",
   "Bu ayın gəliri": "Доход за месяц",
+  "Bu günün gəliri": "Доход за сегодня",
   "Bu ayın xərci": "Расход за месяц",
   "Bu ayın qalığı": "Остаток за месяц",
   "Bütün dövrün gəliri": "Доход за всё время",
@@ -2120,6 +2110,7 @@ window.I18N = {
   "Dünən": "Dün",
   "Ümumi borc": "Toplam borç",
   "Bu ayın gəliri": "Bu ayın geliri",
+  "Bu günün gəliri": "Bugünün geliri",
   "Bu ayın xərci": "Bu ayın gideri",
   "Bu ayın qalığı": "Bu ayın kalanı",
   "Bütün dövrün gəliri": "Tüm zamanların geliri",
@@ -2790,6 +2781,7 @@ window.I18N = {
   "Dünən": "Yesterday",
   "Ümumi borc": "Total debt",
   "Bu ayın gəliri": "This month's income",
+  "Bu günün gəliri": "Today's income",
   "Bu ayın xərci": "This month's expenses",
   "Bu ayın qalığı": "This month's balance",
   "Bütün dövrün gəliri": "All-time income",
@@ -4261,7 +4253,7 @@ window.I18N = {
 <script>
 'use strict';
 // My Finance™ — Kassa, Nisyə Dəftəri və Borclar
-const APP_VERSION = '3.1.3 Rev 025';
+const APP_VERSION = '3.1.3 Rev 026';
 const APP_NAME = 'My Finance™';
 const hasNative = typeof window.Android !== 'undefined';
 const C = window.MF;
@@ -4784,24 +4776,25 @@ function pushNative() {
 }
 
 // ---------- tema ----------
-// Selectable looks: green (Rev 026, built from the user's green sample), premium gold and golden lion; each has light/dark mode.
-const THEMES = ['light', 'dark', 'gold-light', 'gold', 'lion', 'lion-dark'];
-const THEME_STYLE = { light: 'green', dark: 'green', 'gold-light': 'gold', gold: 'gold', lion: 'lion', 'lion-dark': 'lion' };
-const THEME_BY = { green: { light: 'light', dark: 'dark' }, gold: { light: 'gold-light', dark: 'gold' }, lion: { light: 'lion', dark: 'lion-dark' } };
-const STYLE_NAMES = { green: 'Yaşıl', gold: 'Premium Qızılı', lion: 'NEXT GEN GOLD LION' };
-const isDarkTheme = t => t === 'dark' || t === 'gold' || t === 'lion-dark';
+// Selectable looks: Green Box (built from the user's green sample) and Gold Lion; each has light/dark mode.
+const THEMES = ['light', 'dark', 'lion', 'lion-dark'];
+const THEME_STYLE = { light: 'green', dark: 'green', lion: 'lion', 'lion-dark': 'lion' };
+const THEME_BY = { green: { light: 'light', dark: 'dark' }, lion: { light: 'lion', dark: 'lion-dark' } };
+const STYLE_NAMES = { green: 'Green Box', lion: 'Gold Lion' };
+const isDarkTheme = t => t === 'dark' || t === 'lion-dark';
 const themeLabel = t => L(STYLE_NAMES[THEME_STYLE[t]]) + ' · ' + L(isDarkTheme(t) ? 'Qaranlıq' : 'İşıqlı');
 const isVio = () => THEME_STYLE[theme] === 'violet';
 // the golden lion look is built on the violet glass layout (html gets both classes "vio" and "lion"); lion.css recolours it
 const isLion = () => THEME_STYLE[theme] === 'lion';
 const isGlass = () => isVio() || isLion();
-let theme = 'gold-light';
+let theme = 'light';
 try { theme = localStorage.getItem('mfTheme') || 'light'; } catch (e) {}
 let hideNums = false; // göz düyməsi: məbləğlər ••• kimi gizlənir
 try { hideNums = localStorage.getItem('mfHide') === '1'; } catch (e) {}
 function applyTheme() {
   if (theme === 'purple' || theme === 'violet') theme = 'light'; else if (theme === 'violet-dark') theme = 'dark'; // the removed violet look falls back to green
-  if (!THEMES.includes(theme)) theme = 'gold-light';
+  if (theme === 'gold-light') theme = 'lion'; else if (theme === 'gold') theme = 'lion-dark'; // the removed premium gold look moves to Gold Lion
+  if (!THEMES.includes(theme)) theme = 'light';
   document.documentElement.dataset.theme = theme;
   document.documentElement.classList.toggle('vio', isGlass());
   document.documentElement.classList.toggle('lion', isLion());
@@ -4809,8 +4802,7 @@ function applyTheme() {
   document.documentElement.lang = lang;
   if (!hasNative) return;
   // Keep native system bars in sync with the selected palette.
-  if (THEME_STYLE[theme] === 'gold' && Android.setBars) Android.setBars(theme === 'gold' ? '#090806' : '#F7F3E9', theme === 'gold' ? '#090806' : '#F7F3E9', theme === 'gold' ? '#090806' : '#F7F3E9', theme === 'gold');
-  else if (isLion() && Android.setBars) Android.setBars(theme === 'lion' ? '#6B5226' : '#0B0907', theme === 'lion' ? '#F6EEDD' : '#0B0907', theme === 'lion' ? '#F6EEDD' : '#0B0907', theme !== 'lion');
+  if (isLion() && Android.setBars) Android.setBars(theme === 'lion' ? '#6B5226' : '#0B0907', theme === 'lion' ? '#F6EEDD' : '#0B0907', theme === 'lion' ? '#F6EEDD' : '#0B0907', theme !== 'lion');
   else if (isVio() && Android.setBars) Android.setBars(theme === 'violet' ? '#1E0F4E' : '#0F0828', theme === 'violet' ? '#EAE2F8' : '#0C0722', theme === 'violet' ? '#EAE2F8' : '#0C0722', theme !== 'violet');
   else if (Android.setDarkBars) Android.setDarkBars(isDarkTheme(theme));
 }
@@ -5061,16 +5053,17 @@ function lionHome(td, f, B, due, recs, debts, ops) {
     <button class="lhit" style="${LP(499, 181, 79, 80)};border-radius:calc(17*var(--u))" data-a="settings" aria-label="${esc(L('Ayarlar'))}"></button>
     <button class="lhit" style="${LP(36, 298, 534, 262)};border-radius:calc(24*var(--u))" data-a="openReport" aria-label="${esc(L('Aylıq hesabat'))}"></button>
     ${tx(66, 324, 260, 40, 33, 'lt-strong', `${esc(MONTHS()[+m - 1])} ${y} <i class="lt-arrow">▼</i>`)}
-    ${tx(66, 366, 200, 34, 26, 'lt-sub', esc(L('Bu ayın gəliri')))}
+    ${tx(66, 366, 200, 34, 26, 'lt-sub', esc(L('Bu günün gəliri')))}
     ${hideNums ? `<span class="ldots" style="${LP(68, 418, 132, 18)}"><i></i><i></i><i></i><i></i></span>`
-      : tx(66, 406, 138, 44, lfz(M.income, 34, 138), 'lt-strong lt-amt', lmoney(M.income))}
+      : tx(66, 406, 138, 44, lfz(f.income, 34, 138), 'lt-strong lt-amt', lmoney(f.income))}
     <button class="lhit leye" style="${LP(207, 403, 60, 50)};border-radius:calc(14*var(--u))" data-a="eye" aria-label="eye">${hideNums ? I.eyeOff : I.eye}</button>
     ${tx(58, 472, 150, 30, 22, 'lt-lbl', esc(L('Ümumi borc')))}${tx(58, 500, 150, 44, lfz(debt, 33, 150), 'lt-val num', lmoney(debt))}
     ${tx(242, 472, 140, 30, 22, 'lt-lbl', esc(L('Bu ayın xərci')))}${tx(242, 500, 140, 44, lfz(M.expense, 33, 140), 'lt-val num', lmoney(M.expense))}
     ${tx(412, 472, 150, 30, 22, 'lt-lbl', esc(L('Bu ayın qalığı')))}${tx(412, 500, 150, 44, lfz(M.net, 33, 150), 'lt-val num' + (M.net < 0 ? ' neg' : ''), lmoney(M.net))}
     <button class="lhit" style="${LP(120, 590, 366, 176)};border-radius:calc(20*var(--u))" data-a="openKassaDay" aria-label="${esc(L('Kassa'))}"></button>
     <button class="lhit" style="${LP(52, 603, 62, 63)};border-radius:calc(14*var(--u))" data-a="kday" data-v="-1" aria-label="‹"></button>
-    <button class="lhit" style="${LP(492, 603, 62, 63)};border-radius:calc(14*var(--u))${d >= td ? ';opacity:.45' : ''}" data-a="kday" data-v="1" aria-label="›"></button>
+    <span class="larw${d >= td ? ' off' : ''}" style="${theme === 'lion-dark' ? LP(489, 595, 75, 76) : LP(487, 595, 75, 76)}" aria-hidden="true"><img src="${theme === 'lion-dark' ? 'data:image/webp;base64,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' : 'data:image/webp;base64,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'}" alt="" draggable="false"></span>
+    ${d >= td ? '' : `<button class="lhit" style="${LP(492, 603, 62, 63)};border-radius:calc(14*var(--u))" data-a="kday" data-v="1" aria-label="›"></button>`}
     ${tx(246, 600, 190, 26, 20, 'lt-sub', esc(dayLbl))}${tx(246, 626, 240, 34, 27, 'lt-strong', `${+dd} ${esc(MONTHS()[+dm - 1])} ${dy}`)}
     ${cell(134, 693, 160, L('Gəlir'), F.income, 34)}${cell(307, 693, 150, L('Xərc'), F.expense, 34)}${cell(474, 693, 160, L('Qalıq'), F.net, 34)}
     <button class="lhit" style="${LP(36, 791, 462, 70)};border-radius:calc(35*var(--u))" data-a="openAll" aria-label="${esc(L('Axtar...'))}"></button>
@@ -5110,15 +5103,15 @@ function greenHome(td, f, B, due, recs, debts, ops) {
     ${hit(612, 25, 95, 93, 26, 'settings', null, L('Ayarlar'))}
     ${hit(34, 142, 670, 316, 36, 'openReport', null, L('Aylıq hesabat'))}
     ${tx(88, 176, 330, 46, 35, 'lt-strong lt-val', `${esc(MONTHS()[+m - 1])} ${y} <i class="lt-arrow">▼</i>`)}
-    ${tx(84, 226, 260, 36, 30, 'lt-sub', esc(L('Bu ayın gəliri')))}
+    ${tx(84, 226, 260, 36, 30, 'lt-sub', esc(L('Bu günün gəliri')))}
     ${hideNums ? `<span class="ldots" style="${LP(86, 286, 126, 17)}"><i></i><i></i><i></i><i></i></span>`
-      : tx(84, 270, 152, 48, lfz(M.income, 38, 152), 'lt-strong lt-amt', lmoney(M.income))}
+      : tx(84, 270, 152, 48, lfz(f.income, 38, 152), 'lt-strong lt-amt', lmoney(f.income))}
     <button class="lhit leye" style="${LP(240, 272, 60, 56)};border-radius:calc(14*var(--u))" data-a="eye" aria-label="eye">${hideNums ? I.eyeOff : I.eye}</button>
     ${tx(62, 336, 186, 34, 28, 'lt-lbl', esc(L('Ümumi borc')))}${tx(62, 366, 186, 48, lfz(debt, 38, 186), 'lt-val num', lmoney(debt))}
     ${tx(292, 336, 178, 34, 28, 'lt-lbl', esc(L('Bu ayın xərci')))}${tx(292, 366, 178, 48, lfz(M.expense, 38, 178), 'lt-val num', lmoney(M.expense))}
     ${tx(497, 336, 186, 34, 28, 'lt-lbl', esc(L('Bu ayın qalığı')))}${tx(497, 366, 186, 48, lfz(M.net, 38, 186), 'lt-val num' + (M.net < 0 ? ' neg' : ''), lmoney(M.net))}
     ${hit(130, 492, 476, 210, 30, 'openKassaDay', null, L('Kassa'))}
-    ${hit(58, 505, 66, 84, 18, 'kday', -1, '‹')}${hit(614, 505, 68, 84, 18, 'kday', 1, '›', d >= td ? ';opacity:.45' : '')}
+    ${hit(58, 505, 66, 84, 18, 'kday', -1, '‹')}<span class="larw${d >= td ? ' off' : ''}" style="${LP(604, 497, 82, 101)}" aria-hidden="true"><img src="${dark ? 'data:image/webp;base64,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' : 'data:image/webp;base64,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'}" alt="" draggable="false"></span>${d >= td ? '' : hit(614, 505, 68, 84, 18, 'kday', 1, '›')}
     ${tx(303, 516, 240, 30, 22, 'g-dsub', esc(dayLbl))}${tx(303, 538, 300, 40, 31, 'g-day', `${+dd} ${esc(MONTHS()[+dm - 1])} ${dy}`)}
     ${cell(162, 190, L('Gəlir'), F.income)}${cell(370, 190, L('Xərc'), F.expense)}${cell(577, 190, L('Qalıq'), F.net)}
     ${hit(36, 738, 578, 88, 44, 'openAll', null, L('Axtar...'))}${tx(111, 762, 380, 42, 34, 'lt-ph', esc(L('Axtar...')))}
@@ -5848,7 +5841,7 @@ function renderSheet(s) {
     case 'theme': { const st = THEME_STYLE[theme], md = isDarkTheme(theme) ? 'dark' : 'light';
       return `<h2>🌓 ${esc(L('Tema'))}</h2>
       <div class="seg thmode"><button class="${md === 'light' ? 'on' : ''}" data-a="setTheme" data-v="${THEME_BY[st].light}">☀️ ${esc(L('İşıqlı'))}</button><button class="${md === 'dark' ? 'on' : ''}" data-a="setTheme" data-v="${THEME_BY[st].dark}">🌙 ${esc(L('Qaranlıq'))}</button></div>
-      <div class="thpick">${['green', 'gold', 'lion'].map(k => `<button class="${k === st ? 'on' : ''}" data-a="setTheme" data-v="${THEME_BY[k][md]}"><span class="sw sw-${k}-${md}"></span><b>${esc(L(STYLE_NAMES[k]))}</b>${k === st ? '<em>✓</em>' : ''}</button>`).join('')}</div>`; }
+      <div class="thpick">${['green', 'lion'].map(k => `<button class="${k === st ? 'on' : ''}" data-a="setTheme" data-v="${THEME_BY[k][md]}"><span class="sw sw-${k}-${md}"></span><b>${esc(L(STYLE_NAMES[k]))}</b>${k === st ? '<em>✓</em>' : ''}</button>`).join('')}</div>`; }
     case 'lang': return `<h2>🌐 ${esc(L('Dil'))}</h2><div class="sgroup">${LANGS.map(([k, n, f]) => `<button class="srow" data-a="setLang" data-v="${k}"><span class="si" style="background:#0E9384;font-size:24px">${f}</span><span class="st"><span>${esc(n)}</span>${k === lang ? '<em>✓</em>' : ''}</span></button>`).join('')}</div>`;
     case 'lockType': return `<h2>🔒 ${esc(L('Giriş kilidi'))}</h2><div class="note">${esc(L('Kilidin növünü seçin:'))}</div>
       <div class="addgrid" style="margin-top:12px">${opt('lockSet', 'pin', 'var(--brand-soft)', 'var(--brand)', '🔢', L('PIN kod'), L('4 və ya 6 rəqəm'))}${opt('lockSet', 'pattern', 'var(--brand-soft)', 'var(--brand)', '⠿', L('Naxış'), L('Barmaqla çəkilən kod'))}</div>`;
@@ -6080,7 +6073,7 @@ window.onBack = function () {
   if (state.pin) { if (state.pin.mode === 'unlock') return false; state.pin = null; render(); return true; }
   if (state.confirm) { state.confirm = null; render(); return true; }
   if (state.sheet) { closeSheet(); return true; }
-  if (state.pages.length) { state.pages.pop(); render(); return true; }
+  if (state.pages.length) { state.pages.pop(); anim('back'); render(); return true; }
   if (state.tab !== 'home') { state.tab = 'home'; render(); return true; }
   return false;
 };
