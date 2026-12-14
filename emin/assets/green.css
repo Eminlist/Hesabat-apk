@@ -1,0 +1,40 @@
+/* ===== Green look, main screen = the user's own green sample picture (Rev 026) =====
+   green/home-light.webp and green/home-dark.webp are the sample with its texts taken out (the dark one is the same
+   picture in dark colours); live texts and touch areas sit at the sample's own places. --u = one pixel of the
+   738 px wide sample. Text styles (.lt, .lhit, .ldots, .lcoin) come from lion.css. */
+.gstage { position: relative; width: 100%; max-width: 600px; margin: 0 auto; aspect-ratio: 738 / 1250; background: center top / 100% auto no-repeat; overflow: hidden; container-type: inline-size; }
+.gstage > * { --u: calc(min(100vw, 600px) / 738); }
+@supports (width: 1cqw) { .gstage > * { --u: calc(100cqw / 738); } }
+:root[data-theme="light"] .gstage { background-image: url(green/home-light.webp); background-color: #EDE8E2; }
+:root[data-theme="dark"] .gstage { background-image: url(green/home-dark.webp); background-color: #201E23; }
+:root[data-theme="light"]:has(.gstage) body { background: #EDE8E2; }
+:root[data-theme="dark"]:has(.gstage) body { background: #201E23; }
+
+.gstage .lt { color: #0E4A3B; }
+.gstage .lt-title { color: #0E4A3B; font-weight: 800; text-shadow: none; letter-spacing: -.01em; }
+.gstage .lt-strong.lt-amt, .gstage .lt-strong:not(.lt-btn) { font-weight: 800; }
+/* texts on the green card */
+.gstage .lt-sub, .gstage .lt-lbl, .gstage .lt-val, .gstage .lt-amt { color: #FFFFFF; }
+.gstage .lt-sub { color: #E2EFE9; font-weight: 400; }
+.gstage .lt-lbl { color: #EAF4EF; font-weight: 400; }
+.gstage .lt-val { font-weight: 700; }
+.gstage .lt-val.neg { color: #FFB4B4; }
+.gstage .lt .lm { margin-left: .2em; font-size: .9em; }
+.gstage .ldots i { background: #FFFFFF; width: calc(16 * var(--u)); height: calc(16 * var(--u)); }
+.gstage .leye svg { width: calc(32 * var(--u)); height: calc(32 * var(--u)); color: #FFFFFF; filter: none; }
+.gstage .lhit:active { background-color: rgba(255,255,255,.18); }
+.gstage .g-day { color: #0E4A3B; font-weight: 800; }
+.gstage .g-dsub { color: #3E6E60; font-weight: 500; }
+.gstage .g-cl { color: #1B1B1B; font-weight: 400; }
+.gstage .g-cv { color: #0E4A3B; font-weight: 800; }
+.gstage .g-cv.neg { color: #C8102E; }
+.gstage .lt-ph { color: #707070; }
+.gstage .lt-btn { color: #0E4A3B; font-weight: 800; white-space: nowrap; }
+
+:root[data-theme="dark"] .gstage .lt-title, :root[data-theme="dark"] .gstage .g-day, :root[data-theme="dark"] .gstage .g-cv, :root[data-theme="dark"] .gstage .lt-btn { color: #8EE0BC; }
+:root[data-theme="dark"] .gstage .g-dsub { color: #A9CDBF; }
+:root[data-theme="dark"] .gstage .g-cl { color: #E6EEEA; }
+:root[data-theme="dark"] .gstage .g-cv.neg { color: #FF8A96; }
+:root[data-theme="dark"] .gstage .lt-ph { color: #9AA6A0; }
+:root[data-theme="dark"] .gstage .lhit:active { background-color: rgba(142,224,188,.14); }
+.hidenum .gstage .num:not(input)::after { font-size: calc(30 * var(--u)); }

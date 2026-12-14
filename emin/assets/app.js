@@ -1,6 +1,6 @@
 'use strict';
 // My Finance™ — Kassa, Nisyə Dəftəri və Borclar
-const APP_VERSION = '3.1.3 Rev 023';
+const APP_VERSION = '3.1.3 Rev 025';
 const APP_NAME = 'My Finance™';
 const hasNative = typeof window.Android !== 'undefined';
 const C = window.MF;
@@ -523,12 +523,12 @@ function pushNative() {
 }
 
 // ---------- tema ----------
-// Only premium gold and golden lion themes are selectable; both support light/dark mode.
-const THEMES = ['gold-light', 'gold', 'lion', 'lion-dark'];
-const THEME_STYLE = { 'gold-light': 'gold', gold: 'gold', lion: 'lion', 'lion-dark': 'lion' };
-const THEME_BY = { gold: { light: 'gold-light', dark: 'gold' }, lion: { light: 'lion', dark: 'lion-dark' } };
-const STYLE_NAMES = { gold: 'Premium Qızılı', lion: 'NEXT GEN GOLD LION' };
-const isDarkTheme = t => t === 'gold' || t === 'lion-dark';
+// Selectable looks: green (Rev 026, built from the user's green sample), premium gold and golden lion; each has light/dark mode.
+const THEMES = ['light', 'dark', 'gold-light', 'gold', 'lion', 'lion-dark'];
+const THEME_STYLE = { light: 'green', dark: 'green', 'gold-light': 'gold', gold: 'gold', lion: 'lion', 'lion-dark': 'lion' };
+const THEME_BY = { green: { light: 'light', dark: 'dark' }, gold: { light: 'gold-light', dark: 'gold' }, lion: { light: 'lion', dark: 'lion-dark' } };
+const STYLE_NAMES = { green: 'Yaşıl', gold: 'Premium Qızılı', lion: 'NEXT GEN GOLD LION' };
+const isDarkTheme = t => t === 'dark' || t === 'gold' || t === 'lion-dark';
 const themeLabel = t => L(STYLE_NAMES[THEME_STYLE[t]]) + ' · ' + L(isDarkTheme(t) ? 'Qaranlıq' : 'İşıqlı');
 const isVio = () => THEME_STYLE[theme] === 'violet';
 // the golden lion look is built on the violet glass layout (html gets both classes "vio" and "lion"); lion.css recolours it
@@ -539,7 +539,8 @@ try { theme = localStorage.getItem('mfTheme') || 'light'; } catch (e) {}
 let hideNums = false; // göz düyməsi: məbləğlər ••• kimi gizlənir
 try { hideNums = localStorage.getItem('mfHide') === '1'; } catch (e) {}
 function applyTheme() {
-  if (!THEMES.includes(theme)) theme = 'gold-light'; // removed green/violet themes fall back to premium gold
+  if (theme === 'purple' || theme === 'violet') theme = 'light'; else if (theme === 'violet-dark') theme = 'dark'; // the removed violet look falls back to green
+  if (!THEMES.includes(theme)) theme = 'gold-light';
   document.documentElement.dataset.theme = theme;
   document.documentElement.classList.toggle('vio', isGlass());
   document.documentElement.classList.toggle('lion', isLion());
@@ -683,6 +684,7 @@ function renderHome() {
   const ops = sortDesc(viewOps().filter(o => o.date === td));
   const vio = isVio();
   if (isLion()) return lionHome(td, f, B, due, recs, debts, ops);
+  if (THEME_STYLE[theme] === 'green') return greenHome(td, f, B, due, recs, debts, ops);
   return `<div class="topbar">${vio ? '<span class="tlogo"><img src="icon.png" alt=""></span>' : ''}<div class="ttl" style="flex:1;min-width:0"><span class="sub">${esc(fmtDay(td))}</span><h1>${esc(APP_NAME)}</h1></div>
     <button class="tbtn" data-a="eye">${hideNums ? I.eyeOff : I.eye}</button><button class="tbtn" data-a="openAll">${I.search}</button><button class="tbtn" data-a="settings">${I.gear}</button></div>
   <main style="padding-top:6px">
@@ -794,6 +796,7 @@ function lionHome(td, f, B, due, recs, debts, ops) {
   const cell = (cx, cy, w, lbl, v, max) => tx(cx - w / 2, cy - 14, w, 28, 22, 'lt-c lt-lbl', esc(lbl)) + tx(cx - w / 2, cy + 20, w, 42, lfz(v, max, w), 'lt-c lt-val num', lmoney(v));
   return `<div class="lstage" aria-label="${esc(APP_NAME)}">
     ${tx(37, 204, 230, 62, 51, 'lt-title', 'Hesabat', ';width:max-content;padding-right:calc(6*var(--u))')}
+    <span class="lcoin" style="${theme === 'lion-dark' ? LP(385, 276, 140, 136) : LP(387, 276, 140, 136)}" aria-hidden="true"><img src="${theme === 'lion-dark' ? 'lion/coin-dark.webp' : 'lion/coin-light.webp'}" alt="" draggable="false"></span>
     <button class="lhit" style="${LP(499, 181, 79, 80)};border-radius:calc(17*var(--u))" data-a="settings" aria-label="${esc(L('Ayarlar'))}"></button>
     <button class="lhit" style="${LP(36, 298, 534, 262)};border-radius:calc(24*var(--u))" data-a="openReport" aria-label="${esc(L('Aylıq hesabat'))}"></button>
     ${tx(66, 324, 260, 40, 33, 'lt-strong', `${esc(MONTHS()[+m - 1])} ${y} <i class="lt-arrow">▼</i>`)}
@@ -820,6 +823,49 @@ function lionHome(td, f, B, due, recs, debts, ops) {
     ${tx(116, 1010, 400, 40, 24, 'lt-btn', esc(L('Bütün dövrün gəliri')))}
     <button class="lhit" style="${LP(36, 1087, 534, 84)};border-radius:calc(42*var(--u))" data-a="topCust" aria-label="${esc(L('Ən çox iş verən müştərilər'))}"></button>
     ${tx(120, 1109, 364, 40, 24, 'lt-btn lt-mid', esc(L('Ən çox iş verən müştərilər')))}
+  </div>
+  <main style="padding-top:0">
+    ${homeAlerts(td, due, debts, recs)}
+    <div class="sec"><b>${esc(L('Bu günün əməliyyatları'))}</b>${ops.length ? `<button data-a="openKassa">${esc(L('Hamısı'))}</button>` : ''}</div>
+    ${ops.length ? `<div class="list">${ops.slice(0, 8).map(o => opRow(o)).join('')}</div>` : `<div class="empty">${esc(L('Bu gün hələ heç nə yazılmayıb.'))}<br>${esc(L('Aşağıdakı «+» ilə əlavə edin.'))}</div>`}
+  </main>`;
+}
+// ---------- green look (Rev 026): the main screen is the user's green sample picture (green/home-light.webp, green/home-dark.webp:
+// the sample with its texts taken out; the dark one is the same picture in dark colours). The glass coin is cut out
+// (green/coin-*.webp) and turns over in its metal stand. Places are in sample pixels: the sample is 738 px wide.
+function greenHome(td, f, B, due, recs, debts, ops) {
+  const mon = td.slice(0, 7), M = C.flow(db, mon + '-01', td), [y, m] = mon.split('-');
+  const debt = C.outstanding(db, td).total;
+  const d = state.kday > td ? td : state.kday, F = d === td ? f : C.flow(db, d, d);
+  const [, dm, dd] = d.split('-'), dy = d.slice(0, 4);
+  const dayLbl = d === td ? L('Bu gün') : d === C.addDays(td, -1) ? L('Dünən') : WDAYS()[new Date(d + 'T12:00:00').getDay()];
+  const dark = theme === 'dark';
+  const tx = (x, y0, w, h, fs, cls, html, extra) => `<span class="lt ${cls}" style="${LP(x, y0, w, h)};${LF(fs)}${extra || ''}">${html}</span>`;
+  const hit = (x, y0, w, h, r, a, v, lbl, extra) => `<button class="lhit" style="${LP(x, y0, w, h)};border-radius:calc(${r}*var(--u))${extra || ''}" data-a="${a}"${v != null ? ` data-v="${v}"` : ''} aria-label="${esc(lbl)}"></button>`;
+  const cell = (cx, w, lbl, v) => tx(cx - w / 2, 604, w, 34, 30, 'lt-c g-cl', esc(lbl)) + tx(cx - w / 2, 638, w, 48, lfz(v, 40, w), 'lt-c g-cv num' + (v < 0 ? ' neg' : ''), lmoney(v));
+  return `<div class="gstage" aria-label="${esc(APP_NAME)}">
+    <span class="lcoin" style="${dark ? LP(480, 129, 160, 156) : LP(480, 130, 154, 154)}" aria-hidden="true"><img src="${dark ? 'green/coin-dark.webp' : 'green/coin-light.webp'}" alt="" draggable="false"></span>
+    ${tx(84, 36, 300, 68, 52, 'lt-title', 'Hesabat', ';width:max-content')}
+    ${hit(612, 25, 95, 93, 26, 'settings', null, L('Ayarlar'))}
+    ${hit(34, 142, 670, 316, 36, 'openReport', null, L('Aylıq hesabat'))}
+    ${tx(88, 176, 330, 46, 37, 'lt-strong lt-val', `${esc(MONTHS()[+m - 1])} ${y} <i class="lt-arrow">▼</i>`)}
+    ${tx(84, 226, 260, 36, 30, 'lt-sub', esc(L('Bu ayın gəliri')))}
+    ${hideNums ? `<span class="ldots" style="${LP(86, 286, 126, 17)}"><i></i><i></i><i></i><i></i></span>`
+      : tx(84, 270, 152, 48, lfz(M.income, 40, 152), 'lt-strong lt-amt', lmoney(M.income))}
+    <button class="lhit leye" style="${LP(240, 272, 60, 56)};border-radius:calc(14*var(--u))" data-a="eye" aria-label="eye">${hideNums ? I.eyeOff : I.eye}</button>
+    ${tx(62, 336, 186, 34, 28, 'lt-lbl', esc(L('Ümumi borc')))}${tx(62, 366, 186, 48, lfz(debt, 40, 186), 'lt-val num', lmoney(debt))}
+    ${tx(292, 336, 178, 34, 28, 'lt-lbl', esc(L('Bu ayın xərci')))}${tx(292, 366, 178, 48, lfz(M.expense, 40, 178), 'lt-val num', lmoney(M.expense))}
+    ${tx(497, 336, 186, 34, 28, 'lt-lbl', esc(L('Bu ayın qalığı')))}${tx(497, 366, 186, 48, lfz(M.net, 40, 186), 'lt-val num' + (M.net < 0 ? ' neg' : ''), lmoney(M.net))}
+    ${hit(130, 492, 476, 210, 30, 'openKassaDay', null, L('Kassa'))}
+    ${hit(58, 505, 66, 84, 18, 'kday', -1, '‹')}${hit(614, 505, 68, 84, 18, 'kday', 1, '›', d >= td ? ';opacity:.45' : '')}
+    ${tx(303, 516, 240, 30, 22, 'g-dsub', esc(dayLbl))}${tx(303, 538, 300, 40, 34, 'g-day', `${+dd} ${esc(MONTHS()[+dm - 1])} ${dy}`)}
+    ${cell(162, 190, L('Gəlir'), F.income)}${cell(370, 190, L('Xərc'), F.expense)}${cell(577, 190, L('Qalıq'), F.net)}
+    ${hit(36, 738, 578, 88, 44, 'openAll', null, L('Axtar...'))}${tx(111, 762, 380, 42, 34, 'lt-ph', esc(L('Axtar...')))}
+    ${hit(614, 736, 92, 92, 30, 'openAll', null, L('Axtar...'))}
+    ${hit(34, 853, 326, 108, 54, 'add', 'out', L('Xərc əlavə et'))}${tx(160, 880, 196, 52, 31, 'lt-btn', esc(L('Xərc əlavə et')))}
+    ${hit(378, 853, 326, 108, 54, 'newCust', null, L('Müştəri əlavə et'))}${tx(485, 880, 216, 52, 31, 'lt-btn', esc(L('Müştəri əlavə et')))}
+    ${hit(34, 983, 670, 96, 48, 'allIncome', null, L('Bütün dövrün gəliri'))}${tx(129, 1010, 480, 44, 32, 'lt-btn', esc(L('Bütün dövrün gəliri')))}
+    ${hit(34, 1103, 670, 118, 58, 'topCust', null, L('Ən çox iş verən müştərilər'))}${tx(150, 1147, 454, 46, 32, 'lt-btn lt-mid', esc(L('Ən çox iş verən müştərilər')))}
   </div>
   <main style="padding-top:0">
     ${homeAlerts(td, due, debts, recs)}
@@ -1541,7 +1587,7 @@ function renderSheet(s) {
     case 'theme': { const st = THEME_STYLE[theme], md = isDarkTheme(theme) ? 'dark' : 'light';
       return `<h2>🌓 ${esc(L('Tema'))}</h2>
       <div class="seg thmode"><button class="${md === 'light' ? 'on' : ''}" data-a="setTheme" data-v="${THEME_BY[st].light}">☀️ ${esc(L('İşıqlı'))}</button><button class="${md === 'dark' ? 'on' : ''}" data-a="setTheme" data-v="${THEME_BY[st].dark}">🌙 ${esc(L('Qaranlıq'))}</button></div>
-      <div class="thpick">${['gold', 'lion'].map(k => `<button class="${k === st ? 'on' : ''}" data-a="setTheme" data-v="${THEME_BY[k][md]}"><span class="sw sw-${k}-${md}"></span><b>${esc(L(STYLE_NAMES[k]))}</b>${k === st ? '<em>✓</em>' : ''}</button>`).join('')}</div>`; }
+      <div class="thpick">${['green', 'gold', 'lion'].map(k => `<button class="${k === st ? 'on' : ''}" data-a="setTheme" data-v="${THEME_BY[k][md]}"><span class="sw sw-${k}-${md}"></span><b>${esc(L(STYLE_NAMES[k]))}</b>${k === st ? '<em>✓</em>' : ''}</button>`).join('')}</div>`; }
     case 'lang': return `<h2>🌐 ${esc(L('Dil'))}</h2><div class="sgroup">${LANGS.map(([k, n, f]) => `<button class="srow" data-a="setLang" data-v="${k}"><span class="si" style="background:#0E9384;font-size:24px">${f}</span><span class="st"><span>${esc(n)}</span>${k === lang ? '<em>✓</em>' : ''}</span></button>`).join('')}</div>`;
     case 'lockType': return `<h2>🔒 ${esc(L('Giriş kilidi'))}</h2><div class="note">${esc(L('Kilidin növünü seçin:'))}</div>
       <div class="addgrid" style="margin-top:12px">${opt('lockSet', 'pin', 'var(--brand-soft)', 'var(--brand)', '🔢', L('PIN kod'), L('4 və ya 6 rəqəm'))}${opt('lockSet', 'pattern', 'var(--brand-soft)', 'var(--brand)', '⠿', L('Naxış'), L('Barmaqla çəkilən kod'))}</div>`;
