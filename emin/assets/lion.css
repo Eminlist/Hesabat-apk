@@ -353,3 +353,41 @@
   :root.lion.vio[data-theme] .llion { width: 218px; right: -18px; }
   :root.lion.vio[data-theme] .lhalo { width: 224px; height: 224px; right: -4px; }
 }
+
+
+/* ===== Main screen = the user's own sample picture (Rev 025) =====
+   lion/home-light.webp and lion/home-dark.webp are the sample with its texts taken out; the live texts and
+   touch areas are placed on it at the sample's own places. --u = one pixel of the 601 px wide sample. */
+.lstage { position: relative; width: 100%; max-width: 600px; aspect-ratio: 601 / 1306; background: center top / 100% auto no-repeat; overflow: hidden; container-type: inline-size; }
+.lstage > * { --u: calc(min(100vw, 600px) / 601); }
+@supports (width: 1cqw) { .lstage > * { --u: calc(100cqw / 601); } }
+:root.lion.vio[data-theme="lion"] .lstage { background-image: url(lion/home-light.webp); background-color: #F3E6CC; }
+:root.lion.vio[data-theme="lion-dark"] .lstage { background-image: url(lion/home-dark.webp); background-color: #070604; }
+:root.lion.vio[data-theme]:has(#app[data-tab="home"]) body::after { display: none; }
+.lt { position: absolute; display: flex; align-items: center; white-space: nowrap; line-height: 1.12; pointer-events: none; color: #141414; font-weight: 500; letter-spacing: -.01em; }
+.lt i { font-style: normal; }
+.lt-title { font-weight: 900; letter-spacing: -.02em; text-shadow: 0 2px 3px rgba(60,40,10,.28); }
+.lt-strong, .lt-val { font-weight: 800; }
+.lt-btn { font-weight: 700; white-space: normal; }
+.lt-mid { justify-content: center; text-align: center; }
+.lt-c { justify-content: center; text-align: center; }
+.lt-ph { color: #4E4A44; font-weight: 400; }
+.lt-arrow { font-size: .72em; margin-left: .25em; }
+.lt .lm { margin-left: .22em; font-size: .86em; }
+.lt-val.neg { color: #C8102E; }
+.ldots { position: absolute; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
+.ldots i { width: calc(15 * var(--u)); height: calc(15 * var(--u)); border-radius: 50%; background: #141414; }
+.lhit { position: absolute; display: grid; place-items: center; padding: 0; border: 0; background: transparent; -webkit-tap-highlight-color: transparent; transition: background-color .12s ease; }
+.lhit:active { background-color: rgba(255,255,255,.22); }
+.leye svg { width: calc(34 * var(--u)); height: calc(34 * var(--u)); color: #F2B52E; filter: drop-shadow(0 0 3px rgba(255,190,60,.45)); }
+.hidenum .lstage .num:not(input)::after { font-size: calc(30 * var(--u)); }
+/* dark mode: cream texts, gold title and gold manat signs */
+:root.lion.vio[data-theme="lion-dark"] .lt { color: #FFF4DC; }
+:root.lion.vio[data-theme="lion-dark"] .lt-sub, :root.lion.vio[data-theme="lion-dark"] .lt-lbl { color: #F1E4C6; }
+:root.lion.vio[data-theme="lion-dark"] .lt-ph { color: #E2D6BD; }
+:root.lion.vio[data-theme="lion-dark"] .lt .lm, :root.lion.vio[data-theme="lion-dark"] .lt-arrow { color: #F2B52E; }
+:root.lion.vio[data-theme="lion-dark"] .lt-val.neg { color: #FF7A88; }
+:root.lion.vio[data-theme="lion-dark"] .lt-title { color: #F2B52E; background: linear-gradient(180deg, #FFF0B8 0%, #F6C64A 48%, #C9860E 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  text-shadow: none; filter: drop-shadow(0 0 6px rgba(255,170,40,.55)); }
+:root.lion.vio[data-theme="lion-dark"] .ldots i { background: radial-gradient(circle at 35% 30%, #FFFBEA, #F4DE9C 70%); box-shadow: 0 0 6px rgba(255,220,140,.6); }
+:root.lion.vio[data-theme="lion-dark"] .lhit:active { background-color: rgba(255,210,120,.14); }
