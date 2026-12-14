@@ -89,7 +89,6 @@ html:not(.pc) nav .navplus span { margin-top: -32px; }
 @keyframes kcSpin { 0%, 82% { transform: rotateY(-18deg) rotateX(6deg); } 100% { transform: rotateY(342deg) rotateX(6deg); } }
 @keyframes kcBob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -5px; } }
 @keyframes kcShine { 0%, 30% { left: -80%; } 45%, 100% { left: 140%; } }
-@media (prefers-reduced-motion: reduce) { .kcoin, .kcoin .spin, .kcoin .f::after { animation: none; } }
 
 /* other big cards (customer, debts, kassa, report) follow the theme colour; dark theme shows white numbers on them */
 :root[data-theme="dark"] .hero .hbal b, :root[data-theme="dark"] .hero .bal b, :root[data-theme="dark"] header .hbal b {
