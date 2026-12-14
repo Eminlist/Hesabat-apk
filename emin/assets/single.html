@@ -5007,7 +5007,7 @@ function lionHome(td, f, B, due, recs, debts, ops) {
   const tx = (x, y0, w, h, fs, cls, html, extra) => `<span class="lt ${cls}" style="${LP(x, y0, w, h)};${LF(fs)}${extra || ''}">${html}</span>`;
   const cell = (cx, cy, w, lbl, v, max) => tx(cx - w / 2, cy - 14, w, 28, 22, 'lt-c lt-lbl', esc(lbl)) + tx(cx - w / 2, cy + 20, w, 42, lfz(v, max, w), 'lt-c lt-val num', lmoney(v));
   return `<div class="lstage" aria-label="${esc(APP_NAME)}">
-    ${tx(37, 204, 205, 62, 51, 'lt-title', 'Hesabat')}
+    ${tx(37, 204, 230, 62, 51, 'lt-title', 'Hesabat', ';width:max-content;padding-right:calc(6*var(--u))')}
     <button class="lhit" style="${LP(499, 181, 79, 80)};border-radius:calc(17*var(--u))" data-a="settings" aria-label="${esc(L('Ayarlar'))}"></button>
     <button class="lhit" style="${LP(36, 298, 534, 262)};border-radius:calc(24*var(--u))" data-a="openReport" aria-label="${esc(L('Aylıq hesabat'))}"></button>
     ${tx(66, 324, 260, 40, 33, 'lt-strong', `${esc(MONTHS()[+m - 1])} ${y} <i class="lt-arrow">▼</i>`)}
