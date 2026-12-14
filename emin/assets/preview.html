@@ -529,6 +529,7 @@
 <script>
 (function(){
   var q = new URLSearchParams(location.hash.slice(1)), list = (q.get('c') || '').split(',').filter(Boolean), i = 0;
+  if (q.get('decoy') && window.enterDecoy) enterDecoy();
   function step(){ if (i >= list.length) { document.title = 'READY'; return; } var parts = list[i++].split(':');
     var el = document.querySelector('[data-a="'+parts[0]+'"]' + (parts[1] ? '[data-v="'+parts[1]+'"]' : ''));
     if (el) el.click(); setTimeout(step, 400); }

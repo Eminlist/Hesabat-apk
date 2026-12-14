@@ -1,6 +1,6 @@
 'use strict';
 // My Finance™ — Kassa, Nisyə Dəftəri və Borclar
-const APP_VERSION = '3.1.3 Rev 026';
+const APP_VERSION = '3.1.3 Rev 027';
 const APP_NAME = 'My Finance™';
 const hasNative = typeof window.Android !== 'undefined';
 const C = window.MF;
@@ -172,7 +172,10 @@ function markDirty() {
 // secure = ekran şəkli qadağası, bio = barmaq izi, pin = giriş kilidi (PIN/naxış)
 // alock = avtomatik kilid (dəqiqə), dpin = gizli PIN, owner = kilid ekranındakı yazı, nhide = bildirişlərdə məbləğ gizli
 const CFG_KEYS = C.CFG_KEYS; // birləşdirmə məntiqi calc.js-dədir (testlə yoxlanır)
-function setCfg(k, v) { db.cfg[k] = v; db.cfg.t = db.cfg.t || {}; db.cfg.t[k] = nextU(); touch(db.cfg); }
+// device settings (theme, language, lock, reminders…): the computer keeps its own copy under name@pc, so the phone's and the computer's never mix
+const CK = k => (C.DEV_CFG.includes(k) && isPc()) ? k + '@pc' : k;
+const cfgv = k => db.cfg[CK(k)];
+function setCfg(k, v) { k = CK(k); db.cfg[k] = v; db.cfg.t = db.cfg.t || {}; db.cfg.t[k] = nextU(); touch(db.cfg); }
 // telefondakı ayarlar (tema, dil, kilid və s.) bazaya yazılır; köhnə versiyadan keçəndə vaxtı 1 olur
 function readDeviceCfg() {
   const c = {};
@@ -192,12 +195,13 @@ function captureDeviceCfg() {
   // yeni quraşdırılmış proqramın standart ayarları Google-dakıları üstələməsin (vaxt 0)
   const c = readDeviceCfg(), tt = freshInstall ? 0 : 1;
   let ch = false;
-  for (const k of Object.keys(c)) if (db.cfg.t[k] == null) { db.cfg[k] = c[k]; db.cfg.t[k] = tt; ch = true; }
+  for (const k0 of Object.keys(c)) { const k = CK(k0); if (db.cfg.t[k] == null) { db.cfg[k] = c[k0]; db.cfg.t[k] = tt; ch = true; } }
   return ch;
 }
 // bazadakı ayarlar bu telefona tətbiq olunur (yeni telefon / proqram yenidən quraşdırılanda)
 function applyCfg() {
-  const c = db.cfg, t = c.t || {}, d = readDeviceCfg();
+  const c = {}, t = {}, t0 = db.cfg.t || {}, d = readDeviceCfg(); // this device's own copy of each setting
+  for (const k of C.DEV_CFG) { c[k] = db.cfg[CK(k)]; t[k] = t0[CK(k)]; }
   let redraw = false;
   if (t.theme != null && c.theme && c.theme !== theme) { theme = c.theme; try { localStorage.setItem('mfTheme', theme); } catch (e) {} redraw = true; }
   if (t.lang != null && c.lang && c.lang !== lang && LANGS.some(l => l[0] === c.lang)) { lang = c.lang; try { localStorage.setItem('mfLang', lang); } catch (e) {} if (hasNative && Android.setLang) Android.setLang(lang); redraw = true; }
@@ -409,6 +413,9 @@ window.onOnline = function () { if (sync.account && (sync.dirty || needLink() ||
 // ---------- qoşulu cihazlar: siyahı, yeni cihaz xəbəri, uzaqdan ayırmaq / silmək ----------
 const myDev = (() => { let id = ''; try { id = localStorage.getItem('mfDev') || ''; if (!id) { id = 'd' + uid(); localStorage.setItem('mfDev', id); } } catch (e) { id = 'd' + uid(); } return id; })();
 const isPc = () => { try { return !!(hasNative && Android.isPc && Android.isPc()); } catch (e) { return false; } };
+// computer only: «small window by the clock» — the app opens phone-sized next to the clock and looks like the phone app
+let pcMini = (() => { try { return !!(hasNative && Android.pcMini && Android.pcMini()); } catch (e) { return false; } })();
+const pcWide = () => isPc() && !pcMini;
 const devName = () => { try { return (hasNative && Android.deviceName && Android.deviceName()) || (isPc() ? 'PC' : 'Android'); } catch (e) { return isPc() ? 'PC' : 'Android'; } };
 const lsNum = k => { try { return +localStorage.getItem(k) || 0; } catch (e) { return 0; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
@@ -491,7 +498,7 @@ function refreshSettings() { if (setPage() && !state.sheet && !state.confirm && 
 function pushNative() {
   if (!hasNative || state.decoy) return;
   const td = today(), f = C.flow(db, td, td), B = C.balances(db, td);
-  const money = v => db.cfg.nhide ? '•••' : moneyFmt(v); // bildirişlərdə məbləğ gizli (Ayarlar → Təhlükəsizlik)
+  const money = v => cfgv('nhide') ? '•••' : moneyFmt(v); // bildirişlərdə məbləğ gizli (Ayarlar → Təhlükəsizlik)
   try {
     if (Android.setWidget) Android.setWidget(td, L('Bu günkü gəlir'), money(f.income), money(0));
     if (Android.updateShortcuts) Android.updateShortcuts(L('Bu gün gəlir: {0}', money(f.income)), L('Bu gün xərc: {0}', money(f.expense)), '');
@@ -1229,6 +1236,7 @@ function renderSettings() {
       ${srow('openSecurity', null, '🔒', '#E5484D', L('Təhlükəsizlik'), '')}
       ${srow('langPick', null, '🌐', '#0E9384', L('Dil'), `<em>${esc((LANGS.find(l => l[0] === lang) || LANGS[0])[1])}</em>`)}
       ${srow('theme', null, '🌓', '#6E56CF', L('Tema'), `<em>${esc(themeLabel(theme))}</em>`)}
+      ${isPc() && Android.setPcMini ? srow('pcMiniSet', null, '📱', '#3E63DD', L('Saatın yanında kiçik pəncərə'), sw(pcMini)) : ''}
       ${srow('openTrash', null, '🗑', '#8B8D98', L('Zibil qutusu (30 gün)'), `<em>${db.trash.length || ''}</em>`)}
       ${srow('openPrivacy', null, '🛡', '#30A46C', L('Məxfilik siyasəti'), '')}
       ${srow('checkUpdate', null, '🔄', '#3E63DD', L('Yeniləməni yoxla'), `<em>${esc(APP_VERSION)}</em>`)}
@@ -1258,7 +1266,7 @@ function renderSync() {
 function renderSecurity() {
   const pin = hasNative && Android.pinSet && Android.pinSet();
   const bioOk = hasNative && Android.bioAvailable && Android.bioAvailable();
-  const al = +(db.cfg.alock || 0);
+  const al = +(cfgv('alock') || 0);
   return `<div class="page">${pageHead(L('Təhlükəsizlik'))}
   <main style="padding-top:6px;padding-bottom:30px">
     <div class="slabel">${esc(L('Kilid'))}</div>
@@ -1266,14 +1274,14 @@ function renderSecurity() {
       ${srow('pin', null, '🔒', '#E5484D', L('Giriş kilidi (PIN və ya naxış)'), `<em>${esc(pin ? (lockType() === 'pattern' ? L('naxış') : L('PIN kod') + ' · ' + L('{0} rəqəm', Android.pinLength())) : L('yoxdur'))}</em>`)}
       ${pin && bioOk ? srow('bio', null, '☝', '#12A594', L('Barmaq izi ilə aç'), sw(Android.bioEnabled())) : ''}
       ${srow('alock', null, '⏱', '#6E56CF', L('Avtomatik kilid'), `<em>${esc(al ? L('{0} dəqiqə', al) : L('heç vaxt'))}</em>`)}
-      ${state.decoy || !pin ? '' : srow('dany', null, '🎭', '#6E56CF', L('Səhv PIN-də saxta hesab'), sw(db.cfg.dany !== false))}
-      ${state.decoy ? '' : srow('dpin', null, '🕶', '#3E63DD', L('Gizli PIN'), `<em>${esc(db.cfg.dpin ? L('qoyulub') : L('yoxdur'))}</em>`)}
-      ${srow('owner', null, '📞', '#0E9384', L('Kilid ekranında yazı'), `<em>${esc(db.cfg.owner ? L('var') : L('yoxdur'))}</em>`)}
+      ${state.decoy || !pin ? '' : srow('dany', null, '🎭', '#6E56CF', L('Səhv PIN-də saxta hesab'), sw(cfgv('dany') !== false))}
+      ${state.decoy ? '' : srow('dpin', null, '🕶', '#3E63DD', L('Gizli PIN'), `<em>${esc(cfgv('dpin') ? L('qoyulub') : L('yoxdur'))}</em>`)}
+      ${srow('owner', null, '📞', '#0E9384', L('Kilid ekranında yazı'), `<em>${esc(cfgv('owner') ? L('var') : L('yoxdur'))}</em>`)}
     </div>
     <div class="slabel">${esc(L('Məxfilik'))}</div>
     <div class="sgroup">
       ${hasNative && Android.secureOn ? srow('secure', null, '📵', '#F76B15', L('Ekran şəklini qadağan et'), sw(Android.secureOn())) : ''}
-      ${srow('nhide', null, '🔕', '#D97706', L('Bildirişlərdə məbləği gizlət'), sw(!!db.cfg.nhide))}
+      ${srow('nhide', null, '🔕', '#D97706', L('Bildirişlərdə məbləği gizlət'), sw(!!cfgv('nhide')))}
       ${srow('gpw', null, '🔐', '#0090FF', L('Google faylının şifrəsi'), `<em>${sync.encNeed ? '⚠ ' : ''}${esc(encPw() ? L('açıq') : L('sönülü'))}</em>`)}
       ${srow('openDevs', null, '🖥', '#12A594', L('Qoşulu cihazlar'), `<em>${sync.account ? db.devs.filter(d => !d.cmd).length : ''}</em>`)}
     </div>
@@ -1581,9 +1589,9 @@ function renderSheet(s) {
       <label>${esc(L('Parolu təkrar yazın'))}</label><input class="field" id="f_pw2" type="password" autocomplete="off">
       ${saveBtn('gpwSave')}`;
     case 'alock': return `<h2>⏱ ${esc(L('Avtomatik kilid'))}</h2><div class="note">${esc(L('Proqram seçilən müddət toxunulmadan qalanda özü kilidlənir.'))}</div><div class="sgroup">
-      ${[0, 1, 5, 15].map(m => `<button class="srow" data-a="alockSet" data-v="${m}"><span class="si" style="background:#6E56CF">⏱</span><span class="st"><span>${esc(m ? L('{0} dəqiqə', m) : L('heç vaxt'))}</span>${+(db.cfg.alock || 0) === m ? '<em>✓</em>' : ''}</span></button>`).join('')}</div>`;
+      ${[0, 1, 5, 15].map(m => `<button class="srow" data-a="alockSet" data-v="${m}"><span class="si" style="background:#6E56CF">⏱</span><span class="st"><span>${esc(m ? L('{0} dəqiqə', m) : L('heç vaxt'))}</span>${+(cfgv('alock') || 0) === m ? '<em>✓</em>' : ''}</span></button>`).join('')}</div>`;
     case 'owner': return `<h2>📞 ${esc(L('Kilid ekranında yazı'))}</h2><div class="note">${esc(L('Telefon itəndə tapan görsün deyə kilid ekranında göstərilir. Məsələn: «Tapan zəng etsin: 050 000 00 00». Boş qoysanız, heç nə göstərilmir.'))}</div>
-      <input class="field" id="f_owner" maxlength="80" value="${esc(db.cfg.owner || '')}">
+      <input class="field" id="f_owner" maxlength="80" value="${esc(cfgv('owner') || '')}">
       ${saveBtn('saveOwner')}`;
     case 'theme': { const st = THEME_STYLE[theme], md = isDarkTheme(theme) ? 'dark' : 'light';
       return `<h2>🌓 ${esc(L('Tema'))}</h2>
@@ -1629,7 +1637,7 @@ function renderPin() {
     ${P.mode === 'set1' && !pat && !P.duress ? `<div class="seg" style="width:220px;margin:0 auto 6px"><button class="pay ${P.len === 4 ? 'on' : ''}" data-a="pinLen" data-v="4">${esc(L('4 rəqəm'))}</button><button class="pay ${P.len === 6 ? 'on' : ''}" data-a="pinLen" data-v="6">${esc(L('6 rəqəm'))}</button></div>` : ''}
     ${pat ? `<div class="pinerr ${P.err ? 'shake' : ''}" id="pinErr">${esc(P.err || '')}</div>` : ''}
     ${body}
-    ${P.mode === 'unlock' && db.cfg.owner && !state.decoy ? `<div class="pinowner">${esc(db.cfg.owner)}</div>` : ''}
+    ${P.mode === 'unlock' && cfgv('owner') && !state.decoy ? `<div class="pinowner">${esc(cfgv('owner'))}</div>` : ''}
     ${P.mode === 'unlock' ? `<button class="pinlink" data-a="pinForgot">${esc(pat ? L('Naxışı unutdum') : L('PIN-i unutdum'))}</button>` : `<button class="pinlink" data-a="pinCancel">${esc(L('Ləğv et'))}</button>`}</div>`;
 }
 // 5 səhv cəhddən sonra 30 saniyə gözləmə (qalan saniyə; 0 = gözləmə yoxdur)
@@ -1643,9 +1651,9 @@ function pinDone(code) {
     if (wait) { P.err = L('Çox səhv cəhd — {0} saniyə gözləyin', wait); return render(); }
     if (!Android.checkPin(code)) {
       // gizli PIN: proqram boş açılır (heç nə yazılmır, Google-a getmir)
-      if (P.mode === 'unlock' && db.cfg.dpin && db.cfg.dpin.hash && sha256hex(db.cfg.dpin.salt + code) === db.cfg.dpin.hash) { try { localStorage.setItem('mfPinBad', 0); } catch (e) {} return enterDecoy(); }
-      // decoy account: any wrong PIN/pattern opens an empty fake app, nothing is written
-      if (P.mode === 'unlock' && db.cfg.dany !== false) { try { localStorage.setItem('mfPinBad', 0); } catch (e) {} return enterDecoy(); }
+      if (P.mode === 'unlock' && cfgv('dpin') && cfgv('dpin').hash && sha256hex(cfgv('dpin').salt + code) === cfgv('dpin').hash) { try { localStorage.setItem('mfPinBad', 0); } catch (e) {} return enterDecoy(); }
+      // decoy account: any wrong PIN/pattern opens a fake app filled with made-up records, nothing is written
+      if (P.mode === 'unlock' && cfgv('dany') !== false) { try { localStorage.setItem('mfPinBad', 0); } catch (e) {} return enterDecoy(); }
       let n = 0; try { n = (+localStorage.getItem('mfPinBad') || 0) + 1; localStorage.setItem('mfPinBad', n); if (n >= 5) { localStorage.setItem('mfPinUntil', Date.now() + 30000); localStorage.setItem('mfPinBad', 0); } } catch (e) {}
       P.err = n >= 5 ? L('Çox səhv cəhd — {0} saniyə gözləyin', 30) : (P.type === 'pattern' ? L('Səhv naxış') : L('Səhv PIN kod')) + ' (' + L('{0} cəhd qalıb', 5 - n) + ')';
       return render();
@@ -1670,7 +1678,7 @@ function pinDone(code) {
   render();
 }
 // əsl kod dəyişəndə / götürüləndə gizli PIN də götürülür (uzunluğu uyğun gəlməyə bilər)
-function dropDpin() { if (db.cfg.dpin) { setCfg('dpin', null); setTimeout(() => toast(L('Gizli PIN də götürüldü — istəsəniz, yenidən qoyun')), 1800); } }
+function dropDpin() { if (cfgv('dpin')) { setCfg('dpin', null); setTimeout(() => toast(L('Gizli PIN də götürüldü — istəsəniz, yenidən qoyun')), 1800); } }
 // əməliyyatdan əvvəl kilid kodu (kod qoyulmayıbsa, dərhal icra olunur)
 function needPin(fn) {
   if (!(hasNative && Android.pinSet && Android.pinSet())) return fn();
@@ -1690,9 +1698,76 @@ window.onBioDel = function (ok) {
   if (hasNative && Android.pinSet && Android.pinSet()) return needPin(f);
   toast(L('Barmaq izi təsdiqlənmədi — silinmədi'));
 };
+// fake account for a wrong PIN: every time a new, real-looking set of records, with operations of about
+// 1 000, 10 000 or 100 000 ₼ (one of the three, at random). Nothing of it is ever written or sent to Google.
+function fakeDb() {
+  const R = (a, b) => a + Math.random() * (b - a), I = (a, b) => Math.floor(R(a, b + 1)), pick = a => a[I(0, a.length - 1)];
+  const S = pick([1000, 10000, 100000]) * 100, step = S / 200; // amounts in qəpik; rounded to 5 / 50 / 500 ₼
+  const amt = (lo, hi) => Math.max(step, Math.round(S * R(lo, hi) / step) * step);
+  const td = today(), now = new Date(), nowMin = now.getHours() * 60 + now.getMinutes();
+  const hm = m => pad(Math.floor(m / 60)) + ':' + pad(m % 60);
+  const t0 = Date.now() - 90 * 86400000;
+  let seq = 0;
+  const rid = () => (t0 + (seq++) * 6113).toString(36) + Math.random().toString(36).slice(2, 7);
+  const stamp = (d, t) => new Date(d + 'T' + t + ':00').getTime() + I(0, 59) * 1000;
+  const first = ['Rəşad', 'Elnur', 'Tural', 'Kamran', 'Orxan', 'Samir', 'Vüsal', 'Ramil', 'Fərid', 'Anar', 'Elvin', 'Rauf', 'Aysel', 'Nigar', 'Leyla', 'Günel', 'Səbinə', 'Nərmin'];
+  const last = ['Məmmədov', 'Həsənov', 'Əliyev', 'Quliyev', 'İsmayılov', 'Hüseynov', 'Babayev', 'Rzayev', 'Abbasov', 'Kərimov', 'Cəfərov', 'Məlikov', 'Əhmədov', 'Nəsirov'];
+  const used = new Set();
+  const person = () => { for (;;) { const f = pick(first), l = pick(last), fem = ['Aysel', 'Nigar', 'Leyla', 'Günel', 'Səbinə', 'Nərmin'].includes(f), n = f + ' ' + (fem ? l.replace(/ov$/, 'ova').replace(/ev$/, 'eva') : l); if (!used.has(n)) { used.add(n); return n; } } };
+  const phone = () => '+994 ' + pick(['50', '51', '55', '70', '77', '99']) + ' ' + I(200, 999) + ' ' + pad(I(10, 99)) + ' ' + pad(I(10, 99));
+  const srcs = ['Satış', 'Xidmət', 'Topdan satış', 'Sifariş', 'Təmir', 'Quraşdırma', 'Müqavilə üzrə ödəniş'];
+  const cats = ['Mal alışı', 'Ehtiyat hissə', 'İcarə', 'Kommunal', 'Maaş', 'Nəqliyyat', 'Vergi', 'Reklam'];
+  const d = { mf: 1, customers: [], ops: [], recs: [], trash: [], debts: [], devs: [], removed: {}, cfg: {} };
+  const op = (o, day, t) => { o.id = rid(); o.date = day; o.time = t; o.c = stamp(day, t); o.u = 1; d.ops.push(o); return o; };
+  const custs = [];
+  for (let i = I(7, 11); i > 0; i--) { const c = { id: rid(), name: person(), phone: phone(), tags: Math.random() < .4 ? [pick(DEFAULT_TAGS)] : [], c: t0 + I(0, 30) * 86400000, u: 1 }; custs.push(c); d.customers.push(c); }
+  // daily cash book for the last 75 days; today only up to the present minute
+  for (let k = 75; k >= 0; k--) {
+    const day = C.addDays(td, -k), wd = new Date(day + 'T12:00:00').getDay();
+    if (wd === 0 && Math.random() < .7) continue;
+    const end = k === 0 ? Math.min(nowMin - 5, 19 * 60 + 30) : 19 * 60 + 30;
+    if (end < 9 * 60 + 30) continue;
+    const times = Array.from({ length: k === 0 ? I(1, 3) : I(1, 4) }, () => I(9 * 60 + 15, end)).sort((a, b) => a - b);
+    times.forEach((m, j) => {
+      const t = hm(m);
+      if (j && Math.random() < .3) op({ kind: 'out', amount: amt(.08, .7), method: Math.random() < .6 ? 'cash' : 'card', cat: pick(cats), note: '' }, day, t);
+      else { const c = Math.random() < .35 ? pick(custs) : null; op({ kind: 'in', amount: amt(.2, 1.6), method: Math.random() < .55 ? 'cash' : 'card', src: pick(srcs), note: '', cid: c ? c.id : undefined }, day, t); }
+    });
+  }
+  // credit sales to customers and their payments (some paid, some partly, some still open with a due day)
+  for (const c of custs) {
+    if (Math.random() < .25) continue;
+    for (let n = I(1, 3); n > 0; n--) {
+      const k = I(3, 70), day = C.addDays(td, -k), m = I(10 * 60, 18 * 60), a = amt(.3, 1.8);
+      const due = Math.random() < .6 ? C.addDays(day, pick([7, 10, 14, 30])) : '';
+      op({ kind: 'nisye', cid: c.id, amount: a, note: pick(['Görülən iş', 'Mal', 'Sifariş', '']), due }, day, hm(m));
+      const r = Math.random();
+      if (r < .75 && k > 2) { const pk = I(1, k - 1), part = r < .4 ? a : Math.round(a * R(.3, .7) / step) * step; if (part > 0) op({ kind: 'pay', cid: c.id, amount: part, method: Math.random() < .6 ? 'cash' : 'card', note: '' }, C.addDays(td, -pk), hm(I(10 * 60, 18 * 60))); }
+    }
+  }
+  // money lent to people and borrowed, with returns
+  const debt = (side, n) => {
+    for (; n > 0; n--) {
+      const k = I(10, 80), day = C.addDays(td, -k), a = amt(.5, 3), id = rid();
+      const due = C.addDays(day, pick([15, 30, 45, 60, 90]));
+      d.debts.push({ id, side, name: person(), phone: Math.random() < .8 ? phone() : '', amount: a, date: day, time: hm(I(10 * 60, 19 * 60)), due, note: side === 'lend' ? pick(['', 'Ay sonuna qaytaracaq', 'Ailə üçün']) : pick(['', 'Mal üçün', 'Avadanlıq üçün']), method: side === 'borrow' ? pick(['cash', 'card']) : undefined, c: stamp(day, '12:00'), u: 1 });
+      for (let b = Math.random() < .7 ? I(1, 2) : 0, left = a; b > 0 && left > step; b--) {
+        const part = b === 1 && Math.random() < .4 ? left : Math.round(left * R(.25, .6) / step) * step, bk = I(1, k - 1);
+        if (part <= 0) break;
+        left -= part;
+        op({ kind: side === 'lend' ? 'lback' : 'brep', did: id, amount: part, method: Math.random() < .7 ? 'cash' : 'card' }, C.addDays(td, -bk), hm(I(10 * 60, 18 * 60)));
+      }
+    }
+  };
+  debt('lend', I(2, 4)); debt('borrow', I(1, 3));
+  for (const o of d.ops) for (const k of Object.keys(o)) if (o[k] === undefined) delete o[k];
+  for (const x of d.debts) for (const k of Object.keys(x)) if (x[k] === undefined) delete x[k];
+  return d;
+}
 function enterDecoy() {
   state.decoy = true; clearTimeout(sync.timer); clearTimeout(sync.retry);
-  db = { mf: 1 }; fixDb(); db.cfg.tags = [];
+  const real = db.cfg || {};
+  db = fakeDb(); fixDb(); db.cfg.shop = Object.assign({}, real.shop || {}); db.cfg.tags = (real.tags || DEFAULT_TAGS).slice(); state.kday = today();
   Object.assign(sync, { account: '', status: 'idle', dirty: false, pending: 0, last: 0, running: false, encNeed: false });
   try { if (Android.markUnlocked) Android.markUnlocked(); } catch (e) {}
   state.pin = null; state.pinCb = null; state.pages = []; state.sheet = null; state.tab = 'home';
@@ -1701,7 +1776,7 @@ function enterDecoy() {
 // avtomatik kilid: seçilən müddət toxunulmadan keçəndə
 let lastAct = Date.now();
 ['pointerdown', 'keydown', 'touchstart', 'wheel'].forEach(ev => document.addEventListener(ev, () => { lastAct = Date.now(); }, { passive: true, capture: true }));
-const alockDue = () => { const m = +(db.cfg.alock || 0); return !!(m && !state.pin && !state.decoy && hasNative && Android.pinSet && Android.pinSet() && Date.now() - lastAct > m * 60000); };
+const alockDue = () => { const m = +(cfgv('alock') || 0); return !!(m && !state.pin && !state.decoy && hasNative && Android.pinSet && Android.pinSet() && Date.now() - lastAct > m * 60000); };
 function lockApp() {
   state.sheet = null; state.confirm = null; state.pinCb = null;
   try { if (Android.lockNow) Android.lockNow(); } catch (e) {}
@@ -1786,12 +1861,12 @@ function render() {
   else if (state.tab === 'remind') h = renderRemind();
   else { state.tab = 'home'; h = renderHome(); }
   const dueN = dueCustomers().length + dueLends().length;
-  h += `<nav>${isPc() ? `<div class="nbrand"><img src="icon.png" alt=""><b>${esc(APP_NAME)}</b></div>` : ''}
+  h += `<nav>${pcWide() ? `<div class="nbrand"><img src="icon.png" alt=""><b>${esc(APP_NAME)}</b></div>` : ''}
     <button class="${state.tab === 'home' ? 'on' : ''}" data-a="tab" data-v="home">${NI('home')}${esc(L('Ana'))}</button>
     <button class="${state.tab === 'people' ? 'on' : ''}" data-a="tab" data-v="people">${NI('users')}${esc(L('Müştərilər'))}</button>
-    <button class="navplus" data-a="addMenu"><span>${I.plus}${isPc() ? esc(L('Yeni əməliyyat')) : ''}</span></button>
+    <button class="navplus" data-a="addMenu"><span>${I.plus}${pcWide() ? esc(L('Yeni əməliyyat')) : ''}</span></button>
     <button class="${state.tab === 'debts' ? 'on' : ''}" data-a="tab" data-v="debts">${NI('debt')}${esc(L('Borclar'))}</button>
-    <button class="${state.tab === 'remind' ? 'on' : ''}" data-a="tab" data-v="remind" style="position:relative">${NI('bell')}${esc(L('Xatırlat'))}${dueN ? `<i class="navbadge">${dueN}</i>` : ''}</button>${isPc() ? `<button class="nset ${setPage() ? 'on' : ''}" data-a="mfMenu" data-v="settings">${NI('gear')}${esc(L('Ayarlar'))}</button><div class="nver">${esc(APP_VERSION)}</div>` : ''}</nav>`;
+    <button class="${state.tab === 'remind' ? 'on' : ''}" data-a="tab" data-v="remind" style="position:relative">${NI('bell')}${esc(L('Xatırlat'))}${dueN ? `<i class="navbadge">${dueN}</i>` : ''}</button>${pcWide() ? `<button class="nset ${setPage() ? 'on' : ''}" data-a="mfMenu" data-v="settings">${NI('gear')}${esc(L('Ayarlar'))}</button><div class="nver">${esc(APP_VERSION)}</div>` : ''}</nav>`;
   const pg = topPage();
   if (pg) h += ({ cust: renderCustomer, party: renderParty, kassa: renderKassa, all: renderAll, settings: renderSettings, sync: renderSync, security: renderSecurity, devs: renderDevs, trash: renderTrash, privacy: renderPrivacy, recs: renderRecs, report: renderReport })[pg.kind](pg) || '';
   const key = state.sheet ? JSON.stringify(Object.assign({}, state.sheet, { draft: null })) : '';
@@ -2422,16 +2497,16 @@ const actions = {
     ask({ title: L('Şifrələmə söndürülsün?'), text: L('Google-dakı fayl yenidən parolsuz yazılacaq. Digər cihazlarda da söndürün.'), ok: L('Söndür'), danger: true, icon: '🔐',
       run() { needPin(() => { try { localStorage.removeItem('mfEncPw'); } catch (e) {} state.sheet = null; render(); if (sync.account) runSync('push'); }); } });
   },
-  nhide() { setCfg('nhide', !db.cfg.nhide); save(); pushNative(); render(); },
+  nhide() { setCfg('nhide', !cfgv('nhide')); save(); pushNative(); render(); },
   alock() { openSheet({ kind: 'alock' }); },
   alockSet(v) { if (+v && !(hasNative && Android.pinSet && Android.pinSet())) return toast(L('Əvvəlcə giriş kilidini qoyun')); setCfg('alock', +v); save(); closeSheet(); },
   owner() { openSheet({ kind: 'owner' }); },
   saveOwner() { setCfg('owner', val('f_owner').trim()); save(); closeSheet(); toast(L('Yadda saxlandı')); },
-  dany() { setCfg('dany', db.cfg.dany === false); save(); render(); },
+  dany() { setCfg('dany', cfgv('dany') === false); save(); render(); },
   dpin() {
     if (!(hasNative && Android.pinSet && Android.pinSet())) return toast(L('Əvvəlcə giriş kilidini qoyun'));
     const set = () => { state.pin = { mode: 'set1', type: lockType(), len: Android.pinLength(), entered: '', err: '', duress: true }; render(); };
-    if (db.cfg.dpin) return ask({ title: L('Gizli PIN'), text: L('Gizli PIN-i dəyişmək və ya götürmək istəyirsiniz?'), ok: L('Dəyiş'), icon: '🕶', alt: L('Götür'),
+    if (cfgv('dpin')) return ask({ title: L('Gizli PIN'), text: L('Gizli PIN-i dəyişmək və ya götürmək istəyirsiniz?'), ok: L('Dəyiş'), icon: '🕶', alt: L('Götür'),
       run() { needPin(set); }, runAlt() { needPin(() => { setCfg('dpin', null); save(); render(); toast(L('Gizli PIN götürüldü')); }); } });
     ask({ title: L('Gizli PIN'), text: L('Bu kod yazılanda proqram boş açılır və əsl məlumatlar görünmür (heç nə yazılmır). Proqram bağlanıb əsl kodla açılanda hər şey yerindədir. Kod əsl koddan fərqli olmalıdır.'), ok: L('Qoy'), icon: '🕶', run() { needPin(set); } });
   },
@@ -2462,6 +2537,7 @@ const actions = {
   setTheme(v) { if (!THEMES.includes(v)) return; theme = v; try { localStorage.setItem('mfTheme', theme); } catch (e) {} applyTheme(); setCfg('theme', theme); save(); render(); }, // the sheet stays open: mode and look are picked in it
   langPick() { openSheet({ kind: 'lang' }); },
   setLang(v) { lang = v; try { localStorage.setItem('mfLang', v); } catch (e) {} if (hasNative && Android.setLang) Android.setLang(v); applyTheme(); state.sheet = null; setCfg('lang', v); save(); render(); },
+  pcMiniSet() { Android.setPcMini(!pcMini); },
   secure() { Android.setSecure(!Android.secureOn()); setCfg('secure', !!Android.secureOn()); save(); render(); },
   openTrash() { state.trashSel = new Set(); pushPage({ kind: 'trash' }); },
   openPrivacy() { pushPage({ kind: 'privacy' }); },
@@ -2565,7 +2641,8 @@ if (hasNative && Android.setLang) Android.setLang(lang);
 load();
 if (!loadBroken && (captureDeviceCfg() || startChanged)) save(); // telefondakı baza Google-dakı ilə tam eyni qalsın
 if (hasNative && Android.syncLinked) sync.account = Android.syncLinked();
-if (isPc()) document.documentElement.classList.add('pc');
+if (pcWide()) document.documentElement.classList.add('pc');
+window.onPcMini = on => { pcMini = !!on; document.documentElement.classList.toggle('pc', pcWide()); render(); };
 window.mfAct = v => actions.mfMenu(v); // kompüterdə yuxarı menyudan
 // 30 gündən çox açılmayıbsa, Google girişi silinir (yenidən qoşmaq lazımdır)
 (() => {
