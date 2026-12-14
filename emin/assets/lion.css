@@ -41,7 +41,7 @@
 :root.lion.vio[data-theme] body { background: var(--bg); }
 :root.lion.vio[data-theme] body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; }
 :root.lion.vio[data-theme="lion"] body::before {
-  background: radial-gradient(60% 40% at 85% 8%, rgba(255,214,120,.55), transparent 70%), linear-gradient(180deg, rgba(255,248,230,.38) 0%, rgba(255,247,230,.58) 45%, rgba(252,243,224,.80) 100%), url(lion/sky-light.webp) center top / cover no-repeat, #F3E6CC; }
+  background: radial-gradient(70% 38% at 80% 10%, rgba(255,196,80,.70), transparent 72%), radial-gradient(60% 30% at 10% 20%, rgba(255,255,255,.55), transparent 70%), linear-gradient(180deg, rgba(255,240,205,.30) 0%, rgba(255,247,230,.58) 45%, rgba(252,243,224,.80) 100%), url(lion/sky-light.webp) center top / cover no-repeat, #F3E6CC; }
 :root.lion.vio[data-theme="lion-dark"] body::before {
   background: radial-gradient(60% 40% at 85% 8%, rgba(255,150,40,.22), transparent 70%), linear-gradient(180deg, rgba(0,0,0,.05), rgba(0,0,0,.35)), url(lion/sky-dark.webp) center top / cover no-repeat, #070604; }
 :root.lion.vio[data-theme] body::after { content: ''; position: fixed; left: 0; right: 0; bottom: 0; height: 150px; z-index: 0; pointer-events: none;
