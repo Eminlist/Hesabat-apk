@@ -1,6 +1,6 @@
 'use strict';
 // My Finance™ — Kassa, Nisyə Dəftəri və Borclar
-const APP_VERSION = '3.1.3 Rev 029';
+const APP_VERSION = '3.1.3 Rev 030';
 const APP_NAME = 'My Finance™';
 const hasNative = typeof window.Android !== 'undefined';
 const C = window.MF;
@@ -1698,15 +1698,55 @@ window.onBioDel = function (ok) {
   if (hasNative && Android.pinSet && Android.pinSet()) return needPin(f);
   toast(L('Barmaq izi təsdiqlənmədi — silinmədi'));
 };
-// fake account for a wrong PIN: every time a new, real-looking month of records. Every amount is between
-// 1 000 and 5 500 ₼ (never above); today always has income. Nothing of it is ever written or sent to Google.
+// fake account for a wrong PIN: one of 5 phone-repair-shop accounts, picked at random each time, with fresh
+// dates. Each full month brings 700–3 000 ₼ (in + nisyə payments), every record is a real repair job at real
+// Baku prices (5 ₼ … 180 ₼); today always has income. Nothing of it is ever written or sent to Google.
 function fakeDb() {
   const R = (a, b) => a + Math.random() * (b - a), I = (a, b) => Math.floor(R(a, b + 1)), pick = a => a[I(0, a.length - 1)];
-  const LO = 100000, HI = 550000, step = 500; // in qəpik: 1 000 ₼ … 5 500 ₼, rounded to 5 ₼
-  const amt = (lo = LO, hi = HI) => Math.min(HI, Math.max(LO, Math.round(R(lo, hi) / step) * step));
+  const chance = p => Math.random() < p;
+  const Q = m => Math.round(m * 100); // ₼ → qəpik
+  const price = (lo, hi) => Math.max(lo, Math.min(hi, Math.round(R(lo, hi) / 5) * 5)); // shops ask round sums: 5, 10, 15 … ₼
+  // 5 accounts: monthly income (₼), rent, how often a job is left as nisyə
+  const PROFILES = [
+    { lo: 700, hi: 900, rent: 0, light: [10, 18], nis: .10 },
+    { lo: 1100, hi: 1400, rent: 80, light: [12, 22], nis: .12 },
+    { lo: 1500, hi: 1900, rent: 120, light: [15, 25], nis: .12 },
+    { lo: 2000, hi: 2500, rent: 180, light: [18, 30], nis: .15 },
+    { lo: 2600, hi: 3000, rent: 250, light: [20, 35], nis: .15 }
+  ];
+  const P = pick(PROFILES), T = price(P.lo, P.hi - 20);
+  // phone models with their screen price (with the part, ₼) and battery price
+  const MODELS = [
+    ['Samsung A12', 55, 75, 25, 35], ['Samsung A32', 70, 100, 25, 35], ['Samsung A52', 80, 110, 25, 40], ['Samsung A54', 90, 120, 30, 40],
+    ['Samsung A15', 60, 85, 25, 35], ['Samsung S21', 140, 180, 35, 50], ['Redmi Note 10', 50, 75, 20, 30], ['Redmi Note 11', 55, 80, 20, 30],
+    ['Redmi Note 12', 60, 85, 25, 35], ['Redmi 10', 45, 65, 20, 30], ['Redmi 12C', 45, 60, 20, 30], ['Poco X3', 60, 90, 25, 35],
+    ['iPhone X', 80, 100, 35, 50], ['iPhone XR', 65, 85, 35, 50], ['iPhone 11', 65, 140, 35, 55], ['iPhone 11 Pro', 95, 115, 40, 55],
+    ['iPhone 12', 120, 170, 40, 60], ['iPhone 13', 140, 180, 45, 60], ['Honor X8', 55, 80, 25, 35], ['Tecno Spark 10', 40, 60, 20, 30]
+  ];
+  // [what, price lo, hi, weight, source] — 'scr'/'bat' take the model's own price
+  const JOBS = [
+    ['ekran dəyişimi', 'scr', 0, 16, 'Təmir'], ['batareya dəyişimi', 'bat', 0, 14, 'Təmir'], ['ekran şüşəsinin dəyişimi', 20, 60, 6, 'Təmir'],
+    ['şarj konnektorunun dəyişimi', 20, 40, 12, 'Təmir'], ['şarj girişinin təmizlənməsi', 5, 15, 7, 'Təmir'], ['dinamik dəyişimi', 20, 40, 8, 'Təmir'],
+    ['mikrofon dəyişimi', 20, 40, 5, 'Təmir'], ['kamera şüşəsinin dəyişimi', 10, 20, 4, 'Təmir'], ['düymə təmiri', 15, 30, 4, 'Təmir'],
+    ['proqram yazılması (flash)', 15, 35, 8, 'Təmir'], ['set (şəbəkə) təmiri', 30, 80, 4, 'Təmir'], ['prosessor təmiri', 80, 180, 2, 'Təmir'],
+    ['flash yaddaşın təmiri', 60, 150, 2, 'Təmir'], ['plata təmiri', 30, 60, 4, 'Təmir'], ['su dəymiş telefonun təmizlənməsi', 20, 50, 4, 'Təmir'],
+    ['diaqnostika', 5, 10, 4, 'Xidmət'], ['qoruyucu şüşə yapışdırılması', 5, 10, 10, 'Satış'], ['şarj kabeli', 5, 10, 5, 'Satış'],
+    ['adapter', 10, 20, 3, 'Satış'], ['çexol', 5, 15, 5, 'Satış']
+  ];
+  const WSUM = JOBS.reduce((s, j) => s + j[3], 0);
+  const job = (maxM) => { // a random job no dearer than maxM ₼
+    for (let t = 0; t < 40; t++) {
+      let r = R(0, WSUM), j = JOBS[0]; for (const x of JOBS) { r -= x[3]; if (r <= 0) { j = x; break; } }
+      const m = pick(MODELS), a = j[1] === 'scr' ? price(m[1], m[2]) : j[1] === 'bat' ? price(m[3], m[4]) : price(j[1], j[2]);
+      if (maxM != null && a > maxM) continue;
+      return { amount: a, note: (j[4] === 'Satış' ? '' : m[0] + ' — ') + j[0], src: j[4] };
+    }
+    return { amount: Math.max(5, Math.min(10, Math.floor(maxM || 10))), note: 'qoruyucu şüşə yapışdırılması', src: 'Satış' };
+  };
   const td = today(), now = new Date(), nowMin = now.getHours() * 60 + now.getMinutes();
   const hm = m => pad(Math.floor(m / 60)) + ':' + pad(m % 60);
-  const t0 = Date.now() - 40 * 86400000;
+  const mon0 = td.slice(0, 8) + '01', prev0 = C.addDays(mon0, -1).slice(0, 8) + '01'; // this and last month
+  const t0 = new Date(prev0 + 'T09:00:00').getTime();
   let seq = 0;
   const rid = () => (t0 + (seq++) * 6113).toString(36) + Math.random().toString(36).slice(2, 7);
   const stamp = (d, t) => new Date(d + 'T' + t + ':00').getTime() + I(0, 59) * 1000;
@@ -1716,61 +1756,81 @@ function fakeDb() {
   const used = new Set();
   const person = () => { for (;;) { const f = pick(first), l = pick(last), n = f + ' ' + (fem.includes(f) ? l.replace(/ov$/, 'ova').replace(/ev$/, 'eva') : l); if (!used.has(n)) { used.add(n); return n; } } };
   const phone = () => '+994 ' + pick(['50', '51', '55', '70', '77', '99']) + ' ' + I(200, 999) + ' ' + pad(I(10, 99)) + ' ' + pad(I(10, 99));
-  const srcs = ['Satış', 'Xidmət', 'Topdan satış', 'Sifariş', 'Təmir', 'Quraşdırma', 'Müqavilə üzrə ödəniş'];
-  const cats = ['Mal alışı', 'Ehtiyat hissə', 'İcarə', 'Kommunal', 'Maaş', 'Nəqliyyat', 'Vergi', 'Reklam'];
   const d = { mf: 1, customers: [], ops: [], recs: [], trash: [], debts: [], devs: [], removed: {}, cfg: {} };
   const op = (o, day, t) => { o.id = rid(); o.date = day; o.time = t; o.c = stamp(day, t); o.u = 1; d.ops.push(o); return o; };
-  const meth = () => Math.random() < .55 ? 'cash' : 'card';
-  const dayTime = k => hm(I(10 * 60, 18 * 60 + 30)); // a time inside working hours on a past day
+  const meth = () => chance(.7) ? 'cash' : 'card';
+  const dayTime = () => hm(I(10 * 60, 19 * 60));
   const custs = [];
-  for (let i = I(12, 16); i > 0; i--) { const c = { id: rid(), name: person(), phone: phone(), tags: Math.random() < .4 ? [pick(DEFAULT_TAGS)] : [], c: t0 + I(0, 5) * 86400000, u: 1 }; custs.push(c); d.customers.push(c); }
-  // daily cash book for about one month
-  for (let k = 30; k >= 1; k--) {
-    const day = C.addDays(td, -k), wd = new Date(day + 'T12:00:00').getDay();
-    if (wd === 0 && Math.random() < .6) continue;
-    const times = Array.from({ length: I(3, 7) }, () => I(9 * 60 + 15, 19 * 60 + 30)).sort((a, b) => a - b);
-    times.forEach((m, j) => {
-      if (j && Math.random() < .25) op({ kind: 'out', amount: amt(LO, 300000), method: meth(), cat: pick(cats), note: '' }, day, hm(m));
-      else { const c = Math.random() < .35 ? pick(custs) : null; op({ kind: 'in', amount: amt(), method: meth(), src: pick(srcs), note: '', cid: c ? c.id : undefined }, day, hm(m)); }
-    });
+  for (let i = I(8, 14); i > 0; i--) { const c = { id: rid(), name: person(), phone: phone(), tags: chance(.4) ? [pick(DEFAULT_TAGS)] : [], c: t0 + I(0, 5) * 86400000, u: 1 }; custs.push(c); d.customers.push(c); }
+  // working days (Sunday is mostly closed) from the 1st of last month to yesterday
+  const days = []; for (let day = prev0; day < td; day = C.addDays(day, 1)) { const wd = new Date(day + 'T12:00:00').getDay(); if (wd !== 0 || chance(.25)) days.push(day); }
+  const inMon = (o, m0) => o.date.slice(0, 8) === m0.slice(0, 8);
+  const income = m0 => d.ops.reduce((s, o) => s + ((o.kind === 'in' || o.kind === 'pay') && inMon(o, m0) ? o.amount : 0), 0) / 100;
+  const sale = (day, t, maxM) => { const j = job(maxM), c = chance(.3) ? pick(custs) : null;
+    return op({ kind: 'in', amount: Q(j.amount), method: meth(), src: j.src, note: j.note, cid: c ? c.id : undefined }, day, t); };
+  // month budgets: last month the full T, this month up to today in the same pace
+  const mdays = m0 => { const y = +m0.slice(0, 4), m = +m0.slice(5, 7); return new Date(y, m, 0).getDate(); };
+  const goal = { [prev0]: T, [mon0]: Math.max(30, Math.round(T * (+td.slice(8, 10) - .5) / mdays(mon0))) };
+  // jobs on past days: about the month's budget, some of them left as nisyə and paid later
+  for (const m0 of [prev0, mon0]) {
+    const mdaysList = days.filter(x => inMon({ date: x }, m0)); if (!mdaysList.length) continue;
+    let sum = 0; const budget = goal[m0] * (m0 === mon0 ? .85 : 1); // this month: room for today
+    while (sum < budget - 5) {
+      const day = pick(mdaysList), t = hm(I(9 * 60 + 30, 19 * 60 + 30)), j = job(Math.max(5, budget - sum));
+      if (chance(P.nis) && day < C.addDays(td, -1)) { // nisyə to a customer, paid back later (maybe in parts)
+        const c = pick(custs), a = Q(j.amount), due = chance(.7) ? C.addDays(day, pick([3, 7, 10, 14])) : '';
+        op({ kind: 'nisye', cid: c.id, amount: a, note: j.note, due }, day, t);
+        const k = C.daysBetween(day, td), r = Math.random();
+        if (r < .75 && k > 1) {
+          const pd = C.addDays(day, I(1, Math.min(k - 1, 20))), part = r < .5 || a < 2000 ? a : Math.round(a / 2 / 500) * 500;
+          op({ kind: 'pay', cid: c.id, amount: part, method: meth(), note: '' }, pd, dayTime());
+        }
+      } else op({ kind: 'in', amount: Q(j.amount), method: meth(), src: j.src, note: j.note, cid: chance(.3) ? pick(custs).id : undefined }, day, t);
+      sum = income(m0);
+      if (d.ops.length > 900) break;
+    }
   }
   // today: always some income, up to the present minute (at night: after midnight)
-  { const from = nowMin >= 9 * 60 + 30 ? 9 * 60 + 15 : Math.min(10, Math.max(0, nowMin - 3)), to = Math.max(from, nowMin - 3);
+  { const from = nowMin >= 9 * 60 + 30 ? 9 * 60 + 30 : Math.min(10, Math.max(0, nowMin - 3)), to = Math.max(from, nowMin - 3);
     const times = Array.from({ length: I(2, 4) }, () => I(from, to)).sort((a, b) => a - b);
-    times.forEach((m, j) => { const c = Math.random() < .3 ? pick(custs) : null;
-      if (j === times.length - 1 && j && Math.random() < .4) op({ kind: 'out', amount: amt(LO, 250000), method: meth(), cat: pick(cats), note: '' }, td, hm(m));
-      else op({ kind: 'in', amount: amt(), method: meth(), src: pick(srcs), note: '', cid: c ? c.id : undefined }, td, hm(m)); }); }
-  // credit sales to customers and their payments (some paid, some partly, some still open with a due day)
-  for (const c of custs) {
-    if (Math.random() < .15) continue;
-    for (let n = I(2, 4); n > 0; n--) {
-      const k = I(2, 30), day = C.addDays(td, -k), a = amt();
-      const due = Math.random() < .7 ? C.addDays(day, pick([7, 10, 14, 30])) : '';
-      op({ kind: 'nisye', cid: c.id, amount: a, note: pick(['Görülən iş', 'Mal', 'Sifariş', '']), due }, day, dayTime());
-      const r = Math.random();
-      if (r < .7 && k > 1) {
-        const pk = I(1, k - 1), part = r < .4 || a < 2 * LO ? a : amt(LO, a - LO);
-        op({ kind: 'pay', cid: c.id, amount: part, method: meth(), note: '' }, C.addDays(td, -pk), dayTime());
-      }
-    }
+    times.forEach(m => sale(td, hm(m))); }
+  // keep every month inside its range: last month T−20…T+20 (inside 700–3000), this month near its pace
+  const fit = (m0, lo, hi) => {
+    for (let g = 0; g < 400 && income(m0) > hi; g++) { const xs = d.ops.filter(o => o.kind === 'in' && inMon(o, m0) && o.date !== td); if (!xs.length) break;
+      const x = pick(xs), over = income(m0) - hi; if (x.amount / 100 > over + 60 && chance(.7)) continue; d.ops.splice(d.ops.indexOf(x), 1); }
+    for (let g = 0; g < 400 && income(m0) < lo; g++) { const ds = days.filter(x => inMon({ date: x }, m0)); if (!ds.length) break;
+      sale(pick(ds), hm(I(9 * 60 + 30, 19 * 60 + 30)), Math.max(5, hi - income(m0))); }
+  };
+  fit(prev0, Math.max(P.lo, T - 20), Math.min(P.hi, T + 20));
+  fit(mon0, Math.max(5, goal[mon0] - 40), goal[mon0] + 40);
+  // expenses: spare parts bought for the jobs (about a third of the income), rent, light, internet, travel
+  for (const m0 of [prev0, mon0]) {
+    const ds = days.filter(x => inMon({ date: x }, m0)); if (!ds.length) continue;
+    let parts = income(m0) * R(.3, .38);
+    const PARTS = [['ekran', 25, 90], ['batareya', 12, 30], ['şarj konnektoru', 3, 8], ['dinamik', 4, 10], ['ekran şüşəsi', 5, 15], ['qoruyucu şüşə (10 ədəd)', 8, 15], ['lehim, flüs, yapışqan', 5, 15], ['kabel və adapter', 10, 25]];
+    while (parts > 8) { const p = pick(PARTS), a = Math.min(price(p[1], p[2]), Math.max(5, Math.round(parts)));
+      op({ kind: 'out', amount: Q(a), method: chance(.85) ? 'cash' : 'card', cat: 'Ehtiyat hissə', note: p[0] }, pick(ds), dayTime()); parts -= a; }
+    const d1 = ds[0], full = m0 === prev0;
+    if (P.rent && (full || +td.slice(8, 10) >= 3)) op({ kind: 'out', amount: Q(P.rent), method: 'cash', cat: 'İcarə', note: 'dükanın icarəsi' }, ds[Math.min(ds.length - 1, I(0, 2))], dayTime());
+    if (full || +td.slice(8, 10) >= 10) { op({ kind: 'out', amount: Q(price(P.light[0], P.light[1])), method: chance(.5) ? 'card' : 'cash', cat: 'Kommunal', note: 'işıq pulu' }, pick(ds), dayTime());
+      op({ kind: 'out', amount: Q(pick([10, 12, 15])), method: 'card', cat: 'Kommunal', note: 'internet' }, pick(ds), dayTime()); }
+    for (let n = I(2, full ? 6 : 3); n > 0; n--) op({ kind: 'out', amount: Q(I(2, 8)), method: 'cash', cat: 'Nəqliyyat', note: pick(['taksi', 'ehtiyat hissə üçün yol', 'metro kartı']) }, pick(ds), dayTime());
   }
-  // money lent to people and borrowed, with returns
+  // money lent to people and borrowed (small, real sums), with returns
   const debt = (side, n) => {
     for (; n > 0; n--) {
-      const k = I(3, 30), day = C.addDays(td, -k), a = amt(), id = rid();
-      const due = C.addDays(day, pick([10, 15, 20, 30, 45, 60]));
-      d.debts.push({ id, side, name: person(), phone: Math.random() < .85 ? phone() : '', amount: a, date: day, time: dayTime(), due, note: side === 'lend' ? pick(['', 'Ay sonuna qaytaracaq', 'Ailə üçün', 'Maşın üçün']) : pick(['', 'Mal üçün', 'Avadanlıq üçün', 'İcarə üçün']), method: side === 'borrow' ? meth() : undefined, c: stamp(day, '12:00'), u: 1 });
-      if (k < 2 || Math.random() < .35) continue;
-      let left = a;
-      for (let b = I(1, 2); b > 0 && left >= LO; b--) {
-        const part = b === 1 || left < 2 * LO ? left : amt(LO, left - LO);
-        left -= part;
-        op({ kind: side === 'lend' ? 'lback' : 'brep', did: id, amount: part, method: meth() }, C.addDays(td, -I(1, k - 1)), dayTime());
-        if (Math.random() < .5) break;
-      }
+      const k = I(3, 40), day = C.addDays(td, -k), a = Q(side === 'lend' ? price(20, 200) : price(50, 400)), id = rid();
+      const due = C.addDays(day, pick([7, 10, 15, 20, 30]));
+      d.debts.push({ id, side, name: person(), phone: chance(.85) ? phone() : '', amount: a, date: day, time: dayTime(), due, note: side === 'lend' ? pick(['', 'Ay sonuna qaytaracaq', 'Maaş alanda qaytaracaq', 'Yol pulu']) : pick(['', 'Ekran almaq üçün', 'Ehtiyat hissə üçün', 'İcarə üçün', 'Lehim stansiyası üçün']), method: side === 'borrow' ? meth() : undefined, c: stamp(day, '12:00'), u: 1 });
+      if (k < 2 || chance(.35)) continue;
+      const part = chance(.6) || a < 4000 ? a : Math.round(a / 2 / 500) * 500;
+      op({ kind: side === 'lend' ? 'lback' : 'brep', did: id, amount: part, method: meth() }, C.addDays(td, -I(1, k - 1)), dayTime());
     }
   };
-  debt('lend', I(5, 8)); debt('borrow', I(3, 5));
+  debt('lend', I(2, 5)); debt('borrow', I(1, 3));
+  // the till never shows a minus: if cash (or card) runs below zero, some sales are moved to that method
+  for (let g = 0; g < 200; g++) { const B = C.balances(d, td); if (B.cash >= 0 && B.card >= 0) break;
+    const xs = d.ops.filter(o => o.kind === 'in' && o.method === (B.cash < 0 ? 'card' : 'cash')); if (!xs.length) break; pick(xs).method = B.cash < 0 ? 'cash' : 'card'; }
   for (const o of d.ops) for (const k of Object.keys(o)) if (o[k] === undefined) delete o[k];
   for (const x of d.debts) for (const k of Object.keys(x)) if (x[k] === undefined) delete x[k];
   return d;
