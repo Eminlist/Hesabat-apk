@@ -1,6 +1,6 @@
 'use strict';
 // My Finance™ — Kassa, Nisyə Dəftəri və Borclar
-const APP_VERSION = '3.1.3 Rev 027';
+const APP_VERSION = '3.1.3 Rev 028';
 const APP_NAME = 'My Finance™';
 const hasNative = typeof window.Android !== 'undefined';
 const C = window.MF;
@@ -1698,68 +1698,79 @@ window.onBioDel = function (ok) {
   if (hasNative && Android.pinSet && Android.pinSet()) return needPin(f);
   toast(L('Barmaq izi təsdiqlənmədi — silinmədi'));
 };
-// fake account for a wrong PIN: every time a new, real-looking set of records, with operations of about
-// 1 000, 10 000 or 100 000 ₼ (one of the three, at random). Nothing of it is ever written or sent to Google.
+// fake account for a wrong PIN: every time a new, real-looking month of records. Every amount is between
+// 1 000 and 5 500 ₼ (never above); today always has income. Nothing of it is ever written or sent to Google.
 function fakeDb() {
   const R = (a, b) => a + Math.random() * (b - a), I = (a, b) => Math.floor(R(a, b + 1)), pick = a => a[I(0, a.length - 1)];
-  const S = pick([1000, 10000, 100000]) * 100, step = S / 200; // amounts in qəpik; rounded to 5 / 50 / 500 ₼
-  const amt = (lo, hi) => Math.max(step, Math.round(S * R(lo, hi) / step) * step);
+  const LO = 100000, HI = 550000, step = 500; // in qəpik: 1 000 ₼ … 5 500 ₼, rounded to 5 ₼
+  const amt = (lo = LO, hi = HI) => Math.min(HI, Math.max(LO, Math.round(R(lo, hi) / step) * step));
   const td = today(), now = new Date(), nowMin = now.getHours() * 60 + now.getMinutes();
   const hm = m => pad(Math.floor(m / 60)) + ':' + pad(m % 60);
-  const t0 = Date.now() - 90 * 86400000;
+  const t0 = Date.now() - 40 * 86400000;
   let seq = 0;
   const rid = () => (t0 + (seq++) * 6113).toString(36) + Math.random().toString(36).slice(2, 7);
   const stamp = (d, t) => new Date(d + 'T' + t + ':00').getTime() + I(0, 59) * 1000;
-  const first = ['Rəşad', 'Elnur', 'Tural', 'Kamran', 'Orxan', 'Samir', 'Vüsal', 'Ramil', 'Fərid', 'Anar', 'Elvin', 'Rauf', 'Aysel', 'Nigar', 'Leyla', 'Günel', 'Səbinə', 'Nərmin'];
-  const last = ['Məmmədov', 'Həsənov', 'Əliyev', 'Quliyev', 'İsmayılov', 'Hüseynov', 'Babayev', 'Rzayev', 'Abbasov', 'Kərimov', 'Cəfərov', 'Məlikov', 'Əhmədov', 'Nəsirov'];
+  const first = ['Rəşad', 'Elnur', 'Tural', 'Kamran', 'Orxan', 'Samir', 'Vüsal', 'Ramil', 'Fərid', 'Anar', 'Elvin', 'Rauf', 'Nicat', 'Emil', 'Cavid', 'Aysel', 'Nigar', 'Leyla', 'Günel', 'Səbinə', 'Nərmin'];
+  const fem = ['Aysel', 'Nigar', 'Leyla', 'Günel', 'Səbinə', 'Nərmin'];
+  const last = ['Məmmədov', 'Həsənov', 'Əliyev', 'Quliyev', 'İsmayılov', 'Hüseynov', 'Babayev', 'Rzayev', 'Abbasov', 'Kərimov', 'Cəfərov', 'Məlikov', 'Əhmədov', 'Nəsirov', 'Sadıqov', 'Vəliyev'];
   const used = new Set();
-  const person = () => { for (;;) { const f = pick(first), l = pick(last), fem = ['Aysel', 'Nigar', 'Leyla', 'Günel', 'Səbinə', 'Nərmin'].includes(f), n = f + ' ' + (fem ? l.replace(/ov$/, 'ova').replace(/ev$/, 'eva') : l); if (!used.has(n)) { used.add(n); return n; } } };
+  const person = () => { for (;;) { const f = pick(first), l = pick(last), n = f + ' ' + (fem.includes(f) ? l.replace(/ov$/, 'ova').replace(/ev$/, 'eva') : l); if (!used.has(n)) { used.add(n); return n; } } };
   const phone = () => '+994 ' + pick(['50', '51', '55', '70', '77', '99']) + ' ' + I(200, 999) + ' ' + pad(I(10, 99)) + ' ' + pad(I(10, 99));
   const srcs = ['Satış', 'Xidmət', 'Topdan satış', 'Sifariş', 'Təmir', 'Quraşdırma', 'Müqavilə üzrə ödəniş'];
   const cats = ['Mal alışı', 'Ehtiyat hissə', 'İcarə', 'Kommunal', 'Maaş', 'Nəqliyyat', 'Vergi', 'Reklam'];
   const d = { mf: 1, customers: [], ops: [], recs: [], trash: [], debts: [], devs: [], removed: {}, cfg: {} };
   const op = (o, day, t) => { o.id = rid(); o.date = day; o.time = t; o.c = stamp(day, t); o.u = 1; d.ops.push(o); return o; };
+  const meth = () => Math.random() < .55 ? 'cash' : 'card';
+  const dayTime = k => hm(I(10 * 60, 18 * 60 + 30)); // a time inside working hours on a past day
   const custs = [];
-  for (let i = I(7, 11); i > 0; i--) { const c = { id: rid(), name: person(), phone: phone(), tags: Math.random() < .4 ? [pick(DEFAULT_TAGS)] : [], c: t0 + I(0, 30) * 86400000, u: 1 }; custs.push(c); d.customers.push(c); }
-  // daily cash book for the last 75 days; today only up to the present minute
-  for (let k = 75; k >= 0; k--) {
+  for (let i = I(12, 16); i > 0; i--) { const c = { id: rid(), name: person(), phone: phone(), tags: Math.random() < .4 ? [pick(DEFAULT_TAGS)] : [], c: t0 + I(0, 5) * 86400000, u: 1 }; custs.push(c); d.customers.push(c); }
+  // daily cash book for about one month
+  for (let k = 30; k >= 1; k--) {
     const day = C.addDays(td, -k), wd = new Date(day + 'T12:00:00').getDay();
-    if (wd === 0 && Math.random() < .7) continue;
-    const end = k === 0 ? Math.min(nowMin - 5, 19 * 60 + 30) : 19 * 60 + 30;
-    if (end < 9 * 60 + 30) continue;
-    const times = Array.from({ length: k === 0 ? I(1, 3) : I(1, 4) }, () => I(9 * 60 + 15, end)).sort((a, b) => a - b);
+    if (wd === 0 && Math.random() < .6) continue;
+    const times = Array.from({ length: I(3, 7) }, () => I(9 * 60 + 15, 19 * 60 + 30)).sort((a, b) => a - b);
     times.forEach((m, j) => {
-      const t = hm(m);
-      if (j && Math.random() < .3) op({ kind: 'out', amount: amt(.08, .7), method: Math.random() < .6 ? 'cash' : 'card', cat: pick(cats), note: '' }, day, t);
-      else { const c = Math.random() < .35 ? pick(custs) : null; op({ kind: 'in', amount: amt(.2, 1.6), method: Math.random() < .55 ? 'cash' : 'card', src: pick(srcs), note: '', cid: c ? c.id : undefined }, day, t); }
+      if (j && Math.random() < .25) op({ kind: 'out', amount: amt(LO, 300000), method: meth(), cat: pick(cats), note: '' }, day, hm(m));
+      else { const c = Math.random() < .35 ? pick(custs) : null; op({ kind: 'in', amount: amt(), method: meth(), src: pick(srcs), note: '', cid: c ? c.id : undefined }, day, hm(m)); }
     });
   }
+  // today: always some income, up to the present minute (at night: after midnight)
+  { const from = nowMin >= 9 * 60 + 30 ? 9 * 60 + 15 : Math.min(10, Math.max(0, nowMin - 3)), to = Math.max(from, nowMin - 3);
+    const times = Array.from({ length: I(2, 4) }, () => I(from, to)).sort((a, b) => a - b);
+    times.forEach((m, j) => { const c = Math.random() < .3 ? pick(custs) : null;
+      if (j === times.length - 1 && j && Math.random() < .4) op({ kind: 'out', amount: amt(LO, 250000), method: meth(), cat: pick(cats), note: '' }, td, hm(m));
+      else op({ kind: 'in', amount: amt(), method: meth(), src: pick(srcs), note: '', cid: c ? c.id : undefined }, td, hm(m)); }); }
   // credit sales to customers and their payments (some paid, some partly, some still open with a due day)
   for (const c of custs) {
-    if (Math.random() < .25) continue;
-    for (let n = I(1, 3); n > 0; n--) {
-      const k = I(3, 70), day = C.addDays(td, -k), m = I(10 * 60, 18 * 60), a = amt(.3, 1.8);
-      const due = Math.random() < .6 ? C.addDays(day, pick([7, 10, 14, 30])) : '';
-      op({ kind: 'nisye', cid: c.id, amount: a, note: pick(['Görülən iş', 'Mal', 'Sifariş', '']), due }, day, hm(m));
+    if (Math.random() < .15) continue;
+    for (let n = I(2, 4); n > 0; n--) {
+      const k = I(2, 30), day = C.addDays(td, -k), a = amt();
+      const due = Math.random() < .7 ? C.addDays(day, pick([7, 10, 14, 30])) : '';
+      op({ kind: 'nisye', cid: c.id, amount: a, note: pick(['Görülən iş', 'Mal', 'Sifariş', '']), due }, day, dayTime());
       const r = Math.random();
-      if (r < .75 && k > 2) { const pk = I(1, k - 1), part = r < .4 ? a : Math.round(a * R(.3, .7) / step) * step; if (part > 0) op({ kind: 'pay', cid: c.id, amount: part, method: Math.random() < .6 ? 'cash' : 'card', note: '' }, C.addDays(td, -pk), hm(I(10 * 60, 18 * 60))); }
+      if (r < .7 && k > 1) {
+        const pk = I(1, k - 1), part = r < .4 || a < 2 * LO ? a : amt(LO, a - LO);
+        op({ kind: 'pay', cid: c.id, amount: part, method: meth(), note: '' }, C.addDays(td, -pk), dayTime());
+      }
     }
   }
   // money lent to people and borrowed, with returns
   const debt = (side, n) => {
     for (; n > 0; n--) {
-      const k = I(10, 80), day = C.addDays(td, -k), a = amt(.5, 3), id = rid();
-      const due = C.addDays(day, pick([15, 30, 45, 60, 90]));
-      d.debts.push({ id, side, name: person(), phone: Math.random() < .8 ? phone() : '', amount: a, date: day, time: hm(I(10 * 60, 19 * 60)), due, note: side === 'lend' ? pick(['', 'Ay sonuna qaytaracaq', 'Ailə üçün']) : pick(['', 'Mal üçün', 'Avadanlıq üçün']), method: side === 'borrow' ? pick(['cash', 'card']) : undefined, c: stamp(day, '12:00'), u: 1 });
-      for (let b = Math.random() < .7 ? I(1, 2) : 0, left = a; b > 0 && left > step; b--) {
-        const part = b === 1 && Math.random() < .4 ? left : Math.round(left * R(.25, .6) / step) * step, bk = I(1, k - 1);
-        if (part <= 0) break;
+      const k = I(3, 30), day = C.addDays(td, -k), a = amt(), id = rid();
+      const due = C.addDays(day, pick([10, 15, 20, 30, 45, 60]));
+      d.debts.push({ id, side, name: person(), phone: Math.random() < .85 ? phone() : '', amount: a, date: day, time: dayTime(), due, note: side === 'lend' ? pick(['', 'Ay sonuna qaytaracaq', 'Ailə üçün', 'Maşın üçün']) : pick(['', 'Mal üçün', 'Avadanlıq üçün', 'İcarə üçün']), method: side === 'borrow' ? meth() : undefined, c: stamp(day, '12:00'), u: 1 });
+      if (k < 2 || Math.random() < .35) continue;
+      let left = a;
+      for (let b = I(1, 2); b > 0 && left >= LO; b--) {
+        const part = b === 1 || left < 2 * LO ? left : amt(LO, left - LO);
         left -= part;
-        op({ kind: side === 'lend' ? 'lback' : 'brep', did: id, amount: part, method: Math.random() < .7 ? 'cash' : 'card' }, C.addDays(td, -bk), hm(I(10 * 60, 18 * 60)));
+        op({ kind: side === 'lend' ? 'lback' : 'brep', did: id, amount: part, method: meth() }, C.addDays(td, -I(1, k - 1)), dayTime());
+        if (Math.random() < .5) break;
       }
     }
   };
-  debt('lend', I(2, 4)); debt('borrow', I(1, 3));
+  debt('lend', I(5, 8)); debt('borrow', I(3, 5));
   for (const o of d.ops) for (const k of Object.keys(o)) if (o[k] === undefined) delete o[k];
   for (const x of d.debts) for (const k of Object.keys(x)) if (x[k] === undefined) delete x[k];
   return d;
