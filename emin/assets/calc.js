@@ -255,7 +255,9 @@
 
   // ---- cihazlar arası birləşdirmə (Google sinxronu): hər qeydin öz vaxtı (u) var, ən yenisi qalib gəlir ----
   const LISTS = ['customers', 'ops', 'recs', 'trash', 'debts', 'devs']; // devs = Google bazasına qoşulu cihazlar
-  const CFG_KEYS = ['shop', 'req', 'tags', 'theme', 'lang', 'sum', 'due', 'secure', 'bio', 'pin', 'hide', 'alock', 'dpin', 'owner', 'nhide'];
+  // device settings: the phone keeps them under their own names, the computer under name@pc, so the two never mix
+  const DEV_CFG = ['theme', 'lang', 'sum', 'due', 'secure', 'bio', 'pin', 'hide', 'alock', 'dpin', 'owner', 'nhide', 'dany'];
+  const CFG_KEYS = ['shop', 'req', 'tags'].concat(DEV_CFG, DEV_CFG.map(k => k + '@pc'));
   const cfgT = (c, k) => { if (!c) return -1; if (c.t && c.t[k] != null) return c.t[k]; if (c.t) return 0; return ['shop', 'req', 'tags'].includes(k) ? (c.u || 0) : -1; };
   function mergeCfg(a, b) {
     if (!b) return a; if (!a) return b;
@@ -333,5 +335,5 @@
   // ---- WhatsApp mesaj tonu: gecikmə gününə görə ----
   const toneFor = overdue => overdue >= 15 ? 3 : overdue >= 5 ? 2 : 1;
 
-  g.MF = { pad, norm, byWhen, when, daysBetween, addDays, addMonths, evalExpr, hasOp, custState, payStats, outstanding, history, flow, balances, recDate, recPaid, recStatus, toneFor, isMoneyIn, debtTotal, debtPaid, backKind, parties, partyKey, partyKeyOf, phoneKey, allocBack, migrateOld, LISTS, CFG_KEYS, cfgT, mergeCfg, mergeDb, maxU, jobLinks, fmtPhone };
+  g.MF = { DEV_CFG, pad, norm, byWhen, when, daysBetween, addDays, addMonths, evalExpr, hasOp, custState, payStats, outstanding, history, flow, balances, recDate, recPaid, recStatus, toneFor, isMoneyIn, debtTotal, debtPaid, backKind, parties, partyKey, partyKeyOf, phoneKey, allocBack, migrateOld, LISTS, CFG_KEYS, cfgT, mergeCfg, mergeDb, maxU, jobLinks, fmtPhone };
 })(typeof window !== 'undefined' ? window : globalThis);

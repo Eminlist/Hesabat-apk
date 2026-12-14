@@ -3,7 +3,7 @@
 // Ekranlar, hesablamalar və bütün qaydalar telefondakı ilə eyni koddur (emin/assets → app/).
 // Bu fayl telefondakı MainActivity.java-nın işini görür: məlumat faylı, Google sinxronu, PIN kilidi,
 // xatırlatmalar, yedək faylları və avtomatik yeniləmə.
-const { app, BrowserWindow, ipcMain, dialog, shell, Notification, Tray, Menu, nativeImage } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, Notification, Tray, Menu, nativeImage, screen } = require('electron');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -14,7 +14,8 @@ const G = require('./google');
 
 const APP_ID = 'com.emin.myfinance.pc';
 const ICON = path.join(__dirname, 'app', 'icon.png');
-const hiddenStart = process.argv.includes('--hidden');
+// started by Windows at sign-in (or right after the computer starts): stay by the clock, the window opens only from there
+const hiddenStart = process.argv.includes('--hidden') || (process.platform === 'win32' && os.uptime() < 150);
 
 if (!app.requestSingleInstanceLock()) { app.quit(); return; }
 app.disableHardwareAcceleration(); // no separate GPU process
@@ -283,6 +284,9 @@ const H = {
   markUnlocked() { locked = false; },
   lockNow() { locked = true; },
   isPc() { return true; },
+  // Ayarlar → «Saatın yanında kiçik pəncərə»: phone-sized window next to the clock
+  pcMini() { return !!prefs().mini; },
+  setPcMini(on) { setPrefs({ mini: on ? 1 : undefined }); applyMode(); js('window.onPcMini && window.onPcMini(' + (on ? 'true' : 'false') + ')'); },
   checkUpdate() { manualUpdate(); }, // Ayarlar → «Yeniləməni yoxla»
   // unudulmuş PIN: proqrama qoşulu Google hesabına brauzerdə yenidən giriş — eyni hesabdırsa, kod silinir (məlumatlar qalır)
   async resetPinWithGoogle() {
@@ -376,23 +380,47 @@ function about() {
     detail: T.t('Versiya') + ': ' + app.getVersion() + '\nKassa · Nisyə · Borclar\n© ProTechtor Group', buttons: ['OK'] });
 }
 function quitApp() { quitting = true; js('window.onAppPause && window.onAppPause()'); setTimeout(() => app.quit(), 1500); }
+// phone-sized window in the corner by the clock (above the taskbar)
+function miniBounds() {
+  let d = screen.getPrimaryDisplay();
+  try { const b = tray && tray.getBounds(); if (b && b.width) d = screen.getDisplayNearestPoint({ x: b.x, y: b.y }); } catch (e) {}
+  const a = d.workArea, h = Math.min(860, a.height - 16), w = Math.min(440, Math.round(h * 0.5));
+  return { x: a.x + a.width - w - 8, y: a.y + a.height - h - 8, width: w, height: h };
+}
+function applyMode() {
+  if (!win) return;
+  if (prefs().mini) {
+    if (win.isFullScreen()) win.setFullScreen(false);
+    if (win.isMaximized()) win.unmaximize();
+    win.setMinimumSize(340, 520);
+    win.setAutoHideMenuBar(true); win.setMenuBarVisibility(false);
+    win.setBounds(miniBounds());
+  } else {
+    win.setMinimumSize(900, 600);
+    win.setAutoHideMenuBar(false); win.setMenuBarVisibility(true);
+    win.setSize(1280, 820); win.center();
+    if (win.isVisible()) win.maximize();
+  }
+}
 function showWin() {
   if (!win) return;
   if (win.isMinimized()) win.restore();
+  if (prefs().mini) win.setBounds(miniBounds()); // always opens next to the clock
+  else if (!win.isVisible()) win.maximize();
   win.show();
   win.focus();
   checkUpdate();
 }
 function createWindow() {
   win = new BrowserWindow({
-    width: 1280, height: 820, minWidth: 900, minHeight: 600, show: false, title: 'My Finance™', icon: ICON,
-    backgroundColor: prefs().dark ? '#070708' : '#F4F7F9', autoHideMenuBar: false,
+    width: 1280, height: 820, minWidth: prefs().mini ? 340 : 900, minHeight: prefs().mini ? 520 : 600, show: false, title: 'My Finance™', icon: ICON,
+    backgroundColor: prefs().dark ? '#070708' : '#F4F7F9', autoHideMenuBar: !!prefs().mini,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false, backgroundThrottling: false }
   });
   Menu.setApplicationMenu(buildMenu());
   win.setContentProtection(!!prefs().secure);
   win.on('page-title-updated', e => e.preventDefault());
-  win.once('ready-to-show', () => { if (!hiddenStart) { win.maximize(); win.show(); } });
+  win.once('ready-to-show', () => { if (prefs().mini) { win.setMenuBarVisibility(false); win.setBounds(miniBounds()); } if (!hiddenStart) { if (!prefs().mini) win.maximize(); win.show(); } });
   win.webContents.on('did-finish-load', () => {
     pageReady = true;
     if (prefs().zoom) win.webContents.setZoomLevel(prefs().zoom);
@@ -433,6 +461,20 @@ function buildTray() {
     { type: 'separator' },
     { label: T.t('Çıxış'), click: quitApp }
   ]));
+}
+
+// older versions may have left their own start-up entry for this same program (under another name, without --hidden),
+// which opened the big window when the computer started: only those entries pointing to this program are removed
+function dropOldRunEntries() {
+  const key = 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run', exe = process.execPath.toLowerCase();
+  execFile('reg', ['query', key], { windowsHide: true, timeout: 15000 }, (err, out) => {
+    if (err || !out) return;
+    for (const line of String(out).split(/\r?\n/)) {
+      const m = /^\s+(.+?)\s+REG_(?:EXPAND_)?SZ\s+(.*)$/.exec(line);
+      if (!m || m[1] === APP_ID) continue;
+      if (m[2].toLowerCase().includes(exe) && !m[2].includes('--hidden')) execFile('reg', ['delete', key, '/v', m[1], '/f'], { windowsHide: true, timeout: 15000 }, () => {});
+    }
+  });
 }
 
 // ---------- avtomatik yeniləmə (GitHub-dakı «pc» buraxılışı) ----------
@@ -483,7 +525,8 @@ function updater() {
   setInterval(() => { updLast = 0; checkUpdate(); }, 6 * 3600 * 1000);
 }
 
-app.on('second-instance', showWin);
+// a second start of the program brings the window up, but not a second start by Windows at sign-in (--hidden)
+app.on('second-instance', (e, argv) => { if (!(argv || []).includes('--hidden')) showWin(); });
 app.on('before-quit', () => { quitting = true; });
 app.on('window-all-closed', () => {}); // pəncərə gizlənəndə proqram dayanmır
 app.whenReady().then(() => {
@@ -496,7 +539,7 @@ app.whenReady().then(() => {
   tray.on('double-click', showWin);
   buildTray();
   // kompüter açılanda proqram arxada başlayır (xatırlatmalar üçün)
-  if (app.isPackaged && process.platform === 'win32') app.setLoginItemSettings({ openAtLogin: true, args: ['--hidden'] });
+  if (app.isPackaged && process.platform === 'win32') { app.setLoginItemSettings({ openAtLogin: true, args: ['--hidden'] }); dropOldRunEntries(); }
   setInterval(tick, 30000);
   tick();
   // telefonda yazılanlar kompüterə gəlsin: hər 2 dəqiqədən bir Google-dakı ilə birləşdirilir
