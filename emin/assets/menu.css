@@ -43,3 +43,7 @@ html:not(.pc) #app:has(> .page) > :not(.page, .shade, .cfm-shade) { visibility: 
     display: grid; grid-template-columns: 600px minmax(0, 480px); column-gap: 32px; justify-content: center; align-items: start; }
   html.pc #app[data-tab="home"]:has(> .lstage) > main, html.pc #app[data-tab="home"]:has(> .gstage) > main { margin: 0; max-width: none; padding-top: 24px !important; }
 }
+@media (min-width: 1180px) {
+  /* the sample picture stays exactly as it is; only its outer smoke edges melt into the page background */
+  html.pc .lstage, html.pc .gstage { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 5%, #000 95%, transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 5%, #000 95%, transparent 100%); }
+}
