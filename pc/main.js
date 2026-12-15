@@ -377,7 +377,7 @@ function zoom(d) {
 }
 function about() {
   dialog.showMessageBox(win, { type: 'info', title: 'My Finance™', icon: ICON, message: 'My Finance™ — ' + T.t('Kompüter versiyası'),
-    detail: T.t('Versiya') + ': ' + app.getVersion() + '\nKassa · Nisyə · Borclar\n© ProTechtor Group', buttons: ['OK'] });
+    detail: T.t('Versiya') + ': ' + (require('./package.json').displayVersion || app.getVersion()) + '\nKassa · Nisyə · Borclar\n© ProTechtor Group', buttons: ['OK'] });
 }
 function quitApp() { quitting = true; js('window.onAppPause && window.onAppPause()'); setTimeout(() => app.quit(), 1500); }
 // phone-sized window in the corner by the clock (above the taskbar)

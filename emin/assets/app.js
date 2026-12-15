@@ -1,6 +1,6 @@
 'use strict';
 // My Finance™ — Kassa, Nisyə Dəftəri və Borclar
-const APP_VERSION = '3.1.3 Rev 030';
+const APP_VERSION = '3.1.3 Rev 031';
 const APP_NAME = 'My Finance™';
 const hasNative = typeof window.Android !== 'undefined';
 const C = window.MF;
@@ -412,10 +412,10 @@ window.onAppPause = function () { if (sync.account && (sync.dirty || needLink())
 window.onOnline = function () { if (sync.account && (sync.dirty || needLink() || sync.status === 'error')) { sync.wait = 0; runSync('push'); } };
 // ---------- qoşulu cihazlar: siyahı, yeni cihaz xəbəri, uzaqdan ayırmaq / silmək ----------
 const myDev = (() => { let id = ''; try { id = localStorage.getItem('mfDev') || ''; if (!id) { id = 'd' + uid(); localStorage.setItem('mfDev', id); } } catch (e) { id = 'd' + uid(); } return id; })();
-const isPc = () => { try { return !!(hasNative && Android.isPc && Android.isPc()); } catch (e) { return false; } };
+const isPc = () => { try { return !!(hasNative && Android.isPc && Android.isPc()) || /Electron\//.test(navigator.userAgent); } catch (e) { return false; } };
 // computer only: «small window by the clock» — the app opens phone-sized next to the clock and looks like the phone app
 let pcMini = (() => { try { return !!(hasNative && Android.pcMini && Android.pcMini()); } catch (e) { return false; } })();
-const pcWide = () => isPc() && !pcMini;
+const pcWide = () => isPc() && (!pcMini || innerWidth >= 900); // small-window mode only while the window really is small
 const devName = () => { try { return (hasNative && Android.deviceName && Android.deviceName()) || (isPc() ? 'PC' : 'Android'); } catch (e) { return isPc() ? 'PC' : 'Android'; } };
 const lsNum = k => { try { return +localStorage.getItem(k) || 0; } catch (e) { return 0; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
@@ -2713,7 +2713,9 @@ load();
 if (!loadBroken && (captureDeviceCfg() || startChanged)) save(); // telefondakı baza Google-dakı ilə tam eyni qalsın
 if (hasNative && Android.syncLinked) sync.account = Android.syncLinked();
 if (pcWide()) document.documentElement.classList.add('pc');
-window.onPcMini = on => { pcMini = !!on; document.documentElement.classList.toggle('pc', pcWide()); render(); };
+let pcWideNow = pcWide();
+window.onPcMini = on => { pcMini = !!on; pcWideNow = pcWide(); document.documentElement.classList.toggle('pc', pcWideNow); render(); };
+window.addEventListener('resize', () => { const w = pcWide(); if (w === pcWideNow) return; pcWideNow = w; document.documentElement.classList.toggle('pc', w); render(); });
 window.mfAct = v => actions.mfMenu(v); // kompüterdə yuxarı menyudan
 // 30 gündən çox açılmayıbsa, Google girişi silinir (yenidən qoşmaq lazımdır)
 (() => {
