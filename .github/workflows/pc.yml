@@ -62,7 +62,7 @@ jobs:
           # «Nə dəyişdi» — son versiyanın öz yazısı (köməkçi commit-lər yox)
           git log -1 --format=%B --grep='^My Finance™' | grep -v -E '^(Co-Authored-By|Claude-Session):' > pc/res/release-notes.md || true
           [ -s pc/res/release-notes.md ] || echo "My Finance™ $(grep -o 'versionName="[^"]*"' emin/AndroidManifest.xml | cut -d'"' -f2)" > pc/res/release-notes.md
-          cd pc && npm ci --no-audit --no-fund && npm pkg set version=3.1.${{ steps.v.outputs.code }}
+          cd pc && npm ci --no-audit --no-fund && npm pkg set version=3.1.${{ steps.v.outputs.code }} displayVersion="${{ steps.v.outputs.name }}"
 
       - name: Yığ
         if: steps.v.outputs.skip != '1'
