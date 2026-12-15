@@ -1,6 +1,6 @@
 'use strict';
 // My Finance™ — Kassa, Nisyə Dəftəri və Borclar
-const APP_VERSION = '3.1.3 Rev 034';
+const APP_VERSION = '3.1.3 Rev 035';
 const APP_NAME = 'My Finance™';
 const hasNative = typeof window.Android !== 'undefined';
 const C = window.MF;
@@ -1659,7 +1659,7 @@ function pinDone(code) {
       return render();
     }
     try { localStorage.setItem('mfPinBad', 0); } catch (e) {}
-    if (P.mode === 'unlock') { state.pin = null; render(); window.onAppResume(); return; }
+    if (P.mode === 'unlock') { if (state.decoy) return leaveDecoy(); state.pin = null; render(); window.onAppResume(); return; }
     if (P.next === 'cb') { const f = state.pinCb; state.pinCb = null; state.pin = null; render(); if (f) f(); return; }
     if (P.next === 'remove') { dropDpin(); Android.clearPin(); try { localStorage.removeItem('mfLockType'); } catch (e) {} savePinCfg(); state.pin = null; toast(L('Kilid götürüldü')); return render(); }
     state.pin = null; openSheet({ kind: 'lockType' }); return;
@@ -1844,6 +1844,12 @@ function enterDecoy() {
   state.pin = null; state.pinCb = null; state.pages = []; state.sheet = null; state.tab = 'home';
   render();
 }
+// the real code (or fingerprint) after a fake-account session: the page starts again from the owner's own saved data,
+// so the fake records and the cleared sync state are gone (the app is already marked unlocked, so no second code is asked)
+function leaveDecoy() {
+  state.pin = null; try { localStorage.setItem('mfPinBad', 0); } catch (e) {}
+  location.reload();
+}
 // avtomatik kilid: seçilən müddət toxunulmadan keçəndə
 let lastAct = Date.now();
 ['pointerdown', 'keydown', 'touchstart', 'wheel'].forEach(ev => document.addEventListener(ev, () => { lastAct = Date.now(); }, { passive: true, capture: true }));
@@ -1886,7 +1892,7 @@ window.showPinLock = function (askBio) {
   if (!(state.pin && state.pin.mode === 'unlock')) { state.sheet = null; state.confirm = null; state.pin = { mode: 'unlock', type: lockType(), len: Android.pinLength(), entered: '', err: '' }; render(); }
   if (askBio && bioOn()) Android.bioPrompt();
 };
-window.onBioOk = function () { if (state.pin && state.pin.mode === 'unlock') { state.pin = null; render(); window.onAppResume(); } };
+window.onBioOk = function () { if (state.pin && state.pin.mode === 'unlock') { if (state.decoy) return leaveDecoy(); state.pin = null; render(); window.onAppResume(); } };
 // əllə yeniləmə yoxlamasının nəticəsi (APK və kompüter): none | found | busy | error
 window.onUpdateResult = function (st) {
   toast(st === 'none' ? L('Ən son versiyadan istifadə edirsiniz ✓') : st === 'found' ? L('Yeni versiya tapıldı') : st === 'busy' ? L('Yoxlama artıq gedir…') : L('Yoxlamaq alınmadı — internetə baxın'));
