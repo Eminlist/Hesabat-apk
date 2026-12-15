@@ -36,14 +36,17 @@ html:not(.pc) #app:has(> .page) > :not(.page, .shade, .cfm-shade) { visibility: 
 .larw.off img { filter: grayscale(1) contrast(.75) brightness(1.04); }
 :root[data-theme="dark"] .larw.off img, :root[data-theme="lion-dark"] .larw.off img { filter: grayscale(1) contrast(.8) brightness(.8); }
 
-/* ---------- PC: picture-style home screens (Gold Lion, Green Box) fill the wide window ---------- */
+/* ---------- PC: picture-style home screens (Gold Lion, Green Box) on a wide background ---------- */
+/* lion/wide-*.webp and green/wide-*.webp: the home picture itself in the middle (same size and place as the phone screen),
+   its own colours blurred and spread to both sides. The picture is not stretched or changed. */
 .lstage { margin: 0 auto; }
 @media (min-width: 1180px) {
-  html.pc #app[data-tab="home"]:has(> .lstage), html.pc #app[data-tab="home"]:has(> .gstage) {
-    display: grid; grid-template-columns: 600px minmax(0, 480px); column-gap: 32px; justify-content: center; align-items: start; }
-  html.pc #app[data-tab="home"]:has(> .lstage) > main, html.pc #app[data-tab="home"]:has(> .gstage) > main { margin: 0; max-width: none; padding-top: 24px !important; }
-}
-@media (min-width: 1180px) {
-  /* the sample picture stays exactly as it is; only its outer smoke edges melt into the page background */
+  html.pc #app[data-tab="home"]:has(> .lstage), html.pc #app[data-tab="home"]:has(> .gstage) { background: no-repeat center top / 1600px auto; background-origin: content-box; }
+  :root.pc[data-theme="lion"] #app[data-tab="home"]:has(> .lstage) { background-image: url(lion/wide-light.webp); }
+  :root.pc[data-theme="lion-dark"] #app[data-tab="home"]:has(> .lstage) { background-image: url(lion/wide-dark.webp); }
+  :root.pc[data-theme="light"] #app[data-tab="home"]:has(> .gstage) { background-image: url(green/wide-light.webp); }
+  :root.pc[data-theme="dark"] #app[data-tab="home"]:has(> .gstage) { background-image: url(green/wide-dark.webp); }
+  html.pc #app[data-tab="home"]:has(> .lstage) > main, html.pc #app[data-tab="home"]:has(> .gstage) > main { max-width: 600px; }
+  /* the picture's outer edge melts into the same picture spread behind it */
   html.pc .lstage, html.pc .gstage { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 5%, #000 95%, transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 5%, #000 95%, transparent 100%); }
 }
