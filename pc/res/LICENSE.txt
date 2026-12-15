@@ -1,0 +1,16 @@
+My Finance™ — Kassa · Nisyə · Borclar
+Copyright © 2026 Emin, ProTechtor Group. Bütün hüquqlar qorunur.
+
+Bu proqram (kodu, adı, loqosu, temaları, şəkilləri və mətnləri) Emin-ə (ProTechtor Group) məxsusdur.
+Sahibinin yazılı icazəsi olmadan köçürmək, yaymaq, satmaq, icarəyə vermək, dəyişmək
+və ya başqa proqramda istifadə etmək qadağandır.
+
+Copyright © 2026 Emin, ProTechtor Group. All rights reserved.
+This program (its code, name, logo, themes, pictures and texts) belongs to Emin (ProTechtor Group).
+Copying, distributing, selling, renting, changing or reusing it in any other program
+without the owner's written permission is not allowed.
+
+Qeyd: LICENSE.electron.txt və LICENSES.chromium.html faylları yalnız proqramın içindəki
+pulsuz hazır hissələrə (Electron və Chromium) aiddir və onların istifadə şərtidir.
+Note: LICENSE.electron.txt and LICENSES.chromium.html cover only the free building blocks
+inside this program (Electron and Chromium); they give no rights to My Finance™ itself.
