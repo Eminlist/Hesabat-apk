@@ -35,3 +35,11 @@ html:not(.pc) #app:has(> .page) > :not(.page, .shade, .cfm-shade) { visibility: 
 .larw img { display: block; width: 100%; height: 100%; }
 .larw.off img { filter: grayscale(1) contrast(.75) brightness(1.04); }
 :root[data-theme="dark"] .larw.off img, :root[data-theme="lion-dark"] .larw.off img { filter: grayscale(1) contrast(.8) brightness(.8); }
+
+/* ---------- PC: picture-style home screens (Gold Lion, Green Box) fill the wide window ---------- */
+.lstage { margin: 0 auto; }
+@media (min-width: 1180px) {
+  html.pc #app[data-tab="home"]:has(> .lstage), html.pc #app[data-tab="home"]:has(> .gstage) {
+    display: grid; grid-template-columns: 600px minmax(0, 480px); column-gap: 32px; justify-content: center; align-items: start; }
+  html.pc #app[data-tab="home"]:has(> .lstage) > main, html.pc #app[data-tab="home"]:has(> .gstage) > main { margin: 0; max-width: none; padding-top: 24px !important; }
+}
